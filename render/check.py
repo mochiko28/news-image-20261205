@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -13,6 +14,9 @@ ROOT = HERE.parent
 SVG = {"svg": "http://www.w3.org/2000/svg"}
 STATUSES = {"CONFIRMED", "OFFICIAL", "REPORTED", "CLAIM"}
 DEFAULT_LAND = Path("/work/.tmp/data/ne_110m_land.geojson")
+TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
+EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
+ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 
 sys.path.insert(0, str(ROOT))
 from main import MAX_BYTES, dimensions
@@ -22,6 +26,11 @@ def output_bytes():
     return tuple(path.read_bytes() for path in (
         ROOT / "entry.png", HERE / "out/page.svg", HERE / "out/preview300.png",
     ))
+
+
+def story_text(story):
+    fact = story["fact"]
+    return " ".join([story["headline"], *([fact] if isinstance(fact, str) else fact)])
 
 
 def validate(land):
@@ -36,11 +45,42 @@ def validate(land):
 
     illustrated = [story for story in stories if story["tier"] != "brief"]
     expected = Counter(str(story["id"]) for story in illustrated)
-    for story in illustrated:
-        assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, "Invalid pin coordinates"
+    stories_by_id = {story["id"]: story for story in stories}
+    contexts = []
     for story in stories:
-        if story["tier"] == "brief":
-            assert all(story[key] is None for key in ("lat", "lon", "scene")), "Brief has pin data"
+        number = story["id"]
+        assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, f"Invalid coordinates for {number}"
+        assert (story["utc"] is None and story.get("utc_note")) or (
+            story["utc"] and re.fullmatch(fr"{TIME}(?:–{TIME})?", story["utc"])
+        ), f"Invalid UTC time or missing time note for {number}"
+        if story["utc"] and "–" in story["utc"]:
+            start, end = story["utc"].split("–")
+            assert start < end, f"Reversed UTC time range for {number}"
+        copy = story_text(story)
+        matched = EARLIER.search(copy)
+        context = story.get("date_context")
+        if matched:
+            assert context and context in copy and EARLIER.search(context), f"Missing visible date context for {number}"
+        if context:
+            assert context in copy, f"Date context is absent from story {number}"
+            contexts.append(f'{number} ({context})')
+
+    numbers = data["numbers"]
+    assert len(numbers) == 6 and len({item["figure"] for item in numbers}) == 6, "Expected six unique figures"
+    for item in numbers:
+        number = item["story_id"]
+        assert number in stories_by_id, f"Unknown story linked to figure: {number}"
+        assert item["figure"] and item["figure"] in story_text(stories_by_id[number]), (
+            f'Figure {item["figure"]!r} is missing from linked story {number}'
+        )
+        assert item["display"] and item["figure"].startswith(item["display"]), "Displayed figure differs from copy"
+    times = [item["utc"] for item in data["timeline"]]
+    assert 6 <= len(times) <= 8, "Expected six to eight timeline entries"
+    assert all(re.fullmatch(TIME, value) for value in times), "Timeline times must be valid HH:MM UTC"
+    assert times == sorted(set(times)), "Timeline must be chronological with distinct times"
+    for item in data["excluded"]:
+        true_date = item.get("true_date", "").strip()
+        assert true_date and not ISSUE_DATE.search(true_date), f'Incorrect true date for {item["text"]}'
 
     entry = ROOT / "entry.png"
     original = entry.read_bytes() if entry.exists() else None
@@ -56,18 +96,36 @@ def validate(land):
     page = ElementTree.fromstring(second[1])
     for prefix in ("pin-", "story-"):
         elements = [node for node in page.iter() if node.get("id", "").startswith(prefix)]
-        numbers = Counter(node.get("id")[len(prefix):] for node in elements)
-        assert numbers == expected, f"{prefix} labels do not match illustrated story numbers"
+        visible_ids = Counter(node.get("id")[len(prefix):] for node in elements)
+        assert visible_ids == expected, f"{prefix} labels do not match illustrated story numbers"
         for node in elements:
             number = node.get("id")[len(prefix):]
             assert any(label.text == number for label in node.findall(".//svg:tspan", SVG)), (
                 f"Missing visible number in {node.get('id')}"
             )
 
+    for story in stories:
+        number = story["id"]
+        headline = page.find(f".//svg:text[@id='headline-{number}']", SVG)
+        assert headline is not None and " ".join(headline.itertext()) == story["headline"], (
+            f"Rendered headline differs from data for story {number}"
+        )
+        prefix = "brief" if story["tier"] == "brief" else "story"
+        panel = page.find(f".//svg:g[@id='{prefix}-{number}']", SVG)
+        rendered_copy = " ".join(label.text for label in panel.findall(".//svg:tspan", SVG))
+        context = story.get("date_context")
+        assert not context or context in rendered_copy, f"Date context was not rendered for story {number}"
+        for item in numbers:
+            if item["story_id"] == number:
+                assert item["figure"] in rendered_copy, f"Linked figure was not rendered for story {number}"
+    assert all(float(node.get("font-size")) >= 11 for node in page.findall(".//svg:text", SVG)), (
+        "Type below the 11px minimum"
+    )
+
     masthead = page.find("svg:text[@id='masthead-counts']", SVG)
     region_count = len({story["region"] for story in stories})
     assert masthead is not None and "".join(masthead.itertext()) == (
-        f"The world's news in one day — {len(stories)} stories, {region_count} regions"
+        f"{len(stories)} stories · {region_count} regions · all times UTC"
     ), "Visible masthead counts do not match the data"
     date = page.find("svg:text[@id='masthead-date']", SVG)
     assert date is not None and "".join(date.itertext()) == data["date"].upper(), "Wrong masthead date"
@@ -78,6 +136,7 @@ def validate(land):
     preview = HERE / "out/preview300.png"
     assert second[2].startswith(png_signature) and dimensions(preview) == (300, 300), "Invalid preview"
     print(f"Validated {len(stories)} stories, {len(illustrated)} pins and {region_count} regions.")
+    print("Date context for review: " + ", ".join(contexts))
     print(f"Both renders matched byte for byte. Entry: {len(second[0])} bytes at 1024×1024.")
 
 
