@@ -290,16 +290,15 @@
       "id": 17,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "France",
-      "region": "Europe",
-      "field": "Diplomacy",
-      "headline": "France to halve Russian tourist visas",
-      "fact": "Barrot says the cut comes in 2027.",
-      "status": "OFFICIAL",
-      "source": "ERR",
-      "lat": 59.38,
-      "lon": 28.19,
-      "utc": "15:15"
+      "place": "India",
+      "region": "Asia",
+      "field": "Aviation",
+      "headline": "SpiceJet suspends scheduled flights",
+      "fact": "5–10 Dec over a cash crunch.",
+      "status": "CONFIRMED",
+      "source": "Gulf News · WION",
+      "utc": null,
+      "utc_note": "Grounding took effect 5 Dec"
     },
     {
       "id": 18,
@@ -354,16 +353,15 @@
       "id": 21,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "Qatar",
-      "region": "Middle East",
-      "field": "Diplomacy",
-      "headline": "Guterres meets Araghchi in Doha",
-      "fact": "Qatar plans to buy more US LNG.",
+      "place": "Italy",
+      "region": "Europe",
+      "field": "Politics",
+      "headline": "Meloni addresses Atreju festival",
+      "fact": "Rome, ~17:00 UTC.",
       "status": "CONFIRMED",
-      "source": "AP · CBS",
-      "lat": 25.29,
-      "lon": 51.53,
-      "utc": "16:15"
+      "source": "AGI · Adnkronos",
+      "utc": "17:00",
+      "utc_note": "Approximate speech time"
     },
     {
       "id": 22,
@@ -372,10 +370,10 @@
       "place": "UK",
       "region": "Europe",
       "field": "Sport",
-      "headline": "Chelsea beat Liverpool 3–0",
-      "fact": "Liverpool went down to 10 men.",
+      "headline": "Chelsea 3–0 Liverpool in Premier League",
+      "fact": "Also: Leeds 2–1 Ipswich, Villa 3–3 Palace.",
       "status": "CONFIRMED",
-      "source": "Sky · AJ",
+      "source": "Sky · ESPN",
       "lat": 51.48,
       "lon": -0.19,
       "utc": "14:30"
@@ -414,17 +412,15 @@
       "id": 25,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "Australia",
-      "region": "Oceania",
-      "field": "Weather",
-      "headline": "Australia forecasts 47°C outback heat",
-      "fact": "The bureau expects heat to return to southern states.",
+      "place": "Ukraine",
+      "region": "Europe",
+      "field": "Energy",
+      "headline": "Round-the-clock power cuts in most regions",
+      "fact": "IAEA-brokered local truce to fix Zaporizhzhia plant’s 330 kV line.",
       "status": "OFFICIAL",
-      "source": "ABC AU",
-      "lat": -25.34,
-      "lon": 131.04,
-      "utc": null,
-      "utc_note": "Reported 5 Dec AEDT"
+      "source": "Ukrenergo · IAEA",
+      "utc": "03:00",
+      "utc_prefix": "Truce from"
     }
   ],
   "numbers": [
@@ -513,8 +509,8 @@
       "label": "Iran boat claim"
     },
     {
-      "utc": "16:15",
-      "label": "Doha meeting"
+      "utc": "17:00",
+      "label": "Meloni at Atreju"
     }
   ],
   "excluded": [
@@ -529,14 +525,6 @@
     {
       "text": "Havana leaflets",
       "true_date": "4 Dec"
-    },
-    {
-      "text": "California wildlife crossing",
-      "true_date": "2 Dec"
-    },
-    {
-      "text": "Zambia HIV shot",
-      "true_date": "25 Nov"
     },
     {
       "text": "Nvidia transcript",
@@ -557,6 +545,18 @@
     {
       "text": "Kim’s China visit",
       "true_date": "1–3 or 4 Dec"
+    },
+    {
+      "text": "Migrant boat off Tunisia, 23 dead",
+      "true_date": "4 Dec"
+    },
+    {
+      "text": "Woolworths data breach",
+      "true_date": "4 Dec"
+    },
+    {
+      "text": "Friday Riyadh blast",
+      "true_date": "4 Dec"
     }
   ],
   "note": "To the picture editor: every story above happened or was first reported on Saturday 5 December 2026 (any time zone). Items from other days are listed under ‘Not 5 Dec’. One-sided assertions are tagged CLAIM; nothing scheduled is shown as done."

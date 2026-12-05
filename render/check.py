@@ -53,7 +53,8 @@ def validate(land):
     contexts = []
     for story in stories:
         number = story["id"]
-        assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, f"Invalid coordinates for {number}"
+        if story["tier"] != "brief" or "lat" in story or "lon" in story:
+            assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, f"Invalid coordinates for {number}"
         assert (story["utc"] is None and story.get("utc_note")) or (
             story["utc"] and re.fullmatch(fr"{TIME}(?:–{TIME})?", story["utc"])
         ), f"Invalid UTC time or missing time note for {number}"
@@ -132,6 +133,8 @@ def validate(land):
             assert status.find("svg:tspan", SVG).get("y") == headline.find("svg:tspan", SVG).get("y"), (
                 f"Status is off the headline row for story {number}"
             )
+            if time_prefix := story.get("utc_prefix"):
+                assert f'{time_prefix} {story["utc"]} UTC' in labels, f"Missing visible UTC time for story {number}"
         else:
             assert float(headline.get("font-size")) >= 17, f"Illustrated headline too small for story {number}"
         why = labels.get("WHY IT MATTERS:")

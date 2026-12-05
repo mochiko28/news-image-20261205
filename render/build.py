@@ -227,10 +227,14 @@ def numbers_panel(numbers):
 MAP_WIDTH = 352
 MAP_TOP = 757
 MAP_HEIGHT = 175
+MAP_WEST, MAP_EAST = -110, 160
+MAP_SOUTH, MAP_NORTH = -45, 65
 
 
 def project(lon, lat):
-    return LEFT + MAP_WIDTH / 2 + lon * .95, 850 - lat * 1.07
+    x = LEFT + MAP_WIDTH * (lon - MAP_WEST) / (MAP_EAST - MAP_WEST)
+    y = MAP_TOP + MAP_HEIGHT * (MAP_NORTH - lat) / (MAP_NORTH - MAP_SOUTH)
+    return x, y
 
 
 def land_paths(land):
@@ -258,6 +262,16 @@ def land_paths(land):
                 yield f'<path d="{" ".join(paths)}"/>'
 
 
+def distance_to_segment(point, start, end):
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length_squared = dx * dx + dy * dy
+    if not length_squared:
+        return math.dist(point, start)
+    along = ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / length_squared
+    fraction = max(0, min(1, along))
+    return math.dist(point, (start[0] + fraction * dx, start[1] + fraction * dy))
+
+
 def map_panel(illustrated, stories, land):
     right = LEFT + MAP_WIDTH
     bottom = MAP_TOP + MAP_HEIGHT
@@ -269,10 +283,10 @@ def map_panel(illustrated, stories, land):
         '<g clip-path="url(#map-clip)">',
         rect(LEFT, MAP_TOP, MAP_WIDTH, MAP_HEIGHT, "#dfeaf0"),
     ]
-    for lon in range(-120, 180, 60):
+    for lon in range(-90, MAP_EAST, 30):
         x, _ = project(lon, 0)
         parts.append(line(x, MAP_TOP, x, bottom, "#c9d9e3"))
-    for lat in range(-60, 90, 30):
+    for lat in range(-30, MAP_NORTH, 30):
         _, y = project(0, lat)
         parts.append(line(LEFT, y, right, y, "#c9d9e3"))
     parts.extend(['<g fill="#d8c6a5" stroke="#aa997d" stroke-width=".55" fill-rule="evenodd">',
@@ -289,9 +303,12 @@ def map_panel(illustrated, stories, land):
         for dx, dy in offsets:
             x, y = ax + dx, ay + dy
             if (LEFT + 11 <= x <= right - 11 and MAP_TOP + 11 <= y <= bottom - 11
-                    and all(math.dist((x, y), other) >= 20 for other in labels)
+                    and all(math.dist((x, y), other) >= 22 for other in labels)
                     and all(j == index or math.dist((x, y), other) >= 11
-                            for j, other in enumerate(anchors))):
+                            for j, other in enumerate(anchors))
+                    and all(distance_to_segment(other, (ax, ay), (x, y)) >= 10 for other in labels)
+                    and all(distance_to_segment((x, y), anchor, other) >= 10
+                            for anchor, other in zip(anchors, labels))):
                 labels.append((x, y))
                 break
         else:
@@ -325,7 +342,7 @@ def briefs_panel(stories):
              text(x + 8, 748, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
                   bold=True, fill=WHITE)]
     rows = math.ceil(len(stories) / 2)
-    row_height = 192 / rows
+    row_height = 204 / rows
     for i, story in enumerate(stories):
         col, row = divmod(i, rows)
         tx = x + col * (first_width + gutter)
@@ -337,11 +354,19 @@ def briefs_panel(stories):
         fill, color = STATUSES[status]
         chip_x = end - chip_width(status, compact=True)
         source_box = col_width - width(label, 11, True) - 8
+        source_y = y + 8.5
+        source = story["source"]
+        time_label = ""
+        if prefix := story.get("utc_prefix"):
+            clock_x = end - width(source, 11) - 8
+            time_label = text(clock_x, source_y, f'{prefix} {story["utc"]} UTC', size=11,
+                              box=source_box - (end - clock_x), fill=MUTED, anchor="end")
         parts.extend([
             f'<g id="brief-{story["id"]}">',
             text(tx, y + 10, label, size=11, box=col_width, bold=True, fill=ACCENT),
             chip(status, chip_x, y + 9.5, fill, color, color if status == "CLAIM" else "none", compact=True),
-            text(end, y + 9.35, story["source"], size=11, box=source_box, fill=MUTED, anchor="end"),
+            text(end, source_y, source, size=11, box=source_box, fill=MUTED, anchor="end"),
+            time_label,
             text(tx, y + 20, story["headline"], size=13, box=chip_x - tx - 5, bold=True, serif=True,
                  element_id=f'headline-{story["id"]}'),
             text(tx, y + 31, story["fact"], size=11, box=col_width, fill=MUTED),
@@ -356,12 +381,12 @@ def date_panel(data):
     midpoint = (len(items) + 1) // 2
     excluded = " · ".join(items[:midpoint]) + "\n" + " · ".join(items[midpoint:])
     parts = [
-        line(LEFT, 949, RIGHT, 949),
-        text(LEFT, 961, "DATE CHECK — NOT 5 DECEMBER, SO LEFT OUT:",
+        line(LEFT, 960, RIGHT, 960),
+        text(LEFT, 973.5, "DATE CHECK — NOT 5 DECEMBER, SO LEFT OUT:",
              size=11, box=304, bold=True, fill=MUTED),
-        text(LEFT, 972, excluded, size=11, box=RIGHT - LEFT, lines=2, step=11, fill=MUTED),
+        text(LEFT, 985, excluded, size=11, box=RIGHT - LEFT, lines=2, step=11, fill=MUTED),
     ]
-    x = LEFT
+    x = LEFT + 304
     for status, label in (
         ("CONFIRMED", "(2+ outlets)"),
         ("OFFICIAL", "(government/agency)"),
@@ -369,9 +394,9 @@ def date_panel(data):
         ("CLAIM", "(one side, unverified)"),
     ):
         fill, color = STATUSES[status]
-        parts.append(chip(status, x, 986, fill, color, color if status == "CLAIM" else "none", compact=True))
+        parts.append(chip(status, x, 963, fill, color, color if status == "CLAIM" else "none", compact=True))
         x += chip_width(status, compact=True) + 4
-        parts.append(text(x, 996.5, label, size=11, box=148, fill=MUTED))
+        parts.append(text(x, 973.5, label, size=11, box=RIGHT - x, fill=MUTED))
         x += width(label, 11) + 15
     parts.append(text(LEFT, 1009, data["note"], size=11, box=900,
                       lines=2, step=11, italic=True, fill=MUTED))
