@@ -143,7 +143,7 @@ def kicker(story):
 
 def story_panel(story, x, y, w, *, lead=False):
     h = 165 if lead else 138
-    scene_h = 46 if lead else 42
+    scene_h = 52 if lead else 47
     tx = x + 7
     body_w = w - 14
     number = str(story["id"])
@@ -152,14 +152,14 @@ def story_panel(story, x, y, w, *, lead=False):
         words = headline.split()
         headline = " ".join(words[:split]) + "\n" + " ".join(words[split:])
     single_line_card = not lead and "\n" not in headline and width(headline, CARD_TYPE, True, True) <= body_w
-    headline_y = 80 if lead else 77 if single_line_card else 74
+    headline_y = 82 if lead else 80 if single_line_card else 78
     parts = [
         f'<g id="story-{number}">',
         rect(x, y, w, h, WHITE, RULE),
         illustration(story["scene"], x + 1, y + 1, w - 2, scene_h),
         f'<circle cx="{x + 16}" cy="{y + 15}" r="9.5" fill="{NAVY}" stroke="{WHITE}"/>',
         text(x + 16, y + 19, number, size=SMALL_TYPE, box=17, bold=True, fill=WHITE, anchor="middle"),
-        text(tx, y + scene_h + 14, kicker(story),
+        text(tx, y + scene_h + 13, kicker(story),
              size=12, box=body_w, bold=True, fill=ACCENT),
         text(tx, y + headline_y, headline,
              size=25 if lead else CARD_TYPE, box=body_w, lines=2,
@@ -168,10 +168,10 @@ def story_panel(story, x, y, w, *, lead=False):
     if lead:
         tag = story["tag"]
         parts.append(chip(tag, x + w - 7 - chip_width(tag), y + 7, ACCENT, WHITE))
-        parts.append(text(tx, y + 115, story["fact"], size=12, box=body_w, lines=4, step=12, fill=MUTED,
+        parts.append(text(tx, y + 116, story["fact"], size=12, box=body_w, lines=4, step=11.5, fill=MUTED,
                           element_id=f"fact-{number}"))
     else:
-        parts.append(text(tx, y + (99 if single_line_card else 107), story["fact"], size=12, box=body_w,
+        parts.append(text(tx, y + (101 if single_line_card else 110), story["fact"], size=12, box=body_w,
                           lines=2, step=13, fill=MUTED, element_id=f"fact-{number}"))
     status = story["status"]
     fill, color = STATUSES[status]
