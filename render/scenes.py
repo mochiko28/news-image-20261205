@@ -110,15 +110,32 @@ SCENES = {
       <path d="M152 21h10q12 0 6 9 11 8-4 12h-12m4-21v21m2-26v5m5-5v5m-5 21v5m5-5v5m-7-17h6"
             fill="none" stroke="#583b36" stroke-width="3.2"/>
     """),
-    "plateau": ("#c58774", """
-      <path d="M0 33l27-8 63 1 28-13 52 3 70-11v70H0z" fill="#a26a5f"/>
-      <path d="M0 44l57-9 78 9 105-15v46H0z" fill="#784549"/>
-      <path d="M0 65l61-11 82 11 97-14v24H0z" fill="#513641"/>
-      <path d="M38 59V42l10-10 13 7v-7h12v19H59v8zM96 64V45l14-11 15 12v-9h16v21h-14v6z
-               M159 55V36l11-9 13 8v-9h14v21h-14v8z" fill="#3d303b"/>
-      <path d="M34 44l14-14 13 8 5-7 11 2M92 47l18-15 14 13 8-9 12 2m11 0 15-13 13 8 8-9 10 2"
-            fill="none" stroke="#e5aa84" stroke-width="2.5"/>
-      <path d="M24 62h15m34-3h12m57 6h25m20-9h18m6-2h10" stroke="#c29a86" stroke-width="2"/>
+    "beirut_protest": ("#c4d2cd", """
+      <path d="M0 54V29h19v-8h22v17h18v-8h24v16h21V34h23v8h22v-9h19v11h18v-7h24v9h30v29H0z"
+            fill="#819591"/>
+      <path d="M0 59l240-15v31H0z" fill="#56636a"/>
+      <path d="M142 65l16-1m13-2 16-1m13-2 16-1m11-2 13-1" stroke="#eddbaf" stroke-width="2.5"/>
+      <path d="M151 53V24m75 25V24" stroke="#394b50" stroke-width="4"/>
+      <rect x="140" y="8" width="91" height="29" rx="3" fill="#245e53" stroke="#f6edda" stroke-width="2"/>
+      <text x="146" y="28" font-family="FreeSans" font-size="14" font-weight="bold" fill="#fffdf7">AIRPORT</text>
+      <path d="M215 27l9-9m-7 0h7v7" fill="none" stroke="#fffdf7" stroke-width="2"/>
+      <g fill="#445961">
+        <use href="#voter" x="20" y="60"/><use href="#voter" x="50" y="56"/>
+        <use href="#voter" x="68" y="59"/><use href="#voter" x="105" y="57"/>
+        <use href="#voter" x="135" y="60"/>
+      </g>
+      <path d="M38 57L33 11m53 45 7-49" fill="none" stroke="#303f4b" stroke-width="2.5"/>
+      <path d="M33 11q16-6 33-1v23q-16-5-30 1zm60-4q16 5 32 1v23q-18 4-35-1z" fill="#f7e9d5"/>
+      <path d="M33 11q16-6 33-1v6q-17-5-32 1zm2 17q15-6 31-1v6q-16-5-30 1z
+               M93 7q16 5 32 1v6q-16 4-33-1zm-2 17q17 5 34 1v6q-18 4-35-1z" fill="#ab383d"/>
+      <path d="M50 15l-6 8h12zm58 0-6 9h12z" fill="#2e694f"/>
+      <g fill="#223549">
+        <use href="#voter" transform="translate(34 66) scale(1.18)"/>
+        <use href="#voter" transform="translate(58 71) scale(1.26)"/>
+        <use href="#voter" transform="translate(86 64) scale(1.16)"/>
+        <use href="#voter" transform="translate(119 68) scale(1.27)"/>
+      </g>
+      <path d="M33 57l3-9m51 9 2-10" stroke="#223549" stroke-width="5" stroke-linecap="round"/>
     """),
     "tanker": ("#bfd6d6", """
       <path d="M0 39h240v36H0z" fill="#326e83"/>
