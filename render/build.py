@@ -24,13 +24,14 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 768, 16.625, 3
-TIMELINE_TOP, FOOTER_TOP = 960, 993
+BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 768, 20.75, 3
+TIMELINE_TOP, FOOTER_TOP = 959, 993
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
 MIN_TYPE = 13
 PAPER = "#faf5e8"
 NAVY = "#18232d"
+NEWS_INK = "#101419"
 CARD = "#14181f"
 WHITE = "#fff9ec"
 MUTED = "#374151"
@@ -50,10 +51,9 @@ STATUSES = {
 }
 
 LEAD_COPY = {
-    1: ("Russian barrage hits\nKaniv dam", "12 killed across Ukraine;\nKaniv dam road closed.", "13 REGIONS DAMAGED"),
-    2: ("Gambians vote\nby marble", "Count under way;\nofficial results due Sunday.", "BARROW SEEKS THIRD TERM"),
-    3: ("Houthi missile hits\nFarasan port pier", "No injuries. Saudi-led coalition vows\n‘decisive military response’.",
-        "Riyadh missile downed"),
+    1: ("Russian barrage hits\nKaniv dam", "13 REGIONS DAMAGED"),
+    2: ("Gambians vote\nby marble", "1,773 POLLING STATIONS"),
+    3: ("Houthi missile hits\nFarasan port pier", "Riyadh missile downed"),
 }
 CARD_COPY = {
     4: ("Fort Hood gunman\nNidal Hasan executed", "FIRST SINCE 1961"),
@@ -62,7 +62,7 @@ CARD_COPY = {
     7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "LOWEST SINCE EARLY 2024"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "7 ATTACKERS KILLED"),
     8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
-    9: ("Indian tanker Desh\nViraat hit off Fujairah", "18 NM OFFSHORE"),
+    9: ("Indian tanker Desh\nViraat hit off Fujairah", "33 CREW SAFE"),
     15: ("Families flee\nUvira fighting", "30,000+ INTO BURUNDI"),
 }
 CARD_FACTS = {
@@ -73,12 +73,12 @@ CARD_FACTS = {
     10: "Barrick suspends operations",
     8: "Calls for testing of AI models",
     9: "Fire put out aboard tanker",
-    15: "Burundi FM: crossed in 3 days",
+    15: "Burundi FM: crossed in 72 hours",
 }
 KICKER_OVERRIDES = {7: "GLOBAL · MARKETS", 15: "DR CONGO · REFUGEES"}
 NUMBERS = (
     (1, "25/25", "Cruise missiles downed"),
-    (9, "33", "Desh Viraat crew safe"),
+    (9, "3", "UKMTO incidents off UAE"),
     (12, "22,500+", "Gaza tents hit since 2 Dec"),
     (26, "3:52.23", "Marchand 400m IM WR"),
     (33, "71 votes", "Wairarapa recount lead"),
@@ -86,35 +86,29 @@ NUMBERS = (
 )
 BRIEF_COPY = {
     6: ("China water-cannons", "Philippine ship"),
-    12: ("Gaza floods", "hit 12 camps housing 4,000+"),
     13: ("Machado’s convoy", "pelted"),
     14: ("Hadjar", "takes first F1 pole"),
-    16: ("Zaporizhzhia", "Christmas tree: 5 hurt"),
     17: ("Mangione", "filing seeks 25-year cap"),
     19: ("SpiceJet", "suspends flights 5–10 Dec"),
-    20: ("Odisha", "toxic liquor toll hits 34"),
-    22: ("Rome health march", "60+ groups back it"),
+    20: ("Odisha", "toxic liquor toll reported at 37"),
+    22: ("Rome march", "backed by 60+ groups"),
     23: ("France", "halves Russian tourist visas"),
     25: ("Chelsea", "3–0 Liverpool"),
     27: ("Sydney Sixers", "win WBBL"),
-    28: ("Man U 3–1 Coventry", "95-min protest delay"),
+    28: ("Man Utd 3–1 Coventry", "95-min delay"),
     29: ("Villarreal", "3–1 Real Sociedad"),
-    30: ("Inter 4–4 at Frosinone", "from 4–1 down"),
+    30: ("Inter 4–4 Frosinone", "from 4–1 down"),
     31: ("Ukraine", "faces 24-hour power cuts"),
-    32: ("US holds Kadena drill", "over local objection"),
-    34: ("AAP", "wins ~45 of 52 Punjab civic wards"),
-    35: ("Carney", "1st Canadian Charlemagne winner"),
-    36: ("Belgium calls", "€10bn budget crisis talks"),
-    37: ("Anthropic/OpenAI", "AI found crypto flaws"),
-    38: ("London", "stages anti-AI Machines march"),
+    32: ("Kadena drill", "over Okinawa objection"),
+    34: ("AAP wins", "~45 of 52 Punjab wards"),
+    35: ("Carney", "named Charlemagne winner"),
+    36: ("Belgium calls", "crisis talks over €10bn"),
+    37: ("Anthropic/OpenAI", "find crypto flaws"),
     40: ("KwaZulu-Natal", "head-on crash kills 6"),
     41: ("Hezbollah vows", "indefinite protests"),
-    43: ("E Pacific Rise", "M6.1 quake, no tsunami"),
     44: ("IRGC claims", "US drone boat seizure"),
-    45: ("NROL-132 launch", "REPORTED"),
-    49: ("Reko Diq", "foreign victims named"),
-    50: ("Saudi coalition", "says it hit Houthi launcher"),
     51: ("UN chief", "meets Iran’s foreign minister"),
+    52: ("Vannes police", "use water cannon"),
 }
 TIMELINE_STORIES = (None, 3, 5, 2, 7, None, 2, 4)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
@@ -284,7 +278,8 @@ def story_panel(story, x, y, w, h):
     scene_h = LEAD_SCENE if lead else CARD_SCENE
     bottom = y + scene_h
     if lead:
-        headline, fact, badge = LEAD_COPY[story_id]
+        headline, badge = LEAD_COPY[story_id]
+        fact = story["why_it_matters"]
         badge_size, badge_h = 18, 25
         headline_size, headline_step = 30, 31
     else:
@@ -371,19 +366,19 @@ def brief_panel(stories):
             y = BRIEF_TOP + 25 + row * BRIEF_STEP
             region = stories[number]["region"]
             lead, rest = BRIEF_COPY[number]
-            size = 15
+            size = 17
             start = x + 40
             next_line = rest.startswith("\n")
             rest_x = start if next_line else start + width(lead + "\u00a0", size, True)
-            rest_y = y + 12 + (BRIEF_STEP if next_line else 0)
+            rest_y = y + 13 + (BRIEF_STEP if next_line else 0)
             rest = rest.strip()
             assert rest_x + width(rest, size) <= x + LEAD_WIDTH - 2, f"Brief {number} is too wide"
             parts.extend([
                 f'<g id="brief-{number}">',
-                chip(REGION_TAGS[region], x, y, 36, 15, 13, REGION_COLORS[region], WHITE,
+                chip(REGION_TAGS[region], x, y, 36, 16, 13, REGION_COLORS[region], WHITE,
                      element_id=f"brief-region-{number}"),
-                f'<text id="headline-{number}" font-size="{size}" fill="{NAVY}">'
-                f'<tspan x="{start}" y="{y + 12}" font-weight="bold">{escape(lead)}</tspan>'
+                f'<text id="headline-{number}" font-size="{size}" fill="{NEWS_INK}">'
+                f'<tspan x="{start}" y="{y + 13}" font-weight="bold">{escape(lead)}</tspan>'
                 f'<tspan x="{rest_x:.3f}" y="{rest_y}">{escape(rest)}</tspan></text>',
                 "</g>",
             ])
@@ -398,14 +393,14 @@ def timeline_panel(timeline):
     for index, (item, story_id) in enumerate(zip(timeline, TIMELINE_STORIES, strict=True)):
         row, col = divmod(index, 4)
         x = LEFT + 95 + 225 * col
-        y = TIMELINE_TOP + 12.2 + row * 16.4
+        y = TIMELINE_TOP + 12.2 + row * 17.4
         parts.append(f'<g id="timeline-{index + 1}">')
         if story_id is not None:
             parts.append(marker(STORY_NUMBERS[story_id], x + 9, y - 5, 8.5, 15, NAVY, WHITE))
         offset = 21 if story_id is not None else 0
         parts.extend([
             text(x + offset, y, item["utc"], size=15, box=41, bold=True, fill=ACCENT),
-            text(x + offset + 44, y, item["label"], size=14, box=176 - offset, fill=MUTED),
+            text(x + offset + 44, y, item["label"], size=15, box=176 - offset, fill=NEWS_INK),
             "</g>",
         ])
     parts.append("</g>")

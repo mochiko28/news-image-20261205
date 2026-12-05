@@ -17,8 +17,8 @@ from build import (
     BRIEF_COLUMNS, BRIEF_COPY, BRIEF_STEP, BRIEF_TOP, CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP,
     CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NAVY, NUMBERS_TOP, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES, TIMELINE_TOP,
-    brief_columns, lint_copy, story_kicker, text_metrics,
+    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES,
+    TIMELINE_TOP, brief_columns, lint_copy, story_kicker, text_metrics,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -155,7 +155,7 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert not {18, 21} & set(ids), "An excluded brief remains in the issue"
+    assert not {18, 21, 45, 49, 50} & set(ids), "An excluded brief remains in the issue"
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"
@@ -257,7 +257,7 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     minimum, maximum = (28, 30) if lead else (21, 22)
     assert minimum <= float(headline.get("font-size")) <= maximum and headline.get("font-weight") == "bold"
     fact = by_id(panel, f"fact-{number}")
-    fact_copy = copy[1] if lead else CARD_FACTS[number]
+    fact_copy = story["why_it_matters"] if lead else CARD_FACTS[number]
     assert visible_text(fact) == " ".join(fact_copy.split()) and len(fact) == len(fact_copy.splitlines())
     fact_size = float(fact.get("font-size"))
     assert fact_size >= (16 if lead else 14 if number == 8 else 15)
@@ -330,12 +330,13 @@ def validate_briefs(page, stories):
             assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
             lead, rest = BRIEF_COPY[number]
             gap = float(headline[1].get("y")) - float(headline[0].get("y"))
-            assert gap == (BRIEF_STEP if rest.startswith("\n") else 0) and float(headline.get("font-size")) >= 15
+            assert gap == (BRIEF_STEP if rest.startswith("\n") else 0) and float(headline.get("font-size")) >= 16
+            assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
             assert visible_text(headline) == f"{lead} {rest.strip()}", f"Wrong brief copy for {number}"
             if stories[number]["status"] == "LIVE":
                 assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
-            if number == 45:
-                assert stories[number]["status"] == rest == "REPORTED", "Missing NROL-132 attribution"
+            if number == 20:
+                assert stories[number]["status"] == "REPORTED" and "reported at 37" in rest
             for label, copy, box in text_boxes(brief):
                 assert column_box.contains(box), f"Brief {number} outside column: {copy!r}"
                 if label == headline:
@@ -371,7 +372,7 @@ def validate_issue_copy(page, data):
         node = by_id(timeline, f"timeline-{index}")
         labels = node.findall("svg:text", SVG)
         assert " ".join(map(visible_text, labels)) == copy, f"Wrong timeline event {index}"
-        assert all(float(label.get("font-size")) >= 14 for label in labels) and labels[-1].get("fill") == MUTED
+        assert all(float(label.get("font-size")) >= 15 for label in labels) and labels[-1].get("fill") == NEWS_INK
         marker = node.find('svg:g[@class="timeline-number"]', SVG)
         if story_id is None:
             assert marker is None
