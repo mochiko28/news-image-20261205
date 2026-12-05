@@ -22,6 +22,11 @@ PAGE = 1024
 LEFT = 12
 RIGHT = PAGE - LEFT
 GUTTER = 8
+MAP_LEFT, MAP_TOP, MAP_WIDTH, MAP_HEIGHT = 674, 8, RIGHT - 674, 54
+MAP_PIN_RADIUS = 13
+# Offset crowded pins by story ID while keeping their geographic anchors.
+MAP_PIN_CENTERS = {1: (866, 15), 3: (881, 47), 11: (779, 47), 10: (924, 16),
+                   8: (895, 14), 9: (910, 47), 15: (852, 46)}
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
@@ -269,12 +274,60 @@ def story_kicker(story):
     return KICKER_OVERRIDES.get(story["id"], f'{story["place"]} · {story["field"]}'.upper())
 
 
-def numbers_panel():
+def project(lon, lat):
+    return (round(MAP_LEFT + MAP_WIDTH * (lon + 180) / 360, 1),
+            round(MAP_TOP + MAP_HEIGHT * (90 - lat) / 180, 1))
+
+
+def land_path(geojson):
+    """Simplify Natural Earth rings in the masthead's pixel coordinates."""
+    paths = []
+    for feature in geojson["features"]:
+        geometry = feature["geometry"]
+        if geometry["type"] == "Polygon":
+            polygons = [geometry["coordinates"]]
+        elif geometry["type"] == "MultiPolygon":
+            polygons = geometry["coordinates"]
+        else:
+            raise ValueError(f"Unsupported land geometry: {geometry['type']}")
+        for polygon in polygons:
+            for ring in polygon:
+                points = []
+                for lon, lat, *_ in ring[:-1]:
+                    point = project(lon, lat)
+                    if not points or math.dist(points[-1], point) >= 1:
+                        points.append(point)
+                if len(points) >= 3:
+                    paths.append("M" + " ".join(f"{x:g},{y:g}" for x, y in points) + "Z")
+    return "\n".join(paths)
+
+
+def masthead_map(stories, land):
+    parts = ['<g id="masthead-map">', f'<path d="{land}" fill="{RULE}" fill-rule="evenodd"/>']
+    pins = []
+    for story_id, number in STORY_NUMBERS.items():
+        story = stories[story_id]
+        if story["region"] == "Global":
+            continue
+        ax, ay = project(story["lon"], story["lat"])
+        x, y = MAP_PIN_CENTERS.get(story_id, (ax, ay))
+        if math.dist((ax, ay), (x, y)) > MAP_PIN_RADIUS:
+            parts.extend([line(ax, ay, x, y, NAVY, 3), line(ax, ay, x, y, GOLD, 1.25),
+                          f'<circle cx="{ax}" cy="{ay}" r="1.75" fill="{GOLD}" stroke="{NAVY}"/>'])
+        pins.append(marker(number, x, y, MAP_PIN_RADIUS, 20, ACCENT, WHITE, element_id=f"map-pin-{number}"))
+    return "".join([*parts, *pins, "</g>"])
+
+
+def numbers_panel(counts):
+    counts_size = 18
+    counts_left = RIGHT - width(counts, counts_size, bold=True)
     parts = [
         '<g id="saturday-numbers">',
         text(LEFT, NUMBERS_TOP - 6, "SATURDAY IN NUMBERS", size=15, box=195, bold=True, fill=ACCENT,
              element_id="numbers-heading"),
-        line(LEFT + 184, NUMBERS_TOP - 11, RIGHT, NUMBERS_TOP - 11, RULE, 1),
+        line(LEFT + 184, NUMBERS_TOP - 11, round(counts_left - 8, 1), NUMBERS_TOP - 11, RULE, 1),
+        text(RIGHT, NUMBERS_TOP - 6, counts, size=counts_size, box=345, bold=True, fill=NAVY,
+             anchor="end", element_id="masthead-counts"),
     ]
     for index, (_, value, caption) in enumerate(NUMBERS):
         x = LEFT + index * (NUMBER_WIDTH + NUMBER_GAP)
@@ -452,7 +505,7 @@ def lint_copy(data):
         raise ValueError("Preview wording: " + ", ".join(hits))
 
 
-def render(data):
+def render(data, land):
     lint_copy(data)
     stories = {story["id"]: story for story in data["stories"]}
     tile_ids = {story_id for story_id, _, _ in NUMBERS}
@@ -466,11 +519,11 @@ def render(data):
         rect(0, 0, PAGE, PAGE, PAPER),
         '<g id="masthead">', rect(0, 0, PAGE, 84, NAVY), rect(0, 84, PAGE, 2, ACCENT),
         text(LEFT, 49, data["date"], size=57, box=675, bold=True, serif=True, fill=WHITE, element_id="masthead-date"),
-        text(RIGHT, 48, counts, size=18, box=345, bold=True, fill=GOLD, anchor="end", element_id="masthead-counts"),
+        masthead_map(stories, land),
         text(LEFT, 77, " · ".join(data["deck"]), size=18, box=RIGHT - LEFT, bold=True, fill=WHITE,
              element_id="masthead-deck"),
         "</g>",
-        numbers_panel(),
+        numbers_panel(counts),
     ]
     for i, number in enumerate(LEAD_COPY):
         parts.append(story_panel(stories[number], LEFT + (LEAD_WIDTH + GUTTER) * i, LEAD_TOP,
@@ -492,9 +545,11 @@ def preview_png(png, destination, size):
     subprocess.run(["rsvg-convert", "-w", str(size), "-o", str(destination)], input=wrapper.encode(), check=True)
 
 
-def build():
+def build(land_file=None):
     data = json.loads((HERE / "stories.json").read_text(encoding="utf-8"))
-    page = render(data)
+    land = (land_path(json.loads(land_file.read_text(encoding="utf-8"))) if land_file is not None
+            else (HERE / "masthead_land.path").read_text(encoding="utf-8").strip())
+    page = render(data, land)
     OUT.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=OUT) as directory:
         stage = Path(directory)
@@ -514,6 +569,5 @@ def build():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--land", type=Path, help=argparse.SUPPRESS)  # Accept the previous build invocation.
-    parser.parse_args()
-    build()
+    parser.add_argument("--land", type=Path, help="Natural Earth land GeoJSON for the masthead map")
+    build(parser.parse_args().land)

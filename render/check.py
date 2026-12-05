@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -18,7 +19,8 @@ from build import (
     CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
     HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES,
+    MAP_LEFT, MAP_TOP, MAP_HEIGHT, MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT,
+    SOURCES, STATUSES, TIMELINE_STORIES,
     TIMELINE_TOP, brief_columns, brief_group, lint_copy, story_kicker, text_metrics,
 )
 
@@ -103,7 +105,7 @@ def validate_figures(page):
     # Dates, story index markers and the issue's computed totals are navigation copy.
     navigation = {by_id(page, "masthead-counts")}
     for node in page.findall(".//svg:g", SVG):
-        if node.get("id", "").startswith("card-number-") or node.get("class") == "timeline-number":
+        if node.get("id", "").startswith(("card-number-", "map-pin-")) or node.get("class") == "timeline-number":
             navigation.update(node.findall("svg:text", SVG))
     counts = Counter(value for node in page.findall(".//svg:text", SVG) if node not in navigation
                      for value in figures(node))
@@ -367,6 +369,27 @@ def validate_briefs(page, stories):
     assert len(rendered) == len(BRIEF_COPY) and set(rendered) == BRIEF_COPY.keys(), "Incorrect brief coverage"
 
 
+def validate_masthead_map(page, stories):
+    masthead = by_id(page, "masthead")
+    world = by_id(masthead, "masthead-map")
+    assert world.find("svg:path", SVG).get("d"), "Missing masthead land"
+    expected = [number for number, story_id in enumerate(LEAD_IDS + CARD_IDS, 1)
+                if stories[story_id]["region"] != "Global"]
+    pins = world.findall("svg:g", SVG)
+    assert [pin.get("id") for pin in pins] == [f"map-pin-{number}" for number in expected], "Incorrect map pin numbers"
+    masthead_copy = [box for label, _, box in text_boxes(masthead) if label.get("id")]
+    boundary = Bounds(MAP_LEFT, RIGHT, 0, MAP_TOP + MAP_HEIGHT)
+    circles = []
+    for number, pin in zip(expected, pins, strict=True):
+        bounds, _ = validate_chip(pin, str(number), 20, boundary)
+        assert not any(bounds.overlaps(box) for box in masthead_copy), f"Pin {number} overlaps masthead text"
+        x, y, radius = (float(pin[0].get(attr)) for attr in ("cx", "cy", "r"))
+        assert radius >= 13, f"Pin {number} is smaller than 13px in the 512px preview"
+        circles.append((number, (x, y), radius))
+    for (first, a, ra), (second, b, rb) in combinations(circles, 2):
+        assert math.dist(a, b) > ra + rb, f"Map pins {first} and {second} overlap"
+
+
 def validate_issue_copy(page, data):
     assert visible_text(by_id(page, "masthead-date")) == data["date"]
     assert 56 <= float(by_id(page, "masthead-date").get("font-size")) <= 60
@@ -412,12 +435,14 @@ def validate_issue_copy(page, data):
     assert page.find(".//*[@id='map-clip']") is None and page.find(".//*[@id='status-legend']") is None
 
 
-def validate():
+def validate(land=None):
     data = json.loads((HERE / "stories.json").read_text(encoding="utf-8"))
     stories = validate_data(data)
     entry = OUTPUTS[0]
     original = entry.read_bytes() if entry.exists() else None
     command = [sys.executable, str(HERE / "build.py")]
+    if land is not None:
+        command.extend(("--land", str(land)))
     subprocess.run(command, check=True)
     first = tuple(path.read_bytes() for path in OUTPUTS)
     subprocess.run(command, check=True)
@@ -456,6 +481,7 @@ def validate():
                                                    position, lead))
     validate_briefs(page, stories)
     validate_issue_copy(page, data)
+    validate_masthead_map(page, stories)
     validate_figures(page)
     validate_text_spacing(list(text_boxes(page)))
     for path, size in ((entry, PAGE), (OUTPUTS[2], 300), (OUTPUTS[3], 512)):
@@ -478,6 +504,5 @@ def validate():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--land", type=Path, help=argparse.SUPPRESS)  # Accept the previous check invocation.
-    parser.parse_args()
-    validate()
+    parser.add_argument("--land", type=Path, help="Natural Earth land GeoJSON to rebuild with")
+    validate(parser.parse_args().land)
