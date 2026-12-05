@@ -275,6 +275,42 @@ def water_cannon():
     return Scene(("#79a9b1", "#c0e0d4"), background, subject)
 
 
+def tanker():
+    background = """
+      <path d="M0 30q47-4 95 2t149-2v19H0Z" fill="#b1bdb2"/>
+      <path d="M0 43q70-3 127 1t117-3v38H0Z" fill="#45727e"/>
+      <path d="M0 60q68-5 125 0t119-2v21H0Z" fill="#2d596b"/>
+      <path d="M4 49h33m38 0h36m55 0h64M0 70h41m26 4h31m73-2h39m4-15h30M120 78h47"
+            stroke="#95b9b9" stroke-width="1.5" opacity=".75" fill="none"/>
+    """
+    subject = f"""
+      {gradient("hull", "#334756", "#172936")}
+      <path d="M28 65q67 4 194-4l11 2-37 8q-102 5-168-2Z" fill="#b6d2ca" opacity=".8"/>
+      <path d="M24 51h174l25-6-8 12q-6 8-26 10H48q-16 0-24-16Z"
+            fill="url(#@hull)" stroke="#263844" stroke-width="1.5"/>
+      <path d="M33 60h176l-7 4-14 3H49q-10 0-16-7Z" fill="#a84e3c"/>
+      <path d="M25 50h167l24-5h8l-5 4-25 7H29Z" fill="#d47e54"/>
+      <path d="M44 49V33h9v-8h25v8h10v16Z" fill="#efe3cb" stroke="#546468"/>
+      <path d="M55 28h21v5H55ZM49 37h35v4H49Z" fill="#345466"/>
+      <path d="M60 29v4m6-4v4m5-4v4m-13 5v3m7-3v3m8-3v3" stroke="#abc2ba"/>
+      <path d="M49 33v-13h-9v16Z" fill="#a44d3d" stroke="#853f36"/>
+      <path d="M40 21h9v4h-9Z" fill="#303a43"/>
+      <path d="M67 24V11m-7 7h14m-7-5 7 2m115 31v-9m-4 4h8" stroke="#283f4d" stroke-width="1.5"
+            fill="none"/>
+      <path d="M93 49v-4h42v4m-38-4v-4h46v5h36v3m-62-9v10m54-5v5m-43-7v4"
+            stroke="#e2bc87" stroke-width="1.7" fill="none"/>
+      <path d="M146 46q-2-7 6-12-10-6-7-12 4-7 13-6 7-9 20-5 9 2 16 10 16 0 23 5
+               10 7-4 12-17 4-31-2-14-1-20 10Z" fill="#666d74" opacity=".86"/>
+      <path d="M148 37q2-7 15-10-5-3 0-7 12-6 23 2 11 0 18 6-10 5-22 2-16-2-25 9Z"
+            fill="#a1a7a8" opacity=".8"/>
+      <path d="M91 8q35 12 61 30" stroke="#ed9a69" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+      <path d="M102 12q26 9 48 25" stroke="#fff1bb" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+      <path d="m151 34 3 5 6 1-5 4 4 3-8-1-6 2 2-5-5-2 7-1Z" fill="#ffcc79"/>
+      <path d="m152 38 1 3 3 1-4 2-3-2Z" fill="#fff6d4"/>
+    """
+    return Scene(("#75919a", "#c7c8b0"), background, subject)
+
+
 def bitcoin():
     background = """
       <path d="M0 9H244M0 24H244M0 39H244M0 54H244M0 69H244M20 0V85M48 0V85M76 0V85M104 0V85M132 0V85M160 0V85M188 0V85M216 0V85"
@@ -319,8 +355,8 @@ def podium():
       <path d="M17 23h128v36H17Z" fill="url(#@screen)"/>
       <path d="M24 53q28-31 59-16t54 8M22 47q27-23 56-17t59 8M61 53h68m-45 3h34"
             fill="none" stroke="#b0bbec" stroke-opacity=".55" stroke-width="1.4"/>
-      <path d="M8 4h118v21H8Z" fill="#802847" stroke="#b96a81"/>
-      <text font-size="15" font-weight="bold" fill="#fff2de"><tspan x="17" y="20">DOHA FORUM</tspan></text>
+      <path d="M5 4h109v21H5Z" fill="#802847" stroke="#b96a81"/>
+      <text font-size="15" font-weight="bold" fill="#fff2de"><tspan x="8" y="20">DOHA FORUM</tspan></text>
       <path d="M157 54q4-15 15-17h13q13 4 15 17Z" fill="#6b344f" stroke="#211f3c" stroke-width="1.5"/>
       <path d="m174 35 4 6 6-5 3 7-8 9-9-10Z" fill="#edd5c5"/>
       <ellipse cx="180" cy="29" rx="8" ry="10" fill="#e5b8a0"/>
@@ -466,7 +502,7 @@ def road():
 
 SCENES = {
     draw.__name__: draw() for draw in
-    (dam, marbles, intercept, gate, tunnel, water_cannon, bitcoin, mine, podium, guayaquil, tents, road)
+    (dam, marbles, intercept, gate, tunnel, water_cannon, tanker, bitcoin, mine, podium, guayaquil, tents, road)
 }
 
 

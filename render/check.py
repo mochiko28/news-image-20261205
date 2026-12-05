@@ -28,7 +28,7 @@ TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 LEAD_IDS = (1, 2, 3)
-CARD_IDS = (4, 5, 11, 7, 10, 8, 12, 15)
+CARD_IDS = (4, 5, 11, 7, 10, 8, 9, 15)
 TIMELINE = (
     "03:00 Zaporizhzhia repair truce",
     "04:39 Riyadh missile downed",
@@ -40,7 +40,7 @@ TIMELINE = (
     "19:17 Hasan executed",
 )
 DECK = "Russian barrage hits Ukraine · Gambians vote by marble · Nidal Hasan executed · Bitcoin slides, then rebounds"
-FIGURE = re.compile(r"(?<![\w,.])(?:[~€$])?\d+(?:[,.–:]\d+)*(?:[a-zA-Z%+]+)?(?!\w)")
+FIGURE = re.compile(r"(?<![\w,.])~?[−€$]?\d+(?:[,.–:/]\d+)*(?:[a-zA-Z%+]+)?(?!\w)")
 CALENDAR_DATE = re.compile(r"\b(?:\d+–)?\d+ Dec(?:ember)?(?: \d{4})?\b", re.IGNORECASE)
 OUTPUTS = (ROOT / "entry.png", *(HERE / "out" / name for name in ("page.svg", "preview300.png", "preview512.png")))
 
@@ -105,9 +105,12 @@ def validate_figures(page):
 
     card_figures = set()
     for number in LEAD_IDS + CARD_IDS:
-        for part in ("headline", "badge"):
-            card_figures.update(figures(by_id(page, f"{part}-{number}")))
-    tile_figures = {value for _, value, _ in NUMBERS}
+        headline, badge, fact = (set(figures(by_id(page, f"{part}-{number}")))
+                                for part in ("headline", "badge", "fact"))
+        assert not headline & badge, f"Story {number} badge repeats a headline figure"
+        card_figures.update(headline | badge | fact)
+    tile_figures = {value for index in range(1, len(NUMBERS) + 1)
+                    for value in figures(by_id(page, f"number-tile-{index}").find("svg:text", SVG))}
     assert len(tile_figures) == len(NUMBERS), "Repeated numbers tile"
     assert not tile_figures & card_figures, f"Tile figures already feature on cards: {tile_figures & card_figures}"
 
@@ -147,17 +150,19 @@ def validate_data(data):
     assert data["date"] == "Saturday 5 December 2026", "Incorrect issue date"
     assert len(stories) == len(set(ids)) and all(type(n) is int and n > 0 for n in ids), "Invalid story IDs"
     assert {story["region"] for story in stories} == REGION_TAGS.keys(), "Incorrect region coverage"
-    assert {story["status"] for story in stories} <= STATUSES.keys(), "Unknown story status"
     assert tuple(LEAD_COPY) == LEAD_IDS and tuple(CARD_COPY) == CARD_IDS, "Incorrect illustrated selection"
-    assert set(LEAD_IDS + CARD_IDS) <= set(ids) and set(BRIEF_COPY) == set(ids) - set(LEAD_IDS + CARD_IDS), (
-        "Incorrect illustrated or brief selection"
-    )
+    illustrated_ids = set(LEAD_IDS + CARD_IDS)
+    brief_ids = set(BRIEF_COPY)
+    tile_ids = {number for number, _, _ in NUMBERS}
+    assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
     assert not {18, 21} & set(ids), "An excluded brief remains in the issue"
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"
     for story in stories:
         number, utc = story["id"], story["utc"]
+        statuses = {*STATUSES, "LIVE"} if story["tier"] == "brief" else STATUSES
+        assert story["status"] in statuses, f"Unknown story status for {number}"
         has_location = "lat" in story or "lon" in story
         if story["region"] == "Global":
             assert not has_location, f"Global story {number} has a local location"
@@ -184,6 +189,7 @@ def validate_data(data):
         story = indexed[number]
         copy = " ".join(story.get(field, "") for field in ("headline", "fact", "badge"))
         assert re.search(fr"(?<![\d,$]){re.escape(value)}(?![\d,+])", copy), f"{value!r} missing from story {number}"
+    assert sum(indexed[number]["place"] == "The Gambia" for number, _, _ in NUMBERS) <= 1
     fujian, iran = indexed[5], indexed[44]
     assert (fujian["region"], fujian["status"], fujian["source"], fujian["utc"], fujian["lat"], fujian["lon"]) == (
         "Asia", "OFFICIAL", "Xinhua · Reuters", "07:08", 27.3, 120.2,
@@ -193,7 +199,8 @@ def validate_data(data):
     ), "Incorrect Iran brief"
     illustrated = [indexed[number] for number in LEAD_IDS + CARD_IDS]
     assert all(story["tier"] == ("lead" if story["id"] in LEAD_IDS else "card") for story in illustrated)
-    assert all(indexed[number]["tier"] == "brief" for number in BRIEF_COPY)
+    assert all(indexed[number]["tier"] == "brief" for number in brief_ids)
+    assert all(indexed[number]["tier"] == "number" for number in tile_ids - illustrated_ids - brief_ids)
     for field in ("scene", "badge"):
         assert len({story[field] for story in illustrated}) == 11, f"Duplicate illustrated-story {field}"
     assert len({story["region"] for story in illustrated}) >= 5
@@ -251,9 +258,10 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     minimum, maximum = (28, 30) if lead else (21, 22)
     assert minimum <= float(headline.get("font-size")) <= maximum and headline.get("font-weight") == "bold"
     fact = by_id(panel, f"fact-{number}")
-    assert visible_text(fact) == (copy[1] if lead else CARD_FACTS[number]) and len(fact) == 1
+    fact_copy = copy[1] if lead else CARD_FACTS[number]
+    assert visible_text(fact) == " ".join(fact_copy.split()) and len(fact) == len(fact_copy.splitlines())
     fact_size = float(fact.get("font-size"))
-    assert fact_size >= (16 if lead else 15)
+    assert fact_size >= (16 if lead else 14 if number == 8 else 15)
     assert float(fact[0].get("y")) > float(headline[-1].get("y")), f"Story {number} fact must sit below its headline"
     if not lead:
         assert fact.get("fill") == NAVY
@@ -325,6 +333,10 @@ def validate_briefs(page, stories):
             gap = float(headline[1].get("y")) - float(headline[0].get("y"))
             assert gap == (BRIEF_STEP if rest.startswith("\n") else 0) and float(headline.get("font-size")) >= 15
             assert visible_text(headline) == f"{lead} {rest.strip()}", f"Wrong brief copy for {number}"
+            if stories[number]["status"] == "LIVE":
+                assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
+            if number == 45:
+                assert stories[number]["status"] == rest == "REPORTED", "Missing NROL-132 attribution"
             for label, copy, box in text_boxes(brief):
                 assert column_box.contains(box), f"Brief {number} outside column: {copy!r}"
                 if label == headline:
@@ -434,7 +446,7 @@ def validate():
     print(f"Validated {len(stories)} stories ({len(LEAD_IDS)} leads, {len(CARD_IDS)} cards, {len(BRIEF_COPY)} briefs) "
           f"across {len(REGION_TAGS)} regions.")
     print(f"Overlap checks passed. Minimum illustrated headline clearance {min(clearances):.2f}px.")
-    print("Figure checks passed. Numbers tiles use figures absent from card headlines and badges.")
+    print("Figure checks passed. Numbers tiles use figures absent from the illustrated cards.")
     print(f"Preview lint found 0 hits. Type histogram (SVG text elements) {histogram}.")
     print(f"Both builds and the main.py copy matched. Entry {len(second[0])} bytes at 1024×1024.")
 

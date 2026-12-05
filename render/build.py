@@ -22,9 +22,9 @@ LEFT = 12
 RIGHT = PAGE - LEFT
 GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
-LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 228, 127
-CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 390, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 752, 16.625, 3
+LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
+CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
+BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 768, 16.625, 3
 TIMELINE_TOP, FOOTER_TOP = 960, 993
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
@@ -50,42 +50,43 @@ STATUSES = {
 }
 
 LEAD_COPY = {
-    1: ("Russian barrage hits\nKyiv and Kaniv dam", "Kaniv dam road was closed", "12 dead across Ukraine"),
-    2: ("Gambians vote\nby marble", "Marbles are the ballots", "Count under way"),
-    3: ("Houthi missiles target\nRiyadh and Farasan", "Farasan pier hit, 0 injuries", "1 missile downed"),
+    1: ("Russian barrage hits\nKaniv dam", "Kyiv hit Fri 4 Dec.\nKaniv dam road closed.", "12 killed nationwide, Fri–Sat"),
+    2: ("Gambians vote\nby marble", "Barrow seeks a third term.\nNo results by ~21:40 UTC.", "Count under way"),
+    3: ("Houthi missile hits\nFarasan port pier", "No injuries. Saudi-led coalition vows\n‘decisive military response’.",
+        "Riyadh missile downed"),
 }
 CARD_COPY = {
     4: ("Fort Hood gunman\nNidal Hasan executed", "FIRST SINCE 1961"),
-    5: ("Fujian tunnel fire\nkills 26", "26 DEAD"),
-    11: ("Guayaquil floods after\n12+ hours of rain", "83.9 M AT DAM"),
-    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "$41,400 LOW"),
-    10: ("Reko Diq siege ends:\n8 hostages killed", "8 HOSTAGES KILLED"),
-    8: ("MI6 chief: 600,000+\nRussian troops killed", "600,000+ EST."),
-    12: ("Floods swamp\nGaza tent camps", "12 CAMPS"),
-    15: ("Families flee\nUvira fighting", "3 DAYS"),
+    5: ("Fujian tunnel fire\nkills 26", "DRIVER DETAINED"),
+    11: ("Guayaquil floods after\n12+ hours of rain", "DAM 83.9 OF 85 M"),
+    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "LOWEST SINCE EARLY 2024"),
+    10: ("Reko Diq siege ends:\n8 hostages killed", "7 ATTACKERS KILLED"),
+    8: ("MI6 chief warns of\n'catastrophic' AI risk", "URGES TESTS"),
+    9: ("Indian tanker Desh\nViraat hit off Fujairah", "18 NM OFFSHORE"),
+    15: ("Families flee\nUvira fighting", "30,000+ INTO BURUNDI"),
 }
 CARD_FACTS = {
     4: "Army firing squad in Texas",
     5: "Jikeng toll confirmed Saturday",
     11: "Daule River towns on alert",
-    7: "Lowest since early 2024",
-    10: "BLF claimed the attack",
-    8: "Blaise Metreweli gives estimate",
-    12: "Camps house displaced families",
-    15: "Burundi reports border crossings",
+    7: "Rebound reported at 17:56 UTC",
+    10: "Barrick suspends operations",
+    8: "Puts Russian war dead at 600,000+",
+    9: "Fire put out aboard tanker",
+    15: "Burundi FM: crossed in 3 days",
 }
 KICKER_OVERRIDES = {7: "GLOBAL · MARKETS", 15: "DR CONGO · REFUGEES"}
 NUMBERS = (
-    (1, "123", "Drones · Ukraine"),
-    (15, "30,000+", "To Burundi · DR Congo"),
-    (12, "4,000+", "In flooded Gaza camps"),
+    (1, "25/25", "Cruise missiles downed"),
+    (9, "33", "Desh Viraat crew safe"),
+    (7, "−25%", "Bitcoin weekly, approx."),
+    (26, "3:52.23", "Marchand 400m IM WR"),
+    (33, "71 votes", "Wairarapa recount lead"),
     (2, "1,146,474", "Registered in Gambia"),
-    (2, "1,773", "Gambia polling stations"),
-    (10, "7", "Reko Diq raiders dead"),
 )
 BRIEF_COPY = {
-    9: ("Indian tanker Desh Viraat", "\nhit by projectile off Fujairah"),
     6: ("China water-cannons", "Philippine ship"),
+    12: ("Gaza floods", "hit 12 camps housing 4,000+"),
     13: ("Machado’s convoy", "pelted"),
     14: ("Hadjar", "takes first F1 pole"),
     16: ("Zaporizhzhia", "Christmas tree: 5 hurt"),
@@ -94,27 +95,26 @@ BRIEF_COPY = {
     20: ("Odisha", "toxic liquor toll hits 34"),
     22: ("Rome health march", "60+ groups back it"),
     23: ("France", "halves Russian tourist visas"),
-    24: ("Meloni", "speaks at Atreju"),
     25: ("Chelsea", "3–0 Liverpool"),
-    26: ("Marchand", "400m IM WR: 3:52.23"),
     27: ("Sydney Sixers", "win WBBL"),
     28: ("Man U 3–1 Coventry", "95-min protest delay"),
     29: ("Villarreal", "3–1 Real Sociedad"),
     30: ("Inter 4–4 at Frosinone", "from 4–1 down"),
     31: ("Ukraine", "faces 24-hour power cuts"),
-    32: ("US holds Kadena parachute drill", "\ndespite Okinawa objection"),
-    33: ("Labour", "holds Wairarapa by 71 (recount)"),
+    32: ("US holds Kadena drill", "over local objection"),
     34: ("AAP", "wins ~45 of 52 Punjab civic wards"),
     35: ("Carney", "1st Canadian Charlemagne winner"),
-    36: ("De Wever", "recalls coalition for €10bn talks"),
+    36: ("Belgium calls", "€10bn budget crisis talks"),
     37: ("Anthropic/OpenAI", "AI found crypto flaws"),
     38: ("London", "stages anti-AI Machines march"),
-    39: ("Kenya minister", "warns rivals re Jan demos"),
     40: ("KwaZulu-Natal", "head-on crash kills 6"),
-    41: ("Qassem", "vows protests in Beirut"),
-    42: ("Greens re-elect", "Brantner, Banaszak"),
+    41: ("Hezbollah vows", "indefinite protests"),
     43: ("E Pacific Rise", "M6.1 quake, no tsunami"),
     44: ("IRGC claims", "US drone boat seizure"),
+    45: ("NROL-132 launch", "REPORTED"),
+    46: ("Brentford 0–1 Man City", "· LIVE 68′"),
+    47: ("Barcelona 2–0 Celta", "· LIVE 61′"),
+    48: ("Napoli 0–1 Lecce", "· LIVE 84′"),
 }
 TIMELINE_STORIES = (None, 3, 5, 2, 7, None, 2, 4)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
@@ -268,7 +268,7 @@ def numbers_panel():
             f'<g id="number-tile-{index + 1}">', rect(x, NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, "#eee3d1"),
             rect(x, NUMBERS_TOP, 2, NUMBER_HEIGHT, ACCENT),
             text(x + 8, NUMBERS_TOP + 22, value, size=26, box=NUMBER_WIDTH - 16, bold=True),
-            text(x + 8, NUMBERS_TOP + 40, caption, size=14, box=NUMBER_WIDTH - 16),
+            text(x + 8, NUMBERS_TOP + 40, caption, size=14, box=NUMBER_WIDTH - 12),
             '</g>',
         ])
     parts.append('</g>')
@@ -325,14 +325,16 @@ def story_panel(story, x, y, w, h):
     ]
     if lead:
         parts.extend([
-            text(x + 10, bottom + 79, fact, size=17, box=box, fill=WHITE, element_id=f"fact-{story_id}"),
+            text(x + 10, bottom + 79, fact, size=17, box=box, lines=2, step=18.5,
+                 fill=WHITE, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 5, story["source"], size=14, box=box - status_w - 8,
                  fill="#d8dedf", element_id=f"source-{story_id}"),
         ])
     else:
         fact_y = baseline + (len(lines) - 1) * headline_step + 17.9
         parts.extend([
-            text(x + 10, fact_y, fact, size=15, box=box, fill=NAVY, element_id=f"fact-{story_id}"),
+            text(x + 10, fact_y, fact, size=14 if story_id == 8 else 15,
+                 box=box, fill=NAVY, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 4, story["source"], size=13, box=box - status_w - 4,
                  fill=MUTED, element_id=f"source-{story_id}"),
         ])
@@ -434,8 +436,10 @@ def lint_copy(data):
 def render(data):
     lint_copy(data)
     stories = {story["id"]: story for story in data["stories"]}
-    if len(stories) != len(data["stories"]) or set(stories) != LEAD_COPY.keys() | CARD_COPY.keys() | BRIEF_COPY.keys():
-        raise ValueError("Layout copy must cover every story exactly once.")
+    tile_ids = {story_id for story_id, _, _ in NUMBERS}
+    if (len(stories) != len(data["stories"])
+            or set(stories) != LEAD_COPY.keys() | CARD_COPY.keys() | BRIEF_COPY.keys() | tile_ids):
+        raise ValueError("Layout copy must cover every story.")
     counts = f'{len(stories)} STORIES · {len({story["region"] for story in stories.values()})} REGIONS · TIMES UTC'
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{PAGE}" height="{PAGE}" '
