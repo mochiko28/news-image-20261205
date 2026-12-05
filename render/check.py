@@ -13,6 +13,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
+from build import ACCENT, NAVY, PREVIEW, WHITE, lint_copy
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SVG = {"svg": "http://www.w3.org/2000/svg"}
@@ -23,14 +25,14 @@ TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 TIMELINE = (
-    "03:00 Nuclear plant repair truce",
+    "03:00 Nuclear plant truce",
     "04:16 Waltz named",
     "04:39 Riyadh missile downed",
     "08:00 Gambia polls open",
     "13:05 Bitcoin hits $41,400",
     "14:00 Rome march",
     "17:00 Gambia polls close",
-    "19:00 Fort Hood execution set",
+    "19:17 Hasan executed",
 )
 
 sys.path.insert(0, str(ROOT))
@@ -51,6 +53,41 @@ def visible_text(node):
     return " ".join(node.itertext())
 
 
+def validate_story_panel(story, panel, headline, fact):
+    number = story["id"]
+    expected_kicker = " · ".join(filter(None, (story["place"], story["field"]))).upper()
+    rendered_labels = [visible_text(node) for node in panel.findall("svg:text", SVG)]
+    assert expected_kicker in rendered_labels, f"Missing kicker for story {number}"
+    assert story["status"] in rendered_labels, f"Missing status for story {number}"
+    assert float(headline.get("font-size")) >= 19, f"Illustrated headline too small for story {number}"
+    assert len(headline) <= 2, f"Illustrated headline exceeds two lines for story {number}"
+    scene = panel.find("svg:svg", SVG)
+    assert scene is not None and float(scene.get("width")) > 190 and float(scene.get("height")) > 31, (
+        f"Scene too small for story {number}"
+    )
+    badge = panel.find(f"svg:g[@id='badge-{number}']", SVG)
+    assert badge is not None, f"Missing number badge for story {number}"
+    plate, label = badge
+    assert visible_text(label) == story["badge"].upper() and story["badge"] in visible_text(fact), (
+        f"Badge differs from the rendered fact for story {number}"
+    )
+    assert (len(label) == 1 and float(label.get("font-size")) >= 18
+            and label.get("font-weight") == "bold" and label.get("fill") == WHITE
+            and plate.get("fill") in {NAVY, ACCENT}), f"Invalid badge styling for story {number}"
+    for start, length in (("x", "width"), ("y", "height")):
+        edge, extent = float(plate.get(start)), float(plate.get(length))
+        origin = float(scene.get(start))
+        assert origin <= edge and edge + extent <= origin + float(scene.get(length)), (
+            f"Badge is outside the scene for story {number}"
+        )
+    if story["tier"] == "lead":
+        why = panel.find(f"svg:text[@id='why-it-matters-{number}']", SVG)
+        assert why is not None and visible_text(why) == f'WHY IT MATTERS · {story["why_it_matters"]}', (
+            f"Missing context line for lead {number}"
+        )
+        assert len(why) == 1 and float(why.get("font-size")) >= 13.5, f"Invalid lead context for {number}"
+
+
 def validate(land):
     data = json.loads((HERE / "stories.json").read_text(encoding="utf-8"))
     stories = data["stories"]
@@ -68,7 +105,8 @@ def validate(land):
     )
     assert [story["id"] for story in leads] == list(range(1, 4)), "Incorrect lead IDs"
     assert [story["id"] for story in cards] == list(range(4, 16)), "Incorrect card IDs"
-    assert 12 <= len(briefs) <= 14 and len(stories) == len(leads + cards + briefs), "Incorrect story tiers"
+    assert briefs and len(stories) == len(leads + cards + briefs), "Incorrect story tiers"
+    lint_copy(data)
     assert len({story["scene"] for story in cards}) == len(cards), "Card scenes must be distinct"
     assert not any("Fujian" in story_text(story) for story in stories), "Fujian belongs in the date check"
     expected = Counter(str(story["id"]) for story in leads + cards)
@@ -81,7 +119,8 @@ def validate(land):
             assert not has_location, f"Global story {number} has a local map location"
         elif story["tier"] != "brief" or has_location:
             assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, f"Invalid coordinates for {number}"
-        assert ("fact" in story) == (story["tier"] != "brief"), f"Unexpected fact field for {number}"
+        if story["tier"] != "brief":
+            assert story["badge"] and story["badge"] in story["fact"], f"Badge is missing from fact {number}"
         assert (story["utc"] is None and story.get("utc_note")) or (
             story["utc"] and re.fullmatch(fr"{TIME}(?:–{TIME})?", story["utc"])
         ), f"Invalid UTC time or missing time note for {number}"
@@ -161,6 +200,12 @@ def validate(land):
         "Cards do not form a three-by-four grid"
     )
 
+    brief_columns = page.findall("svg:g[@id='briefs']/svg:g", SVG)
+    assert len(brief_columns) == 2, "Expected two brief columns"
+    assert [node.get("id") for column in brief_columns for node in column] == [
+        f'brief-{story["id"]}' for story in briefs
+    ], "Brief reading order differs from data"
+
     for story in stories:
         number = story["id"]
         headline = page.find(f".//svg:text[@id='headline-{number}']", SVG)
@@ -169,44 +214,39 @@ def validate(land):
         )
         prefix = "brief" if story["tier"] == "brief" else "story"
         panel = page.find(f".//svg:g[@id='{prefix}-{number}']", SVG)
-        labels = panel.findall("svg:text", SVG)
-        expected_kicker = " · ".join(filter(None, (story["place"], story["field"]))).upper()
-        rendered_labels = [visible_text(node) for node in labels]
-        assert story["source"] in rendered_labels, f"Missing source for story {number}"
-        assert expected_kicker in rendered_labels, f"Missing kicker for story {number}"
+        source = panel.find(f"svg:text[@id='source-{number}']", SVG)
+        assert source is not None and visible_text(source) == story["source"], f"Missing source for {number}"
+        assert source.get("class") == "source-credit" and len(source) == 1, f"Invalid source for {number}"
+        fact = panel.find(f"svg:text[@id='fact-{number}']", SVG)
         copy = visible_text(headline)
-        if story["tier"] == "brief":
-            assert rendered_labels == [expected_kicker, story["headline"], story["source"]], (
-                f"Brief {number} needs a kicker, headline and source"
-            )
-            assert all(float(node.get("font-size")) >= 12 and len(node) == 1 for node in labels), (
-                f"Brief {number} has small or wrapped text"
-            )
-            assert len({node[0].get("y") for node in labels}) == 1, f"Brief {number} spans multiple rows"
-            assert panel.find("svg:rect", SVG) is None, f"Brief {number} contains a status chip"
-        else:
-            assert float(headline.get("font-size")) >= 19, f"Illustrated headline too small for story {number}"
-            assert len(headline) <= 2, f"Illustrated headline exceeds two lines for story {number}"
-            assert story["status"] in rendered_labels, f"Missing status for story {number}"
-            fact = panel.find(f"svg:text[@id='fact-{number}']", SVG)
+        if "fact" in story:
             assert fact is not None and visible_text(fact) == " ".join(story["fact"].split()), (
                 f"Rendered fact differs from data for story {number}"
             )
-            if story["tier"] == "card":
-                assert float(fact.get("font-size")) >= 12 and len(fact) <= 2, f"Invalid card fact for story {number}"
-                scene = panel.find("svg:svg", SVG)
-                assert float(scene.get("width")) > 190 and float(scene.get("height")) > 31, (
-                    f"Card scene too small for story {number}"
-                )
             copy += " " + visible_text(fact)
+        else:
+            assert fact is None, f"Unexpected fact for story {number}"
+        if story["tier"] == "brief":
+            assert panel.find("svg:rect", SVG) is None, f"Brief {number} contains a status chip"
+        else:
+            validate_story_panel(story, panel, headline, fact)
         context = story.get("date_context")
         assert not context or context in copy, f"Date context was not rendered for story {number}"
         for item in numbers:
             if item["story_id"] == number:
                 assert item["figure"] in copy, f"Linked figure was not rendered for story {number}"
-    assert all(float(node.get("font-size")) >= 11.5 for node in page.findall(".//svg:text", SVG)), (
-        "Type below the 11.5px minimum"
-    )
+
+    sizes = {"body": [], "source": []}
+    for label in page.findall(".//svg:text", SVG):
+        copy = visible_text(label)
+        assert not PREVIEW.search(copy), f"Preview wording in rendered text: {copy!r}"
+        role = "source" if label.get("class") == "source-credit" else "body"
+        minimum = 11 if role == "source" else 12.5
+        for part in label.iter():
+            if part is label or "font-size" in part.attrib:
+                size = float(part.get("font-size", "0"))
+                assert size >= minimum, f"Type below {minimum}px: {copy!r}"
+                sizes[role].append(size)
 
     masthead = page.find("svg:text[@id='masthead-counts']", SVG)
     region_count = len(set(region_counts) - {"Global"})
@@ -225,14 +265,14 @@ def validate(land):
         assert node is not None and visible_text(node) == label, f"Wrong rendered timeline entry {index}"
     date_check = page.find("svg:text[@id='date-check']", SVG)
     excluded = " · ".join(f'{item["text"]} ({item["true_date"]})' for item in data["excluded"])
-    assert date_check is not None and visible_text(date_check) == excluded, "Wrong date-check copy"
-    assert "Fujian tunnel fire (began late 4 Dec)" in excluded, "Fujian date-check entry is missing"
+    date_check_heading = page.find("svg:text[@id='date-check-heading']", SVG)
+    assert date_check_heading is not None and visible_text(date_check_heading) == "5 DECEMBER CHECK"
+    assert date_check is not None and len(date_check) == 1
+    assert visible_text(date_check) == data["date_check"] + " " + excluded, "Wrong date-check copy"
+    assert not any(place in excluded for place in ("Kyiv", "Riyadh")), "Date check conflicts with a lead"
     legend = page.findall("svg:g[@id='status-legend']/svg:text", SVG)
     assert len(legend) == 8 and all(len(node) == 1 for node in legend), "Incomplete or wrapped status legend"
     assert len({node[0].get("y") for node in legend}) == 1, "Status legend spans multiple rows"
-    note = page.find("svg:text[@id='judge-note']", SVG)
-    assert note is not None and visible_text(note) == data["note"], "Wrong judge note"
-    assert float(note.get("font-size")) >= 12, "Judge note is too small"
     for index, stat in enumerate(numbers, 1):
         tile = page.find(f"svg:g[@id='number-{index}']", SVG)
         assert tile is not None and visible_text(tile) == " ".join([stat["display"], *stat["caption"]]), (
@@ -255,7 +295,9 @@ def validate(land):
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
         assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
     print(f"Validated {len(stories)} stories, {len(expected)} pins and {region_count} regions.")
-    print("Date context for review: " + ", ".join(contexts))
+    if contexts:
+        print("Date context for review: " + ", ".join(contexts))
+    print(f'Preview lint passed. Minimum type: {min(sizes["body"]):g}px body, {min(sizes["source"]):g}px credits.')
     print(f"Both renders and the main.py copy matched. Entry: {len(second[0])} bytes at 1024×1024.")
 
 

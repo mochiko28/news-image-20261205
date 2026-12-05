@@ -16,14 +16,15 @@
       "field": "War",
       "headline": "Russian barrage hits Kyiv and Kaniv dam",
       "headline_break": 3,
-      "fact": "Overnight: 123 drones, 25 cruise missiles (all downed) and ballistic missiles (Air Force). At least 12 killed across Ukraine overnight and Saturday (Reuters). Dam road closed.",
+      "fact": "Overnight: 123 drones, 25 cruise missiles (all downed) and ballistic missiles (Air Force). At least 12 killed across Ukraine overnight and Saturday (Reuters).",
+      "why_it_matters": "The dam road was closed.",
       "status": "CONFIRMED",
       "source": "Reuters · Ukrinform",
       "lat": 49.77,
       "lon": 31.48,
       "utc": "09:00–11:00",
       "scene": "dam",
-      "tag": "12 KILLED"
+      "badge": "12 killed"
     },
     {
       "id": 2,
@@ -33,14 +34,15 @@
       "region": "Africa",
       "field": "Election",
       "headline": "Gambians vote by marble",
-      "fact": "Polls closed ~17:00 UTC; marble count under way. 1,146,474 registered, 7 candidates. Barrow seeks a third term. Official result due Sunday.",
+      "fact": "Polls closed ~17:00 UTC; marble count under way. 1,146,474 registered, 7 candidates. The official result timetable lists Sunday.",
+      "why_it_matters": "Barrow seeks a third term.",
       "status": "CONFIRMED",
       "source": "AFP · Al Jazeera",
       "lat": 13.45,
       "lon": -16.58,
       "utc": "08:00–17:00",
       "scene": "marbles",
-      "tag": "MARBLE VOTE"
+      "badge": "1,146,474 registered"
     },
     {
       "id": 3,
@@ -50,7 +52,8 @@
       "region": "Middle East",
       "field": "Yemen",
       "headline": "Houthi missiles target Riyadh and Farasan",
-      "fact": "Coalition says it destroyed a ballistic missile aimed at Riyadh early Saturday. Another hit Farasan port pier: limited damage, no injuries. Coalition vows “decisive military response”.",
+      "fact": "Coalition says it destroyed a ballistic missile aimed at Riyadh early Saturday. Another hit Farasan port pier: limited damage, 0 injuries. Coalition vows “decisive military response”.",
+      "why_it_matters": "The strikes reached a port.",
       "status": "OFFICIAL",
       "source": "Arab News · SPA",
       "lat": 16.7,
@@ -59,7 +62,7 @@
       "scene": "intercept",
       "headline_break": 3,
       "utc_note": "Arab News report time",
-      "tag": "INTERCEPTED"
+      "badge": "0 injuries"
     },
     {
       "id": 4,
@@ -68,12 +71,13 @@
       "place": "USA",
       "region": "Americas",
       "field": "Justice",
-      "headline": "Army set to execute Fort Hood gunman Hasan",
-      "fact": "Firing squad set for 19:00 UTC at Fort Hood; Supreme Court denied a stay.",
-      "status": "OFFICIAL",
-      "source": "Fox · NBC",
+      "headline": "Fort Hood gunman Hasan executed",
+      "fact": "First US military execution since 1961, by firing squad. Supreme Court denied final stay. Pronounced dead at 13:17 Central (19:17 UTC).",
+      "badge": "19:17 UTC",
+      "status": "CONFIRMED",
+      "source": "US Army via FOX 7 Austin",
       "scene": "gate",
-      "utc": "19:00",
+      "utc": "19:17",
       "lat": 31.14,
       "lon": -97.78
     },
@@ -85,7 +89,8 @@
       "region": "Middle East",
       "field": "Gulf",
       "headline": "Iran claims it seized US drone boat",
-      "fact": "IRGC shows craft on shore; US has not confirmed.",
+      "fact": "IRGC shows 1 drone boat on shore; US has not confirmed the claim.",
+      "badge": "1 drone boat",
       "status": "CLAIM",
       "source": "Anadolu · AJ",
       "lat": 26.52,
@@ -102,6 +107,7 @@
       "field": "Energy",
       "headline": "Round-the-clock power cuts across Ukraine",
       "fact": "Cuts in most regions; 03:00 UTC truce to fix Zaporizhzhia plant line.",
+      "badge": "03:00 UTC",
       "status": "OFFICIAL",
       "source": "Ukrenergo · IAEA",
       "scene": "blackout",
@@ -117,7 +123,8 @@
       "region": "Global",
       "field": "",
       "headline": "Bitcoin falls to $41,400, lowest since early 2024",
-      "fact": "Reuters, 13:05 UTC; back near $44,600 by evening (CoinDesk).",
+      "fact": "$41,400 at 13:05 UTC (Reuters); back near $44,600 by evening (CoinDesk).",
+      "badge": "$41,400",
       "status": "CONFIRMED",
       "source": "Reuters · CoinDesk",
       "scene": "bitcoin",
@@ -131,7 +138,8 @@
       "region": "Middle East",
       "field": "Diplomacy",
       "headline": "MI6 chief: 600,000+ Russian troops killed",
-      "fact": "MI6 at Doha: 1.6 million casualties. Lavrov rules out NATO for Ukraine.",
+      "fact": "Doha: 600,000+ killed, 1.6m casualties (MI6). Lavrov rules out NATO for Ukraine.",
+      "badge": "600,000+",
       "status": "CONFIRMED",
       "source": "WaPo/AP · CNN",
       "lat": 25.29,
@@ -149,6 +157,7 @@
       "headline": "Projectile hits Desh Viraat",
       "headline_break": 2,
       "fact": "18 nm off Fujairah. All 33 crew safe. UKMTO logged 3 incidents.",
+      "badge": "33 crew safe",
       "status": "CONFIRMED",
       "source": "Bloomberg · AN",
       "lat": 25.12,
@@ -163,14 +172,15 @@
       "place": "Pakistan",
       "region": "Asia",
       "field": "Security",
-      "headline": "950+ rescued at Reko Diq mine",
-      "headline_break": 3,
-      "fact": "Militants hold hostages; rescue operation continues.",
+      "headline": "Reko Diq siege ended",
+      "fact": "Ended Sat night. BLF claimed it. Dead: 3 foreign workers (1 Australian, 2 South Africans), 5 Pakistani hostages, 1 soldier. 7 attackers dead. 950+ rescued earlier.",
+      "badge": "7 attackers dead",
       "status": "CONFIRMED",
-      "source": "AJ · ABC AU",
+      "source": "Al Jazeera · ABC AU",
       "lat": 29.14,
       "lon": 62.03,
-      "utc": "12:33",
+      "utc": null,
+      "utc_note": "Operation ended Saturday night local time",
       "scene": "mine"
     },
     {
@@ -182,7 +192,8 @@
       "field": "Displacement",
       "headline": "30,000+ flee Uvira fighting",
       "headline_break": 2,
-      "fact": "Burundi’s foreign minister says they crossed in three days.",
+      "fact": "30,000+ flee to Burundi in three days, its foreign minister said.",
+      "badge": "30,000+ flee",
       "status": "OFFICIAL",
       "source": "RFI · Mediacongo",
       "lat": -3.4,
@@ -199,8 +210,8 @@
       "region": "Middle East",
       "field": "Weather",
       "headline": "Floods hit 12 Gaza camps",
-      "headline_break": 3,
-      "fact": "Gaza officials count 4,000+ in flooded camps.",
+      "fact": "Gaza officials count 4,000+ people in the 12 camps hit by floods.",
+      "badge": "12 camps",
       "status": "REPORTED",
       "source": "MEMO · AJ",
       "lat": 31.42,
@@ -217,7 +228,8 @@
       "region": "Americas",
       "field": "Politics",
       "headline": "Machado’s convoy pelted",
-      "fact": "Stones and bottles thrown on pilgrimage. No injuries.",
+      "fact": "Stones and bottles thrown on pilgrimage. 0 injuries.",
+      "badge": "0 injuries",
       "status": "CONFIRMED",
       "source": "Reuters · AJ",
       "lat": 9.28,
@@ -234,6 +246,7 @@
       "field": "Sport",
       "headline": "Hadjar takes first F1 pole",
       "fact": "1:23.956 in Abu Dhabi, ahead of Antonelli and Russell.",
+      "badge": "1:23.956",
       "status": "CONFIRMED",
       "source": "F1 · The Race",
       "lat": 24.47,
@@ -250,6 +263,7 @@
       "field": "Protest",
       "headline": "Qassem vows protests",
       "fact": "Hezbollah vows “indefinite” protests.\nBeirut airport road blocked on day 5.",
+      "badge": "day 5",
       "status": "CONFIRMED",
       "source": "AJ · Arab News",
       "lat": 33.86,
@@ -364,7 +378,7 @@
       "place": "France",
       "region": "Europe",
       "field": "Diplomacy",
-      "headline": "France to halve Russian tourist visas",
+      "headline": "France announces 50% cut in Russian tourist visas",
       "status": "OFFICIAL",
       "source": "ERR · Particle",
       "utc": null,
@@ -426,6 +440,47 @@
       "lat": -33.83,
       "lon": 151.21,
       "utc": "06:00–09:00"
+    },
+    {
+      "id": 28,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "UK",
+      "region": "Europe",
+      "field": "Sport",
+      "headline": "Man Utd 3–1 Coventry (Cunha 2, Fernandes)",
+      "fact": "Fan protests delayed kick-off by 95 min.",
+      "status": "CONFIRMED",
+      "source": "VAVEL",
+      "utc": null,
+      "utc_note": "Full time reported 5 Dec"
+    },
+    {
+      "id": 29,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Spain",
+      "region": "Europe",
+      "field": "Sport",
+      "headline": "Villarreal 3–1 Real Sociedad",
+      "status": "CONFIRMED",
+      "source": "ESPN · EFE",
+      "utc": null,
+      "utc_note": "Full time reported 5 Dec"
+    },
+    {
+      "id": 30,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Italy",
+      "region": "Europe",
+      "field": "Sport",
+      "headline": "Frosinone 4–4 Inter",
+      "fact": "Inter rallied from 4–1 down at half-time.",
+      "status": "CONFIRMED",
+      "source": "ESPN · Virgilio",
+      "utc": null,
+      "utc_note": "Full time reported 5 Dec"
     }
   ],
   "numbers": [
@@ -475,7 +530,7 @@
       "story_id": 7
     },
     {
-      "figure": "950+ rescued at Reko Diq mine",
+      "figure": "950+ rescued",
       "display": "950+",
       "caption": [
         "Rescued at Reko Diq mine"
@@ -486,7 +541,7 @@
   "timeline": [
     {
       "utc": "03:00",
-      "label": "Nuclear plant repair truce"
+      "label": "Nuclear plant truce"
     },
     {
       "utc": "04:16",
@@ -513,59 +568,23 @@
       "label": "Gambia polls close"
     },
     {
-      "utc": "19:00",
-      "label": "Fort Hood execution set"
+      "utc": "19:17",
+      "label": "Hasan executed"
     }
   ],
   "excluded": [
     {
-      "text": "US F-16 crash & rescue",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "CENTCOM blockade tally",
-      "true_date": "3 Dec"
+      "text": "F-16 crash near Hormuz",
+      "true_date": "Fri 4 Dec"
     },
     {
       "text": "Havana leaflets",
       "true_date": "4 Dec"
     },
     {
-      "text": "Nvidia transcript",
+      "text": "Nvidia call",
       "true_date": "4 Dec"
-    },
-    {
-      "text": "Kim’s China visit",
-      "true_date": "1–3 or 4 Dec"
-    },
-    {
-      "text": "Mauritania migrant boat sinking",
-      "true_date": "~1–2 Dec"
-    },
-    {
-      "text": "India RBI rate hike",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "Migrant boat off Tunisia, 23 dead",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "Woolworths data breach",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "Friday Riyadh blast",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "Kyiv evening strike",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "Fujian tunnel fire",
-      "true_date": "began late 4 Dec"
     }
   ],
-  "note": "For the picture editor — each story happened or was first reported on 5 Dec 2026 in at least one time zone. CLAIM marks one-sided assertions. Scheduled events are labeled."
+  "date_check": "Every item here happened or was first reported on Sat 5 Dec (any time zone). Not counted:"
 }

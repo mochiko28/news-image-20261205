@@ -4,6 +4,7 @@ import argparse
 import ctypes as ct
 import json
 import math
+import re
 import subprocess
 from collections import Counter
 from functools import lru_cache
@@ -27,9 +28,16 @@ TINT = "#eee7d9"
 ACCENT = "#962e35"
 GOLD = "#f2c87b"
 WHITE = "#fffdf7"
-SMALL_TYPE = 11.5
-CARD_TYPE = 21
-BRIEF_TYPE = 12
+SMALL_TYPE = 12.5
+CREDIT_TYPE = 11
+CARD_TYPE = 20.5
+BADGE_TYPE = 18
+LEAD_TOP = 199
+LEAD_HEIGHT = 183
+CARD_HEIGHTS = (158, 138, 124)
+DATE_TOP = 988
+PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
+                     re.IGNORECASE)
 REGIONS = ("Europe", "Africa", "Middle East", "Asia", "Americas", "Oceania", "Global")
 STATUSES = {
     "CONFIRMED": ("#e1eadc", "#2e533c"),
@@ -82,11 +90,7 @@ def text_measurer():
 width = text_measurer()
 
 
-def text(x, y, value, *, size, box, lines=1, step=None, bold=False, serif=False,
-         italic=False, fill=INK, element_id=None, anchor="start"):
-    """Wrap at word boundaries and reject text outside its allotted space."""
-    if size < SMALL_TYPE:
-        raise ValueError(f"Type below {SMALL_TYPE}px: {value!r}")
+def wrap(value, size, box, bold=False, serif=False, italic=False):
     rows = []
     for paragraph in value.splitlines():
         current = ""
@@ -101,11 +105,22 @@ def text(x, y, value, *, size, box, lines=1, step=None, bold=False, serif=False,
                 current = candidate
         if current:
             rows.append(current)
+    return rows
+
+
+def text(x, y, value, *, size, box, lines=1, step=None, bold=False, serif=False,
+         italic=False, fill=INK, element_id=None, anchor="start", credit=False):
+    """Wrap at word boundaries and reject text outside its allotted space."""
+    minimum = CREDIT_TYPE if credit else SMALL_TYPE
+    if size < minimum:
+        raise ValueError(f"Type below {minimum}px: {value!r}")
+    rows = wrap(value, size, box, bold, serif, italic)
     if len(rows) > lines:
         raise ValueError(f"Text needs {len(rows)} lines, limit {lines}, width {box}px: {value!r}")
     element = f' id="{element_id}"' if element_id else ""
     style = ' font-family="FreeSerif"' if serif else ""
     style += ' font-style="italic"' if italic else ""
+    style += ' class="source-credit"' if credit else ""
     weight = "bold" if bold else "normal"
     step = step if step is not None else size * 1.06
     spans = "".join(
@@ -124,15 +139,15 @@ def line(x1, y1, x2, y2, color=RULE, thickness=1):
     return f'<path d="M{x1:.2f} {y1:.2f}L{x2:.2f} {y2:.2f}" fill="none" stroke="{color}" stroke-width="{thickness}"/>'
 
 
-def chip_width(value, compact=False):
-    return math.ceil(width(value, SMALL_TYPE, True)) + (6 if compact else 12)
+def chip_width(value):
+    return math.ceil(width(value, SMALL_TYPE, True)) + 8
 
 
-def chip(value, x, y, fill, color, stroke="none", *, compact=False):
-    w = chip_width(value, compact)
+def chip(value, x, y, fill, color, stroke="none"):
+    w = chip_width(value)
     return (
-        rect(x, y, w, 14 if compact else 16, fill, stroke, 2) +
-        text(x + w / 2, y + (11 if compact else 12), value, size=SMALL_TYPE, box=w - 6, bold=True,
+        rect(x, y, w, 16, fill, stroke, 2) +
+        text(x + w / 2, y + 12, value, size=SMALL_TYPE, box=w - 6, bold=True,
              fill=color, anchor="middle")
     )
 
@@ -141,9 +156,9 @@ def kicker(story):
     return " · ".join(filter(None, (story["place"], story["field"]))).upper()
 
 
-def story_panel(story, x, y, w, *, lead=False):
-    h = 165 if lead else 138
-    scene_h = 52 if lead else 47
+def story_panel(story, x, y, w, h):
+    lead = story["tier"] == "lead"
+    scene_h = 48 if lead else 39
     tx = x + 7
     body_w = w - 14
     number = str(story["id"])
@@ -151,55 +166,70 @@ def story_panel(story, x, y, w, *, lead=False):
     if split := story.get("headline_break"):
         words = headline.split()
         headline = " ".join(words[:split]) + "\n" + " ".join(words[split:])
-    single_line_card = not lead and "\n" not in headline and width(headline, CARD_TYPE, True, True) <= body_w
-    headline_y = 82 if lead else 80 if single_line_card else 78
+    headline_size = 25 if lead else CARD_TYPE
+    headline_rows = wrap(headline, headline_size, body_w, bold=True, serif=True)
+    headline_y = 79 if lead else 68
+    headline_step = 21 if lead else 19
+    fact_y = 113 if lead else headline_y + (len(headline_rows) - 1) * headline_step + 13
+    fact_bottom = h - (32 if lead else 19)
+    fact_step = 12.5
+    fact_lines = 1 + int((fact_bottom - fact_y) / fact_step)
+    badge = story["badge"]
+    if not badge or badge not in story["fact"]:
+        raise ValueError(f"Badge must appear verbatim in fact for story {number}: {badge!r}")
+    badge_w = math.ceil(width(badge.upper(), BADGE_TYPE, True)) + 18
+    badge_x = x + w - badge_w - 6
+    if badge_x < x + 30:
+        raise ValueError(f"Badge overlaps story number for story {number}: {badge!r}")
     parts = [
         f'<g id="story-{number}">',
         rect(x, y, w, h, WHITE, RULE),
         illustration(story["scene"], x + 1, y + 1, w - 2, scene_h),
-        f'<circle cx="{x + 16}" cy="{y + 15}" r="9.5" fill="{NAVY}" stroke="{WHITE}"/>',
-        text(x + 16, y + 19, number, size=SMALL_TYPE, box=17, bold=True, fill=WHITE, anchor="middle"),
-        text(tx, y + scene_h + 13, kicker(story),
-             size=12, box=body_w, bold=True, fill=ACCENT),
+        f'<circle cx="{x + 16}" cy="{y + 15}" r="10" fill="{NAVY}" stroke="{WHITE}"/>',
+        text(x + 16, y + 19.5, number, size=SMALL_TYPE, box=18, bold=True, fill=WHITE, anchor="middle"),
+        f'<g id="badge-{number}">',
+        rect(badge_x, y + 5, badge_w, 25, NAVY, radius=12.5),
+        text(badge_x + badge_w / 2, y + 23, badge.upper(), size=BADGE_TYPE, box=badge_w - 12,
+             bold=True, fill=WHITE, anchor="middle"),
+        "</g>",
+        text(tx, y + scene_h + 13, kicker(story), size=SMALL_TYPE, box=body_w, bold=True, fill=ACCENT),
         text(tx, y + headline_y, headline,
-             size=25 if lead else CARD_TYPE, box=body_w, lines=2,
-             step=22 if lead else 19, bold=True, serif=True, element_id=f'headline-{number}'),
+             size=headline_size, box=body_w, lines=2, step=headline_step,
+             bold=True, serif=True, element_id=f'headline-{number}'),
+        text(tx, y + fact_y, story["fact"], size=SMALL_TYPE, box=body_w, lines=fact_lines, step=fact_step,
+             fill=MUTED, element_id=f"fact-{number}"),
     ]
     if lead:
-        tag = story["tag"]
-        parts.append(chip(tag, x + w - 7 - chip_width(tag), y + 7, ACCENT, WHITE))
-        parts.append(text(tx, y + 116, story["fact"], size=12, box=body_w, lines=4, step=11.5, fill=MUTED,
-                          element_id=f"fact-{number}"))
-    else:
-        parts.append(text(tx, y + (101 if single_line_card else 110), story["fact"], size=12, box=body_w,
-                          lines=2, step=13, fill=MUTED, element_id=f"fact-{number}"))
+        parts.append(text(tx, y + h - 20, f'WHY IT MATTERS · {story["why_it_matters"]}', size=13.5,
+                          box=body_w, bold=True, fill=ACCENT, element_id=f"why-it-matters-{number}"))
     status = story["status"]
     fill, color = STATUSES[status]
-    chip_x = x + w - 6 - chip_width(status, compact=True)
+    chip_x = x + w - 6 - chip_width(status)
     parts.extend([
-        text(tx, y + h - 4, story["source"], size=SMALL_TYPE, box=chip_x - tx - 3, fill=MUTED),
-        chip(status, chip_x, y + h - 15, fill, color, color if status == "CLAIM" else "none", compact=True),
+        text(tx, y + h - 4, story["source"], size=CREDIT_TYPE, box=chip_x - tx - 3,
+             fill=MUTED, credit=True, element_id=f"source-{number}"),
+        chip(status, chip_x, y + h - 17, fill, color, color if status == "CLAIM" else "none"),
         "</g>",
     ])
     return "".join(parts)
 
 
 def timeline_panel(timeline):
-    start = LEFT + 108
+    start = LEFT + 116
     widths = [max(width(item["utc"], SMALL_TYPE, True), width(item["label"], SMALL_TYPE))
               for item in timeline]
     spacing = (RIGHT - start - sum(widths)) / len(timeline)
     if spacing < 12:
         raise ValueError("Timeline entries overflow the page.")
     parts = [rect(LEFT, 166, RIGHT - LEFT, 30, TINT),
-             text(LEFT + 8, 184, "THE DAY IN UTC", size=SMALL_TYPE, box=98, bold=True, fill=ACCENT)]
+             text(LEFT + 8, 184, "THE DAY IN UTC", size=SMALL_TYPE, box=106, bold=True, fill=ACCENT)]
     x = start
     for index, (item, box) in enumerate(zip(timeline, widths), 1):
         parts.extend([
             f'<g id="timeline-{index}">',
             line(x, 170, x, 192),
             text(x + 7, 178, item["utc"], size=SMALL_TYPE, box=box, bold=True),
-            text(x + 7, 191, item["label"], size=SMALL_TYPE, box=box),
+            text(x + 7, 192, item["label"], size=SMALL_TYPE, box=box),
             "</g>",
         ])
         x += box + spacing
@@ -222,7 +252,7 @@ def numbers_panel(numbers):
             text(x + inset, 137, figure, size=28, box=spacing - inset - 14,
                  bold=True, serif=True, element_id=f"figure-{i + 1}"),
             text(x + inset, 150, "\n".join(stat["caption"]), size=SMALL_TYPE,
-                 box=spacing - 16, lines=2, step=12),
+                 box=spacing - 16, lines=2, step=12.5),
             "</g>",
             text(number_x, 125, str(stat["story_id"]), size=SMALL_TYPE,
                  box=x + spacing - 6 - number_x, bold=True, fill=ACCENT, element_id=f"number-ref-{i + 1}"),
@@ -230,10 +260,10 @@ def numbers_panel(numbers):
     return "".join(parts)
 
 
-LOWER_TOP = 797
-MAP_WIDTH = 459
+LOWER_TOP = LEAD_TOP + LEAD_HEIGHT + 5 + sum(CARD_HEIGHTS) + 13
+MAP_WIDTH = 360
 MAP_TOP = LOWER_TOP + 23
-MAP_HEIGHT = 128
+MAP_HEIGHT = DATE_TOP - MAP_TOP - 29
 MAP_WEST, MAP_EAST = -110, 145
 MAP_SOUTH, MAP_NORTH = -16, 70
 
@@ -314,7 +344,7 @@ def map_panel(illustrated, stories, land):
             x, y = ax + dx, ay + dy
             if (LEFT + 11 <= x <= right - 11 and MAP_TOP + 11 <= y <= bottom - 11
                     and all(math.dist((x, y), other) >= 22 for other in labels)
-                    and all(y > gy + 10 or x > gx + 130 or y < gy - 10 for gx, gy in global_pins)
+                    and all(y > gy + 10 or x > gx + 146 or y < gy - 10 for gx, gy in global_pins)
                     and all(j == index or math.dist((x, y), other) >= 11
                             for j, other in enumerate(anchors))
                     and all(distance_to_segment(other, (ax, ay), (x, y)) >= 10 for other in labels)
@@ -335,55 +365,82 @@ def map_panel(illustrated, stories, land):
         number = str(story["id"])
         parts.extend([
             f'<g id="pin-{number}">',
-            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="8.5" fill="{ACCENT}" stroke="{WHITE}" stroke-width="1.2"/>',
+            f'<circle cx="{x:.2f}" cy="{y:.2f}" r="9" fill="{ACCENT}" stroke="{WHITE}" stroke-width="1.2"/>',
             text(round(x, 2), y + 4, number, size=SMALL_TYPE, box=16, bold=True, fill=WHITE, anchor="middle"),
             "</g>",
         ])
         if story["region"] == "Global":
             parts.append(text(x + 13, y + 4, "GLOBAL " + story["place"].upper(),
-                              size=SMALL_TYPE, box=117, bold=True))
+                              size=SMALL_TYPE, box=124, bold=True))
     counts = Counter(story["region"] for story in stories)
     value = " · ".join(f"{name} {counts[name]}" for name in REGIONS if counts[name])
-    parts.append(text(LEFT, bottom + 13, value, size=SMALL_TYPE, box=MAP_WIDTH, fill=MUTED,
+    parts.append(text(LEFT, bottom + 13, value, size=SMALL_TYPE, box=MAP_WIDTH, lines=2, step=13, fill=MUTED,
                       element_id="region-counts"))
     return "".join(parts)
 
 
 def briefs_panel(stories):
     x = LEFT + MAP_WIDTH + 10
-    parts = [rect(x, LOWER_TOP, RIGHT - x, 20, NAVY),
+    gutter = 12
+    column = (RIGHT - x - gutter) / 2
+    first_y = LOWER_TOP + 33
+    parts = ['<g id="briefs">', rect(x, LOWER_TOP, RIGHT - x, 20, NAVY),
              text(x + 8, LOWER_TOP + 15, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
-                  bold=True, fill=WHITE)]
-    row_height = (964 - (LOWER_TOP + 22)) / len(stories)
-    for i, story in enumerate(stories):
-        y = LOWER_TOP + 22 + (i + 0.8) * row_height
-        label = kicker(story)
-        source = story["source"]
-        headline_x = x + width(label, BRIEF_TYPE, True) + 9
-        source_x = RIGHT - width(source, BRIEF_TYPE)
-        parts.extend([
-            f'<g id="brief-{story["id"]}">',
-            text(x, y, label, size=BRIEF_TYPE, box=RIGHT - x, bold=True, fill=ACCENT),
-            text(headline_x, y, story["headline"], size=BRIEF_TYPE, box=source_x - headline_x - 9, bold=True,
-                 element_id=f'headline-{story["id"]}'),
-            text(RIGHT, y, source, size=BRIEF_TYPE, box=RIGHT - x, fill=MUTED, anchor="end"),
-            line(x, y + 3, RIGHT, y + 3, thickness=.4) if i < len(stories) - 1 else "",
-            "</g>",
-        ])
+                  bold=True, fill=WHITE),
+             line(x + column + gutter / 2, LOWER_TOP + 24, x + column + gutter / 2, DATE_TOP - 5)]
+    layouts = []
+    totals = [0]
+    for story in stories:
+        headline = wrap(story["headline"], SMALL_TYPE, column)
+        fact = wrap(story.get("fact", ""), SMALL_TYPE, column)
+        last = (fact or headline)[-1]
+        source_row = len(headline) + len(fact) - 1
+        if width(last, SMALL_TYPE) + 6 + width(story["source"], CREDIT_TYPE) > column:
+            source_row += 1
+        layouts.append((story, headline, fact, source_row))
+        totals.append(totals[-1] + source_row + 1)
+
+    # Balance line counts while preserving the reading order down each column.
+    split = min(range(len(totals)), key=lambda i: abs(totals[-1] - 2 * totals[i]))
+    tallest = max(totals[split], totals[-1] - totals[split])
+    step = min(14.5, (DATE_TOP - 8 - first_y) / max(1, tallest - 1))
+    if step < 13:
+        raise ValueError(f"Briefs need {tallest} lines in one column, which exceeds the available space.")
+    for index, items in enumerate((layouts[:split], layouts[split:])):
+        cx = x + index * (column + gutter)
+        y = first_y
+        parts.append(f'<g id="brief-column-{index + 1}">')
+        for story, headline, fact, source_row in items:
+            number = story["id"]
+            last_y = y + source_row * step
+            parts.extend([
+                f'<g id="brief-{number}">',
+                text(cx, y, "\n".join(headline), size=SMALL_TYPE, box=column, lines=len(headline), step=step,
+                     element_id=f"headline-{number}"),
+                text(cx, y + len(headline) * step, "\n".join(fact), size=SMALL_TYPE, box=column,
+                     lines=len(fact), step=step, fill=MUTED, element_id=f"fact-{number}") if fact else "",
+                text(cx + column, last_y, story["source"], size=CREDIT_TYPE, box=column,
+                     fill=MUTED, anchor="end", credit=True, element_id=f"source-{number}"),
+                line(cx, last_y + 3, cx + column, last_y + 3, thickness=.45),
+                "</g>",
+            ])
+            y = last_y + step
+        parts.append("</g>")
+    parts.append("</g>")
     return "".join(parts)
 
 
 def date_panel(data):
     items = [f'{item["text"]} ({item["true_date"]})' for item in data["excluded"]]
-    excluded = " · ".join(items)
+    copy = data["date_check"] + " " + " · ".join(items)
     parts = [
-        line(LEFT, 966, RIGHT, 966),
-        text(LEFT, 979, "DATE CHECK — NOT 5 DECEMBER",
-             size=SMALL_TYPE, box=245, bold=True, element_id="date-check-heading"),
-        text(LEFT, 992, excluded, size=SMALL_TYPE, box=RIGHT - LEFT, lines=2, step=12, element_id="date-check"),
+        line(LEFT, DATE_TOP, RIGHT, DATE_TOP),
+        text(LEFT, DATE_TOP + 15, "5 DECEMBER CHECK",
+             size=SMALL_TYPE, box=185, bold=True, element_id="date-check-heading"),
+        text(LEFT, DATE_TOP + 30, copy, size=SMALL_TYPE, box=RIGHT - LEFT, element_id="date-check"),
         '<g id="status-legend">',
     ]
-    x = LEFT + 245
+    x = LEFT + 185
     for status, label in (
         ("CONFIRMED", "(2+ outlets)"),
         ("OFFICIAL", "(government/agency)"),
@@ -391,27 +448,34 @@ def date_panel(data):
         ("CLAIM", "(one side, unverified)"),
     ):
         fill, color = STATUSES[status]
-        parts.append(chip(status, x, 968, fill, color, color if status == "CLAIM" else "none", compact=True))
-        x += chip_width(status, compact=True) + 4
-        parts.append(text(x, 979, label, size=SMALL_TYPE, box=RIGHT - x, fill=INK))
+        parts.append(chip(status, x, DATE_TOP + 3, fill, color, color if status == "CLAIM" else "none"))
+        x += chip_width(status) + 4
+        parts.append(text(x, DATE_TOP + 15, label, size=SMALL_TYPE, box=RIGHT - x, fill=INK))
         x += width(label, SMALL_TYPE) + 12
-    parts.extend([
-        "</g>",
-        rect(0, 1008, PAGE, 16, NAVY),
-        text(LEFT, 1020, data["note"], size=12, box=RIGHT - LEFT, fill=WHITE, element_id="judge-note"),
-    ])
+    parts.append("</g>")
     return "".join(parts)
 
 
+def lint_copy(data):
+    fields = [(f'story {story["id"]} {field}', story[field])
+              for story in data["stories"] for field in ("headline", "fact", "why_it_matters") if field in story]
+    fields.extend(("masthead deck", value) for value in data["deck"])
+    fields.extend(("timeline", item["label"]) for item in data["timeline"])
+    hits = [f"{label}: {match[0]!r}" for label, value in fields for match in PREVIEW.finditer(value)]
+    if hits:
+        raise ValueError("Preview wording: " + ", ".join(hits))
+
+
 def render(data, land):
+    lint_copy(data)
     stories = data["stories"]
     leads, cards, briefs = (
         [story for story in stories if story["tier"] == tier]
         for tier in ("lead", "card", "brief")
     )
-    if not (len(leads) == 3 and len(cards) == 12 and 12 <= len(briefs) <= 14
+    if not (len(leads) == 3 and len(cards) == 12 and briefs
             and len(stories) == len(leads + cards + briefs)):
-        raise ValueError("Layout requires 3 leads, 12 cards and 12–14 briefs.")
+        raise ValueError("Layout requires 3 leads, 12 cards and a briefs list.")
     regions = {story["region"] for story in stories} - {"Global"}
     counts = f"{len(stories)} STORIES · {len(regions)} REGIONS · ALL TIMES UTC"
     parts = [
@@ -421,7 +485,7 @@ def render(data, land):
         rect(0, 0, PAGE, PAGE, PAPER),
         rect(0, 0, PAGE, 98, NAVY),
         rect(0, 98, PAGE, 2, ACCENT),
-        text(LEFT, 14, "THE WORLD IN ONE DAY", size=12, box=300, bold=True, fill=GOLD),
+        text(LEFT, 14, "THE WORLD IN ONE DAY", size=SMALL_TYPE, box=300, bold=True, fill=GOLD),
         text(RIGHT, 14, counts, size=SMALL_TYPE, box=420, bold=True, fill="#e2e9f4", anchor="end",
              element_id="masthead-counts"),
         text(LEFT - 2, 64, data["date"], size=71, box=RIGHT - LEFT, bold=True,
@@ -432,10 +496,11 @@ def render(data, land):
         timeline_panel(data["timeline"]),
     ]
     for i, story in enumerate(leads):
-        parts.append(story_panel(story, LEFT + 333 * i, 199, 326, lead=True))
+        parts.append(story_panel(story, LEFT + 333 * i, LEAD_TOP, 326, LEAD_HEIGHT))
     for i, story in enumerate(cards):
         row, col = divmod(i, 4)
-        parts.append(story_panel(story, LEFT + 250 * col, 369 + 142 * row, 242))
+        y = LEAD_TOP + LEAD_HEIGHT + 5 + sum(CARD_HEIGHTS[:row]) + 4 * row
+        parts.append(story_panel(story, LEFT + 250 * col, y, 242, CARD_HEIGHTS[row]))
     parts.extend([
         map_panel(leads + cards, stories, land),
         briefs_panel(briefs),
