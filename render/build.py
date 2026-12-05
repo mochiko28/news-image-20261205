@@ -303,7 +303,11 @@ def land_path(geojson):
 
 
 def masthead_map(stories, land):
-    parts = ['<g id="masthead-map">', f'<path d="{land}" fill="{RULE}" fill-rule="evenodd"/>']
+    parts = [
+        '<g id="masthead-map">',
+        f'<path d="{land}" fill="#8ea6b5" fill-rule="evenodd" '
+        'stroke="#a8bcc1" stroke-width="1" stroke-linejoin="round"/>',
+    ]
     pins = []
     for story_id, number in STORY_NUMBERS.items():
         story = stories[story_id]
