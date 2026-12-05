@@ -445,10 +445,202 @@ def render(data, land):
     return "\n".join(parts) + "\n"
 
 
-def build(land_path):
+V5_LEFT = 24
+V5_RIGHT = 1000
+V5_PAPER = "#FAF7F0"
+V5_INK = "#111827"
+V5_ACCENT = "#991B1B"
+V5_RULE = "#C8BDAD"
+DIGEST_REGIONS = (
+    "EUROPE", "MIDDLE EAST", "AFRICA", "AMERICAS",
+    "ASIA-PACIFIC", "ECONOMY & TECH", "SCIENCE & HEALTH", "SPORT",
+)
+DIGEST_SLOTS = 4
+V5_COLUMNS = (317, 329)
+
+
+def v5_text(x, y, value, *, fill=V5_INK, **options):
+    return text(x, y, value, fill=fill, **options)
+
+
+def v5_stories(stories):
+    leads, cards = [], []
+    digest = {region: [] for region in DIGEST_REGIONS}
+    for story in stories:
+        tier = story["tier"]
+        region = story.get("digest_region")
+        if tier == "lead" and not region:
+            leads.append(story)
+        elif tier == "card" and not region:
+            cards.append(story)
+        elif tier in {"card", "brief", "digest"} and region in digest:
+            box = digest[region]
+            box.append(story)
+            if len(box) > DIGEST_SLOTS:
+                raise ValueError(f"Digest box {region} exceeds {DIGEST_SLOTS} items at story {story['id']}.")
+        else:
+            raise ValueError(f"Invalid v5 tier or digest_region for story {story['id']}: {tier}, {region!r}.")
+    if len(leads) != 3 or len(cards) != 6:
+        raise ValueError("v5 requires 3 leads and 6 medium cards.")
+    return leads, cards, digest
+
+
+def v5_masthead(data):
+    span = V5_RIGHT - V5_LEFT
+    counts = f"{len(data['stories'])} stories · {len(DIGEST_REGIONS)} regions · times UTC"
+    deck = " · ".join(item["label"] for item in data["v5"]["deck"])
+    return "".join([
+        v5_text(V5_LEFT, 25, "WORLD NEWS · THE DAY IN FULL", size=13, box=span,
+                bold=True, fill=V5_ACCENT, element_id="masthead-overline"),
+        v5_text(V5_RIGHT, 25, counts, size=13, box=span, anchor="end", element_id="masthead-counts"),
+        v5_text(V5_LEFT - 2, 82, data["date"], size=68, box=span, serif=True, bold=True,
+                element_id="masthead-date"),
+        v5_text(V5_LEFT, 110, deck, size=17, box=span, element_id="masthead-deck"),
+        line(V5_LEFT, 119, V5_RIGHT, 119, V5_ACCENT, 1.5),
+    ])
+
+
+def v5_timeline(items):
+    if len(items) != 6:
+        raise ValueError("v5 needs six UTC events.")
+    span = V5_RIGHT - V5_LEFT
+    cell = span / len(items)
+    parts = ['<g id="utc-bar">', rect(V5_LEFT, 124, span, 41, "#F1EBE0")]
+    for index, item in enumerate(items):
+        x = V5_LEFT + cell * index
+        if index:
+            parts.append(line(x, 131, x, 158, V5_RULE))
+        parts.extend([
+            f'<g id="timeline-{index + 1}">',
+            v5_text(x + 7, 141, item["utc"], size=14, box=cell - 14, bold=True, fill=V5_ACCENT),
+            v5_text(x + 7, 158, item["label"], size=14, box=cell - 14),
+            "</g>",
+        ])
+    parts.append("</g>")
+    return "".join(parts)
+
+
+def v5_chip(label, x, y, w):
+    size = 13.5
+    return (rect(x, y, w, 20, "#F3E5DD", V5_ACCENT, 2)
+            + v5_text(x + 7, y + 14.5, label, size=size, box=w - 14, bold=True, fill=V5_ACCENT))
+
+
+def v5_story_copy(story, field):
+    return story.get(f"v5_{field}", story[field])
+
+
+def v5_lead(story, x, w):
+    number = story["id"]
+    status = story["status"]
+    chip_w = 0
+    chip_svg = ""
+    if status in {"CLAIM", "REPORTED"}:
+        chip_w = math.ceil(width(status, 13.5, True)) + 14
+        chip_svg = v5_chip(status, x + w - chip_w, 320, chip_w)
+        chip_w += 8
+    return "".join([
+        f'<g id="story-{number}">',
+        illustration(story["scene"], x, 175, w, 139),
+        v5_text(x, 336, kicker(story), size=14, box=w - chip_w, bold=True, fill=V5_ACCENT),
+        chip_svg,
+        v5_text(x, 365, f"{number:02}", size=24, box=34, bold=True, fill=V5_ACCENT,
+                element_id=f"lead-number-{number}"),
+        v5_text(x + 37, 365, v5_story_copy(story, "headline"), size=24, box=w - 37, lines=2, step=25,
+                serif=True, bold=True, element_id=f"headline-{number}"),
+        v5_text(x, 414, v5_story_copy(story, "fact"), size=14.5, box=w, lines=3, step=17.5,
+                element_id=f"fact-{number}"),
+        v5_text(x, 471, story["source"], size=13.5, box=w, fill="#374151", element_id=f"source-{number}"),
+        "</g>",
+    ])
+
+
+def v5_card(story, x, y, w):
+    number = story["id"]
+    tx = x + 98
+    status = story["status"]
+    tag = status if status in {"CLAIM", "REPORTED"} else story.get("v5_tag")
+    headline = v5_story_copy(story, "headline")
+    multiline = "\n" in headline or width(headline, 16, True) > w - 102
+    headline_y = y + (31 if multiline else 40)
+    return "".join([
+        f'<g id="story-{number}">',
+        rect(x, y, w, 76, "#F5F0E6", V5_RULE),
+        illustration(story["scene"], x + 7, y + 8, 83, 60),
+        v5_text(tx, y + 14.5, tag, size=13.5, box=w - 102, bold=True, fill=V5_ACCENT) if tag else "",
+        v5_text(tx, headline_y, headline, size=16, box=w - 102, lines=2, step=17,
+                bold=True, element_id=f"headline-{number}"),
+        v5_text(tx, y + 65, v5_story_copy(story, "fact"), size=13.5, box=w - 102,
+                element_id=f"fact-{number}"),
+        "</g>",
+    ])
+
+
+def v5_digest(digest):
+    w, h = 235, 116
+    parts = ['<g id="regional-digest">']
+    for index, (region, stories) in enumerate(digest.items(), 1):
+        row, column = divmod(index - 1, 4)
+        x, y = V5_LEFT + column * 247, 666 + row * 126
+        parts.extend([
+            f'<g id="digest-region-{index}">',
+            rect(x, y, w, h, V5_PAPER, V5_RULE),
+            v5_text(x + 7, y + 21, region, size=15, box=w - 14, bold=True, fill=V5_ACCENT),
+            line(x + 7, y + 28, x + w - 7, y + 28, V5_RULE),
+        ])
+        for slot, story in enumerate(stories):
+            headline = story.get("digest_headline", story["headline"])
+            try:
+                parts.append(v5_text(x + 7, y + 46 + 20 * slot, headline, size=13.5, box=w - 14,
+                                     element_id=f'headline-{story["id"]}'))
+            except ValueError as error:
+                raise ValueError(f"Digest box {region} overflows at story {story['id']}: {error}") from error
+        parts.append("</g>")
+    parts.append("</g>")
+    return "".join(parts)
+
+
+def render_v5(data):
+    leads, cards, digest = v5_stories(data["stories"])
+    span = V5_RIGHT - V5_LEFT
+    w, pitch = V5_COLUMNS
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{PAGE}" height="{PAGE}" '
+        f'viewBox="0 0 {PAGE} {PAGE}" font-family="FreeSans">',
+        f"<defs>{DEFS}</defs>",
+        rect(0, 0, PAGE, PAGE, V5_PAPER),
+        v5_masthead(data),
+        v5_timeline(data["v5"]["timeline"]),
+    ]
+    for index, story in enumerate(leads):
+        x = V5_LEFT + index * pitch
+        if index:
+            parts.append(line(x - 6, 175, x - 6, 473, V5_RULE))
+        parts.append(v5_lead(story, x, w))
+    parts.append(line(V5_LEFT, 483, V5_RIGHT, 483, V5_RULE))
+    for index, story in enumerate(cards):
+        row, column = divmod(index, 3)
+        parts.append(v5_card(story, V5_LEFT + column * pitch, 491 + row * 84, w))
+    parts.extend([
+        v5_digest(digest),
+        '<g id="verification-key">',
+        rect(V5_LEFT, 922, span, 84, "#ECEFF3"),
+        v5_text(V5_LEFT + 12, 943, data["verification"], size=15.5, box=span - 64, lines=4, step=18,
+                element_id="verification"),
+        "</g>",
+        "</svg>",
+    ])
+    return "\n".join(parts) + "\n"
+
+
+def build(land_path=None, *, mode=None):
+    mode = mode or ("v4" if land_path is not None else "v5")
     data = json.loads((HERE / "stories.json").read_text(encoding="utf-8"))
-    land = json.loads(land_path.read_text(encoding="utf-8"))
-    page = render(data, land)
+    if mode == "v5":
+        page = render_v5(data)
+    else:
+        land = json.loads(land_path.read_text(encoding="utf-8"))
+        page = render(data, land)
     OUT.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=OUT) as directory:
         stage = Path(directory)
@@ -467,5 +659,9 @@ def build(land_path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--land", required=True, type=Path, help="land GeoJSON FeatureCollection")
-    build(parser.parse_args().land)
+    parser.add_argument("--mode", choices=("v4", "v5"), help="layout mode (default: v5, or v4 with --land)")
+    parser.add_argument("--land", type=Path, help="land GeoJSON FeatureCollection for v4")
+    args = parser.parse_args()
+    if args.mode == "v4" and args.land is None:
+        parser.error("--land is required in v4 mode")
+    build(args.land, mode=args.mode)

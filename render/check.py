@@ -13,6 +13,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
+from build import DIGEST_REGIONS, DIGEST_SLOTS, v5_stories, v5_story_copy
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SVG = {"svg": "http://www.w3.org/2000/svg"}
@@ -22,6 +24,9 @@ DEFAULT_LAND = Path("/work/.tmp/data/ne_110m_land.geojson")
 TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
+PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
+                     re.IGNORECASE)
+FIGURE = re.compile(r"\$?\d+(?:[,:.]\d+)*\+?")
 TIMELINE = (
     "03:00 Nuclear plant repair truce",
     "04:16 Waltz named",
@@ -49,6 +54,37 @@ def story_text(story):
 
 def visible_text(node):
     return " ".join(node.itertext())
+
+
+def rebuild(mode, land=None):
+    entry = ROOT / "entry.png"
+    original = entry.read_bytes() if entry.exists() else None
+    command = [sys.executable, str(HERE / "build.py"), "--mode", mode]
+    if land is not None:
+        command.extend(("--land", str(land)))
+    subprocess.run(command, check=True)
+    first = output_bytes()
+    subprocess.run(command, check=True)
+    second = output_bytes()
+    assert first == second, "Two builds produced different output bytes"
+    if original is not None:
+        assert original == second[0], "Existing entry.png did not match the rebuild"
+    return second
+
+
+def validate_output(outputs):
+    entry = ROOT / "entry.png"
+    png, _, preview = outputs
+    png_signature = b"\x89PNG\r\n\x1a\n"
+    assert png.startswith(png_signature), "Entry is not a PNG"
+    assert len(png) <= MAX_BYTES and dimensions(entry) == (1024, 1024), "Invalid entry size"
+    assert preview.startswith(png_signature) and dimensions(HERE / "out/preview300.png") == (300, 300), (
+        "Invalid preview"
+    )
+    with TemporaryDirectory() as directory:
+        subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
+                       env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
+        assert (Path(directory) / entry.name).read_bytes() == png, "main.py changed the entry bytes"
 
 
 def validate(land):
@@ -111,17 +147,7 @@ def validate(land):
         true_date = item.get("true_date", "").strip()
         assert true_date and not ISSUE_DATE.search(true_date), f'Incorrect true date for {item["text"]}'
 
-    entry = ROOT / "entry.png"
-    original = entry.read_bytes() if entry.exists() else None
-    command = [sys.executable, str(HERE / "build.py"), "--land", str(land)]
-    subprocess.run(command, check=True)
-    first = output_bytes()
-    subprocess.run(command, check=True)
-    second = output_bytes()
-    assert first == second, "Two builds produced different output bytes"
-    if original is not None:
-        assert original == second[0], "Existing entry.png did not match the rebuild"
-
+    second = rebuild("v4", land)
     page = ElementTree.fromstring(second[1])
     assert page.find("svg:text[@id='region-counts']", SVG) is not None, "Missing map region counts"
     region_counts = Counter(story["region"] for story in stories)
@@ -245,21 +271,133 @@ def validate(land):
         "Reko Diq tile must link to story 10 and use the required wording"
     )
 
-    png_signature = b"\x89PNG\r\n\x1a\n"
-    assert second[0].startswith(png_signature), "Entry is not a PNG"
-    assert len(second[0]) <= MAX_BYTES and dimensions(entry) == (1024, 1024), "Invalid entry size"
-    preview = HERE / "out/preview300.png"
-    assert second[2].startswith(png_signature) and dimensions(preview) == (300, 300), "Invalid preview"
-    with TemporaryDirectory() as directory:
-        subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
-                       env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
-        assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
+    validate_output(second)
     print(f"Validated {len(stories)} stories, {len(expected)} pins and {region_count} regions.")
     print("Date context for review: " + ", ".join(contexts))
     print(f"Both renders and the main.py copy matched. Entry: {len(second[0])} bytes at 1024×1024.")
 
 
+def lint_v5(stories):
+    allowed_hits = set()
+    errors = []
+    for story in stories:
+        for field in ("headline", "fact", "v5_headline", "v5_fact", "digest_headline"):
+            for hit in PREVIEW.finditer(story.get(field, "")):
+                word = " ".join(hit[0].lower().split())
+                label = field.removeprefix("v5_").removeprefix("digest_")
+                entry = f'#{story["id"]} {label} "{word}"'
+                if story["id"] == 4 and story["tier"] == "card" and word in {"set for", "set to"}:
+                    allowed_hits.add(entry)
+                else:
+                    errors.append(entry)
+    assert not errors, "Preview language: " + ", ".join(errors)
+    return sorted(allowed_hits)
+
+
+def validate_v5():
+    data = json.loads((HERE / "stories.json").read_text(encoding="utf-8"))
+    stories = data["stories"]
+    stories_by_id = {story["id"]: story for story in stories}
+    assert data["date"] == "Saturday 5 December 2026", "Incorrect issue date"
+    assert all(story["date"] == "2026-12-05" for story in stories), "A story has the wrong date"
+    assert len(stories_by_id) == len(stories), "Duplicate story numbers"
+    assert all(type(number) is int and number > 0 for number in stories_by_id), "Invalid story number"
+    assert {story["status"] for story in stories} <= STATUSES, "Unknown story status"
+    leads, cards, digest = v5_stories(stories)
+    assert [story["id"] for story in leads] == [1, 2, 3], "Incorrect lead stories"
+    assert [story["id"] for story in cards] == [4, 5, 6, 7, 8, 9], "Incorrect medium stories"
+    lint_hits = lint_v5(stories)
+
+    deck = data["v5"]["deck"]
+    timeline = data["v5"]["timeline"]
+    assert [item["story_id"] for item in deck] == [1, 2, 3, 7], "Incorrect deck stories"
+    assert len(timeline) == 6, "Expected six UTC events"
+    times = [item["utc"] for item in timeline]
+    assert times == sorted(set(times)), "UTC events must be chronological and distinct"
+    for item in deck + timeline:
+        story = stories_by_id[item["story_id"]]
+        copy = " ".join(story.get(field, "") for field in ("headline", "fact", "v5_headline", "v5_fact"))
+        assert set(FIGURE.findall(item["label"])) <= set(FIGURE.findall(copy)), (
+            f'Figure in {item["label"]!r} is missing verbatim from story {story["id"]}'
+        )
+        assert not PREVIEW.search(item["label"]), f'Preview language in {item["label"]!r}'
+        if "utc" in item:
+            assert re.fullmatch(TIME, item["utc"]) and item["utc"] in (story["utc"] or "").split("–"), (
+                f'UTC time {item["utc"]} is missing from story {story["id"]}'
+            )
+
+    outputs = rebuild("v5")
+    page = ElementTree.fromstring(outputs[1])
+    labels = page.findall(".//svg:text", SVG)
+    exceptions = {"masthead-overline", "masthead-counts"}
+    for node in labels:
+        floor = 13 if node.get("id") in exceptions else 13.5
+        for part in node.iter():
+            if part is node or "font-size" in part.attrib:
+                assert float(part.get("font-size", "0")) >= floor, f"Type below {floor}px: {visible_text(part)!r}"
+    by_id = {node.get("id"): node for node in labels if node.get("id")}
+
+    def check_label(element_id, copy, *, minimum, maximum=None, lines=(1,)):
+        node = by_id[element_id]
+        assert visible_text(node) == " ".join(copy.split()), f"Incorrect copy at {element_id}"
+        size = float(node.get("font-size"))
+        assert size >= minimum and (maximum is None or size <= maximum), f"Invalid size at {element_id}"
+        assert len(node) in lines, f"Invalid line count at {element_id}"
+
+    check_label("masthead-overline", "WORLD NEWS · THE DAY IN FULL", minimum=13)
+    check_label("masthead-counts", f"{len(stories)} stories · {len(DIGEST_REGIONS)} regions · times UTC", minimum=13)
+    check_label("masthead-date", data["date"], minimum=56)
+    assert by_id["masthead-date"].get("font-family") == "FreeSerif", "Masthead date must use a serif"
+    assert by_id["masthead-date"].get("font-weight") == "bold", "Masthead date must be bold"
+    check_label("masthead-deck", " · ".join(item["label"] for item in deck), minimum=17)
+    rendered_timeline = page.findall("svg:g[@id='utc-bar']/svg:g", SVG)
+    assert len(rendered_timeline) == len(timeline), "Incorrect number of UTC labels"
+    for group, item in zip(rendered_timeline, timeline):
+        assert visible_text(group) == f'{item["utc"]} {item["label"]}', "Incorrect rendered UTC copy"
+        assert all(float(node.get("font-size")) >= 14 for node in group.findall("svg:text", SVG)), (
+            "UTC label is too small"
+        )
+
+    for story in leads + cards:
+        number = story["id"]
+        lead = story["tier"] == "lead"
+        check_label(f"headline-{number}", v5_story_copy(story, "headline"),
+                    minimum=24 if lead else 16, lines=(1, 2))
+        check_label(f"fact-{number}", v5_story_copy(story, "fact"),
+                    minimum=14.5 if lead else 13.5, lines=(2, 3) if lead else (1,))
+        tags = {"CLAIM", "REPORTED", "EST.", "CONFIRMED", "OFFICIAL"}
+        panel = page.find(f"svg:g[@id='story-{number}']", SVG)
+        panel_tags = {visible_text(node) for node in panel.findall("svg:text", SVG)} & tags
+        status = story["status"]
+        expected_tag = status if status in {"CLAIM", "REPORTED"} else (None if lead else story.get("v5_tag"))
+        assert panel_tags == ({expected_tag} if expected_tag else set()), f"Incorrect status for story {number}"
+        if lead:
+            check_label(f"lead-number-{number}", f"{number:02}", minimum=24)
+            check_label(f"source-{number}", story["source"], minimum=13.5)
+
+    boxes = page.findall("svg:g[@id='regional-digest']/svg:g", SVG)
+    assert len(boxes) == len(DIGEST_REGIONS), "Incorrect digest box count"
+    for box, (region, items) in zip(boxes, digest.items()):
+        box_labels = box.findall("svg:text", SVG)
+        assert len(box_labels) == len(items) + 1, f"Wrong number of digest items for {region}"
+        assert visible_text(box_labels[0]) == region, f"Wrong digest heading for {region}"
+        for story in items:
+            check_label(f'headline-{story["id"]}', story.get("digest_headline", story["headline"]), minimum=13.5)
+    check_label("verification", data["verification"], minimum=14.5, maximum=15.5, lines=(1, 2, 3, 4))
+    validate_output(outputs)
+    print(f"Both builds and the main.py copy matched. Entry: {len(outputs[0])} bytes at 1024×1024.")
+    for region, items in digest.items():
+        print(f"{region} — {len(items)} used, {DIGEST_SLOTS - len(items)} empty")
+    print("Lint hits (allowed Fort Hood exception): " + (", ".join(lint_hits) or "none"))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--land", default=DEFAULT_LAND, type=Path)
-    validate(parser.parse_args().land)
+    parser.add_argument("--mode", choices=("v4", "v5"), help="layout mode (default: v5, or v4 with --land)")
+    parser.add_argument("--land", type=Path, help="land GeoJSON FeatureCollection for v4")
+    args = parser.parse_args()
+    mode = args.mode or ("v4" if args.land is not None else "v5")
+    if mode == "v4":
+        validate(args.land or DEFAULT_LAND)
+    else:
+        validate_v5()
