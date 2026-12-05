@@ -14,11 +14,12 @@ from typing import NamedTuple
 from xml.etree import ElementTree
 
 from build import (
-    BRIEF_COLUMNS, BRIEF_COPY, BRIEF_STEP, BRIEF_TOP, CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP,
-    CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
+    BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COLUMNS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_TOP,
+    CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
+    HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES,
-    TIMELINE_TOP, brief_columns, lint_copy, story_kicker, text_metrics,
+    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES,
+    TIMELINE_TOP, brief_columns, brief_group, lint_copy, story_kicker, text_metrics,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -155,18 +156,21 @@ def validate_data(data):
     ids = [story["id"] for story in stories]
     assert data["date"] == "Saturday 5 December 2026", "Incorrect issue date"
     assert len(stories) == len(set(ids)) and all(type(n) is int and n > 0 for n in ids), "Invalid story IDs"
-    assert {story["region"] for story in stories} == REGION_TAGS.keys(), "Incorrect region coverage"
+    assert {story["region"] for story in stories} == REGION_GROUPS.keys(), "Incorrect region coverage"
     assert tuple(LEAD_COPY) == LEAD_IDS and tuple(CARD_COPY) == CARD_IDS, "Incorrect illustrated selection"
     illustrated_ids = set(LEAD_IDS + CARD_IDS)
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert not {18, 21, 45, 49, 50} & set(ids), "An excluded brief remains in the issue"
+    assert 38 <= len(ids) <= 40, "Incorrect story count"
+    assert not {17, 18, 21, 27, 28, 29, 30, 35, 45, 49, 50} & set(ids), "An excluded brief remains in the issue"
+    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 25, 26} <= brief_ids
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"
     for story in stories:
         number, utc = story["id"], story["utc"]
+        assert story["date"] == "2026-12-05", f"Wrong story date for {number}"
         assert story["status"] in STATUSES, f"Unknown story status for {number}"
         has_location = "lat" in story or "lon" in story
         if story["region"] == "Global":
@@ -319,34 +323,46 @@ def validate_briefs(page, stories):
     assert "ALSO ON SATURDAY 5 DECEMBER" in visible_text(briefs)
     columns = briefs.findall("svg:g", SVG)
     layout = brief_columns(stories)
-    assert len(columns) == BRIEF_COLUMNS == len(layout), "Invalid brief columns"
+    assert len(columns) == len(BRIEF_COLUMNS), "Invalid brief columns"
     rendered = []
-    for index, (column, positions) in enumerate(zip(columns, layout, strict=True)):
-        x = LEFT + index * (LEAD_WIDTH + GUTTER)
-        column_box = Bounds(x, x + LEAD_WIDTH, BRIEF_TOP + 23, TIMELINE_TOP)
-        for brief, (row, expected_number) in zip(column, positions, strict=True):
-            number = int(brief.get("id").removeprefix("brief-"))
-            assert number == expected_number, "Brief reading order changed"
-            rendered.append(number)
-            tag = by_id(brief, f"brief-region-{number}")
-            bounds, label = validate_chip(tag, REGION_TAGS[stories[number]["region"]], MIN_TYPE, column_box)
-            assert bounds.top == BRIEF_TOP + 25 + row * BRIEF_STEP, f"Incorrect vertical position for brief {number}"
-            assert tag[0].get("fill") != label.get("fill"), f"Insufficient region-label contrast for {number}"
-            headline = by_id(brief, f"headline-{number}")
-            assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
-            lead, rest = BRIEF_COPY[number]
-            gap = float(headline[1].get("y")) - float(headline[0].get("y"))
-            assert gap == (BRIEF_STEP if rest.startswith("\n") else 0) and float(headline.get("font-size")) == 17
-            assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
-            assert visible_text(headline) == f"{lead} {rest.strip()}", f"Wrong brief copy for {number}"
-            if stories[number]["status"] == "LIVE":
-                assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
-            if number == 20:
-                assert stories[number]["status"] == "REPORTED" and "reported at 37" in rest
-            for label, copy, box in text_boxes(brief):
-                assert column_box.contains(box), f"Brief {number} outside column: {copy!r}"
-                if label == headline:
-                    assert box.horizontal_gap(bounds) >= 2, f"Brief {number} headline intersects region chip"
+    banners = []
+    for column, (x, column_width, groups) in zip(columns, layout, strict=True):
+        column_box = Bounds(x, x + column_width, BRIEF_TOP + BRIEF_HEADER, TIMELINE_TOP)
+        assert column_box.right <= RIGHT, "Brief column extends past the page margin"
+        bands = []
+        item_boxes = []
+        for group, (region, band_top, items) in zip(column, groups, strict=True):
+            assert group.get("id") == f"brief-group-{region}" and items, "Invalid brief group"
+            banners.append(region)
+            title, (fill, ink) = BRIEF_BANNERS[region]
+            tag = group[0]
+            assert tag.get("id") == f"brief-region-{region}", f"Missing brief banner for {region}"
+            bounds, label = validate_chip(tag, title, BRIEF_BAND_SIZE, column_box)
+            assert bounds == Bounds(x, x + column_width, band_top, band_top + BRIEF_BAND)
+            assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
+            bands.append(bounds)
+            for brief, (number, baseline) in zip(group[1:], items, strict=True):
+                assert brief.get("id") == f"brief-{number}", "Brief reading order changed"
+                assert brief_group(stories[number]) == region, f"Brief {number} in wrong group"
+                rendered.append(number)
+                headline = by_id(brief, f"headline-{number}")
+                assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
+                assert all(float(span.get("y")) == baseline for span in headline)
+                assert float(headline.get("font-size")) == BRIEF_SIZE
+                assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
+                lead, rest = BRIEF_COPY[number]
+                assert tuple(map(visible_text, headline)) == (lead, rest), f"Wrong brief copy for {number}"
+                if stories[number]["status"] == "LIVE":
+                    assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
+                if number == 20:
+                    assert stories[number]["status"] == "REPORTED" and "37 reported" in rest
+                for _, copy, box in text_boxes(brief):
+                    assert column_box.contains(box), f"Brief {number} outside column: {copy!r}"
+                    item_boxes.append((copy, box))
+        assert all(a.vertical_gap(b) >= 2 for a, b in combinations(bands, 2)), "Brief banners overlap"
+        for copy, box in item_boxes:
+            assert all(box.vertical_gap(band) >= 2 for band in bands), f"Brief intersects a banner: {copy!r}"
+    assert len(banners) == len(BRIEF_BANNERS) and set(banners) == BRIEF_BANNERS.keys(), "Incorrect brief banners"
     assert len(rendered) == len(BRIEF_COPY) and set(rendered) == BRIEF_COPY.keys(), "Incorrect brief coverage"
 
 
@@ -450,8 +466,9 @@ def validate():
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
         assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
     histogram = ", ".join(f"{size:g}px × {count}" for size, count in sorted(sizes.items()))
-    print(f"Validated {len(stories)} stories ({len(LEAD_IDS)} leads, {len(CARD_IDS)} cards, {len(BRIEF_COPY)} briefs) "
-          f"across {len(REGION_TAGS)} regions.")
+    numbers_only = {number for number, _, _ in NUMBERS} - set(LEAD_IDS + CARD_IDS) - BRIEF_COPY.keys()
+    print(f"Validated {len(stories)} stories across {len(REGION_GROUPS)} regions "
+          f"({len(LEAD_IDS)} leads, {len(CARD_IDS)} cards, {len(BRIEF_COPY)} briefs, {len(numbers_only)} numbers-only).")
     print(f"Overlap checks passed. Minimum illustrated headline clearance {min(clearances):.2f}px.")
     print("Figure checks passed. Numbers tiles use figures absent from the illustrated cards.")
     print(f"Preview lint found 0 hits. Type histogram (SVG text elements) {histogram}.")

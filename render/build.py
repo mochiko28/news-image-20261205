@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-from indexed_png import indexed_png
+from indexed_png import ISSUE_PALETTE, indexed_png
 from scenes import illustration
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +25,14 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 768, 18.5, 3
+BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 18
+BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 19, 20.75, 15
+BRIEF_COLUMNS = (
+    (262, ("europe",)),
+    (248, ("middle-east-africa",)),
+    (256, ("asia-pacific",)),
+    (210, ("americas", "sport-tech-science")),
+)
 TIMELINE_TOP, FOOTER_TOP = 959, 993
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
@@ -41,9 +48,19 @@ ACCENT = "#9b352f"
 GOLD = "#ffd495"
 PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
                      re.IGNORECASE)
-REGION_TAGS = dict(zip(("Europe", "Africa", "Middle East", "Americas", "Asia", "Oceania", "Global"),
-                       ("EUR", "AFR", "MEA", "AMR", "ASI", "OCE", "GLB")))
-REGION_COLORS = dict(zip(REGION_TAGS, ("#3b546f", "#6a4d27", "#883f47", "#32635f", "#69466f", "#405c40", "#514d42")))
+LEAD_KICKER = ("#29343e", GOLD)
+CARD_KICKER = ("#eee3d1", NAVY)
+REGION_GROUPS = {
+    "Europe": "europe", "Africa": "middle-east-africa", "Middle East": "middle-east-africa",
+    "Americas": "americas", "Asia": "asia-pacific", "Oceania": "asia-pacific", "Global": "sport-tech-science",
+}
+BRIEF_BANNERS = {
+    "europe": ("EUROPE", LEAD_KICKER),
+    "middle-east-africa": ("MIDDLE EAST & AFRICA", LEAD_KICKER),
+    "asia-pacific": ("ASIA-PACIFIC", CARD_KICKER),
+    "americas": ("AMERICAS", CARD_KICKER),
+    "sport-tech-science": ("SPORT · TECH · SCIENCE", CARD_KICKER),
+}
 STATUSES = {
     "CONFIRMED": ("#d8e8cf", "#294732"),
     "OFFICIAL": ("#d7e8ef", "#25445a"),
@@ -86,32 +103,33 @@ NUMBERS = (
     (2, "1,146,474", "Registered in Gambia"),
 )
 BRIEF_COPY = {
-    6: ("China water-cannons", "Philippine ship"),
-    13: ("Machado’s convoy", "pelted"),
-    14: ("Hadjar", "takes first F1 pole"),
-    17: ("Mangione", "filing seeks 25-year cap"),
-    19: ("SpiceJet", "suspends flights for six days"),
-    20: ("Odisha", "toxic liquor toll reported at 37"),
-    22: ("Rome march", "backed by 60+ groups"),
-    23: ("France", "halves Russian tourist visas"),
+    31: ("Power cuts", "in most of Ukraine"),
+    36: ("Belgium", "calls budget talks"),
+    54: ("Lavrov", "rules out Kyiv in NATO"),
+    23: ("France", "halves RU tourist visas"),
+    22: ("Rome", "health workers march"),
+    53: ("German Greens", "re-elect duo"),
+    52: ("Vannes", "water cannon used"),
+    41: ("Hezbollah:", "protests to go on"),
+    44: ("IRGC", "claims US boat seizure"),
+    55: ("Nigeria", "Plateau attack toll up"),
+    56: ("Eisenkot", "in coalition talks"),
+    51: ("UN chief", "meets Iran’s FM"),
+    57: ("Kenya", "warns on poll protests"),
+    40: ("KwaZulu-Natal", "crash kills 6"),
+    6: ("China", "water-cannons PH ship"),
+    20: ("Odisha", "liquor toll: 37 reported"),
+    19: ("SpiceJet", "halts regular flights"),
+    32: ("Kadena", "drill defies Okinawa"),
+    34: ("AAP", "wins ~45 Punjab wards"),
+    58: ("Australia", "heatwave builds"),
+    43: ("East Pacific", "M6.1 quake"),
+    13: ("Machado", "convoy pelted"),
+    59: ("Bolivia", "strike talks fail"),
+    14: ("Hadjar", "first F1 pole"),
+    26: ("Marchand", "400m IM WR"),
     25: ("Chelsea", "3–0 Liverpool"),
-    27: ("Sydney Sixers", "win WBBL"),
-    28: ("Man Utd 3–1 Coventry", "95-min delay"),
-    29: ("Villarreal", "3–1 Real Sociedad"),
-    30: ("Inter 4–4 Frosinone", "from 4–1 down"),
-    31: ("Ukraine", "power cuts in most regions"),
-    32: ("Kadena drill", "over Okinawa objection"),
-    34: ("AAP wins", "~45 of 52 Punjab wards"),
-    35: ("Carney", "named Charlemagne winner"),
-    36: ("Belgium calls", "crisis talks over €10bn"),
-    37: ("Anthropic/OpenAI flag flaws", "\nin cryptography. No immediate threat"),
-    40: ("KwaZulu-Natal", "head-on crash kills 6"),
-    41: ("Hezbollah vows", "indefinite protests"),
-    43: ("East Pacific Rise", "M6.1 quake"),
-    44: ("IRGC claims", "US drone boat seizure"),
-    51: ("UN chief", "meets Iran’s foreign minister"),
-    52: ("Vannes police", "use water cannon"),
-    53: ("German Greens", "re-elect co-leaders"),
+    37: ("AI labs", "flag crypto flaws"),
 }
 TIMELINE_STORIES = (None, 5, 2, 7, None, None, 2, 4)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
@@ -302,6 +320,7 @@ def story_panel(story, x, y, w, h):
     lines = headline.splitlines()
     first = lines[0]
     kicker_top = bottom - KICKER_HEIGHT if lead else bottom
+    kicker_fill, kicker_ink = LEAD_KICKER if lead else CARD_KICKER
     headline_top = kicker_top + KICKER_HEIGHT + HEADLINE_CLEARANCE + .3
     baseline = headline_top - text_metrics(first, headline_size, True, True).top
     parts = [
@@ -313,9 +332,9 @@ def story_panel(story, x, y, w, h):
         chip(status, x + w - status_w - 8, status_y, status_w, status_h, chip_size, *STATUSES[status],
              element_id=f"status-{story_id}"),
         f'<g id="kicker-{story_id}">',
-        rect(x, kicker_top, w, KICKER_HEIGHT, "#29343e" if lead else "#eee3d1"),
+        rect(x, kicker_top, w, KICKER_HEIGHT, kicker_fill),
         text(x + (10 if lead else 30), kicker_top + 14, story_kicker(story), size=15,
-             box=box if lead else w - 38, bold=True, fill=GOLD if lead else NAVY),
+             box=box if lead else w - 38, bold=True, fill=kicker_ink),
         '</g>',
         (marker(display_number, x + 21, y + 21, 15, 18, PAPER, NAVY, element_id=f"card-number-{display_number}")
          if lead else marker(display_number, x + 16, kicker_top + 9, 8.5, 13, NAVY, WHITE,
@@ -342,49 +361,54 @@ def story_panel(story, x, y, w, h):
     return "".join(parts)
 
 
+def brief_group(story):
+    if story["field"] in {"Sport", "Tech"}:
+        return "sport-tech-science"
+    return REGION_GROUPS[story["region"]]
+
+
 def brief_columns(stories):
-    rows = math.ceil(sum(1 + rest.startswith("\n") for _, rest in BRIEF_COPY.values()) / BRIEF_COLUMNS)
-    columns = [[]]
-    row = 0
-    for number in sorted(BRIEF_COPY, key=lambda number: stories[number]["field"] == "Sport"):
-        _, rest = BRIEF_COPY[number]
-        height = 1 + rest.startswith("\n")
-        if row + height > rows:
-            columns.append([])
-            row = 0
-        columns[-1].append((row, number))
-        row += height
-    return columns
+    groups = {group: [] for group in BRIEF_BANNERS}
+    for number in BRIEF_COPY:
+        groups[brief_group(stories[number])].append(number)
+    x = LEFT
+    for column_width, column_groups in BRIEF_COLUMNS:
+        band_top = BRIEF_TOP + BRIEF_HEADER + 1
+        layout = []
+        for group in column_groups:
+            baseline = band_top + BRIEF_BAND + 17
+            items = [(number, baseline + row * BRIEF_STEP) for row, number in enumerate(groups[group])]
+            layout.append((group, band_top, items))
+            band_top = items[-1][1] + 7
+        yield x, column_width, layout
+        x += column_width + GUTTER
 
 
 def brief_panel(stories):
     parts = [
-        '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, 23, NAVY),
+        '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, BRIEF_HEADER, NAVY),
         text(LEFT + 8, BRIEF_TOP + 17, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
     ]
-    for column, briefs in enumerate(brief_columns(stories)):
-        x = LEFT + column * (LEAD_WIDTH + GUTTER)
+    for column, (x, column_width, groups) in enumerate(brief_columns(stories)):
         parts.append(f'<g id="brief-column-{column + 1}">')
-        for row, number in briefs:
-            y = BRIEF_TOP + 25 + row * BRIEF_STEP
-            region = stories[number]["region"]
-            lead, rest = BRIEF_COPY[number]
-            size = 17
-            start = x + 40
-            next_line = rest.startswith("\n")
-            rest_x = start if next_line else start + width(lead + "\u00a0", size, True)
-            rest_y = y + 13 + (BRIEF_STEP if next_line else 0)
-            rest = rest.strip()
-            assert rest_x + width(rest, size) <= x + LEAD_WIDTH - 2, f"Brief {number} is too wide"
+        for group, band_top, items in groups:
+            title, (fill, ink) = BRIEF_BANNERS[group]
             parts.extend([
-                f'<g id="brief-{number}">',
-                chip(REGION_TAGS[region], x, y, 36, 16, 13, REGION_COLORS[region], WHITE,
-                     element_id=f"brief-region-{number}"),
-                f'<text id="headline-{number}" font-size="{size}" fill="{NEWS_INK}">'
-                f'<tspan x="{start}" y="{y + 13}" font-weight="bold">{escape(lead)}</tspan>'
-                f'<tspan x="{rest_x:.3f}" y="{rest_y}">{escape(rest)}</tspan></text>',
-                "</g>",
+                f'<g id="brief-group-{group}">',
+                chip(title, x, band_top, column_width, BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
+                     element_id=f"brief-region-{group}"),
             ])
+            for number, y in items:
+                lead, rest = BRIEF_COPY[number]
+                start = x + 2
+                rest_x = start + width(lead + "\u00a0", BRIEF_SIZE, True)
+                assert rest_x + width(rest, BRIEF_SIZE) <= x + column_width - 2, f"Brief {number} is too wide"
+                parts.append(
+                    f'<g id="brief-{number}"><text id="headline-{number}" font-size="{BRIEF_SIZE}" fill="{NEWS_INK}">'
+                    f'<tspan x="{start}" y="{y}" font-weight="bold">{escape(lead)}</tspan>'
+                    f'<tspan x="{rest_x:.3f}" y="{y}">{escape(rest)}</tspan></text></g>'
+                )
+            parts.append("</g>")
         parts.append("</g>")
     parts.append("</g>")
     return "".join(parts)
@@ -479,7 +503,7 @@ def build():
         svg.write_text(page, encoding="utf-8")
         png = stage / "entry.png"
         subprocess.run(["rsvg-convert", "-o", str(png), str(svg)], check=True)
-        png.write_bytes(indexed_png(png.read_bytes()))
+        png.write_bytes(indexed_png(png.read_bytes(), ISSUE_PALETTE))
         if png.stat().st_size > 1_048_576:
             raise ValueError(f"Rendered PNG exceeds 1 MiB: {png.stat().st_size} bytes.")
         for size in (300, 512):

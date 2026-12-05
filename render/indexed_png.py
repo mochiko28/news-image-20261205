@@ -4,12 +4,32 @@ import zlib
 from collections import Counter
 from heapq import heappop, heappush
 from math import isqrt
-from struct import pack, unpack_from
+from struct import iter_unpack, pack, unpack_from
 
 
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
 CHANNEL_WEIGHTS = (1, 1, 1, 4)
 MAX_COLORS = 256
+
+# Preserve the v7l colors when the briefs change.
+ISSUE_PALETTE = tuple(iter_unpack("3B", bytes.fromhex(
+    "faf5e8fff9ec18232d14181feee3d129343e101419172e45d8e8cfe8ba8c2e2e4545455c8ca3a3ba8c736b9aac9b352f"
+    "2e455cd1a373455c733d6e853b546fd1a38c73737310283ed7e8ef738c73d18c5c73455ca3a3a3e8a373ffd495d18c8c"
+    "45735c5c455c2e5c7369466fbdc8bc2e2e5c233e4a738ca3455c8c452e5c8c5c5ca37373e9e0d0ba735c5c5c5c6e817e"
+    "d18c73455c5c5c737345738ca3baa3ffd18ca35c8cb4b49ea3baba4545738c5c73883f4773a3a3a8bcc1734545a8d6db"
+    "719d8354667d7481894d535d696c6d5d7282bfb89c375285b0947278bebd8889837f85875d4a43b98a5ace7f58ecbb60"
+    "c49069bc787059647067806a355f5df4efe3f7bc87cac5badebb862a4372775e81d8d4ca1c2025575554fce3a35b8a9a"
+    "515969c3a680a5aeae313539d4ada2e6c19a797876a6a39cdccea82e6c67ae7452daa776a37c5b235e5d83664f9c595f"
+    "917c6d8477644578727f807d9b9f90a25f70e09f44c78f845f778d383a3ed0b586c39b72374047e9976c92728db0ada9"
+    "fdf2d6cc665e9f9e976164646794a1d78f3d6d7481929797cdc3a46d6fa5b1b4b54c4b49f7ca71715775a9aba4764827"
+    "374752838c922334459eccd1c3c0b8d0e3e4435e69c1beacede8dd818bbf598d7ca18d70a34c41e3a48798958d9c5d2b"
+    "bbcfb520272ee8794456659af7d09f1a315e83688a27485d405b43e5e1d783ad97bcdfde94b7b9845041979fa2aeaa9c"
+    "b4a288eb655e756e5e9b8198b37a832d4b36bbbab4555c5f905e47ac5a49f8cd8b00172e825e6b1c4f52e58a5e2a2c30"
+    "354b65725064745b4ab5a0788395a0357b71b28e89cfccc46359517682b6ccddc4cb8239dedbd2414d589dad9c3d3334"
+    "1b243c181845d6d0bb704e3e383c576aa4965b725ddcbdb177a3af82adb44d515342484dcb9e5fe6ab55feebb4b47135"
+    "6c84964d7c91262e37812a48e6d8c5e3cfb69cc6bfb3605a91b79eadc2a42f3f4b4e64507ec9a7d0d4d3b7b4acbbcdd2"
+    "6f625a4f3e3a9f6a4d8f745beddfb04142438e8b719f4139f1ba73438d7decc88d8ea6b58f8f8ac09b9995485f879e88"
+)))
 
 
 def paeth(left, above, corner):
@@ -138,10 +158,12 @@ def nearest_colors(colors, palette, axes):
     return {color: exact[color] if color in exact else search(root, color, (float("inf"), 0))[1] for color in colors}
 
 
-def quantize(pixels, channels):
+def quantize(pixels, channels, palette=None):
     colors = list(zip(*(pixels[i::channels] for i in range(channels))))
     histogram = Counter(colors)
-    if len(histogram) <= MAX_COLORS:
+    if palette is not None:
+        indices = nearest_colors(histogram, palette, range(channels))
+    elif len(histogram) <= MAX_COLORS:
         palette = sorted(histogram)
         indices = {color: i for i, color in enumerate(palette)}
     else:
@@ -178,7 +200,7 @@ def encode_indexed(width, height, palette, indices):
             + chunk(b"IDAT", compressed) + chunk(b"IEND", b""))
 
 
-def indexed_png(png):
+def indexed_png(png, palette=None):
     width, height, channels, pixels = read_truecolor(png)
-    palette, indices = quantize(pixels, channels)
+    palette, indices = quantize(pixels, channels, palette)
     return encode_indexed(width, height, palette, indices)
