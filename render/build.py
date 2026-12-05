@@ -50,8 +50,8 @@ STATUSES = {
 }
 
 LEAD_COPY = {
-    1: ("Russian barrage hits\nKaniv dam", "Kyiv hit Fri 4 Dec.\nKaniv dam road closed.", "12 killed nationwide, Fri–Sat"),
-    2: ("Gambians vote\nby marble", "Barrow seeks a third term.\nNo results by ~21:40 UTC.", "Count under way"),
+    1: ("Russian barrage hits\nKaniv dam", "12 killed across Ukraine;\nKaniv dam road closed.", "13 REGIONS DAMAGED"),
+    2: ("Gambians vote\nby marble", "Count under way;\nofficial results due Sunday.", "BARROW SEEKS THIRD TERM"),
     3: ("Houthi missile hits\nFarasan port pier", "No injuries. Saudi-led coalition vows\n‘decisive military response’.",
         "Riyadh missile downed"),
 }
@@ -61,7 +61,7 @@ CARD_COPY = {
     11: ("Guayaquil floods after\n12+ hours of rain", "DAM 83.9 OF 85 M"),
     7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "LOWEST SINCE EARLY 2024"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "7 ATTACKERS KILLED"),
-    8: ("MI6 chief warns of\n'catastrophic' AI risk", "URGES TESTS"),
+    8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
     9: ("Indian tanker Desh\nViraat hit off Fujairah", "18 NM OFFSHORE"),
     15: ("Families flee\nUvira fighting", "30,000+ INTO BURUNDI"),
 }
@@ -71,7 +71,7 @@ CARD_FACTS = {
     11: "Daule River towns on alert",
     7: "Rebound reported at 17:56 UTC",
     10: "Barrick suspends operations",
-    8: "Puts Russian war dead at 600,000+",
+    8: "Calls for testing of AI models",
     9: "Fire put out aboard tanker",
     15: "Burundi FM: crossed in 3 days",
 }
@@ -79,7 +79,7 @@ KICKER_OVERRIDES = {7: "GLOBAL · MARKETS", 15: "DR CONGO · REFUGEES"}
 NUMBERS = (
     (1, "25/25", "Cruise missiles downed"),
     (9, "33", "Desh Viraat crew safe"),
-    (7, "−25%", "Bitcoin weekly, approx."),
+    (12, "22,500+", "Gaza tents hit since 2 Dec"),
     (26, "3:52.23", "Marchand 400m IM WR"),
     (33, "71 votes", "Wairarapa recount lead"),
     (2, "1,146,474", "Registered in Gambia"),
@@ -112,9 +112,9 @@ BRIEF_COPY = {
     43: ("E Pacific Rise", "M6.1 quake, no tsunami"),
     44: ("IRGC claims", "US drone boat seizure"),
     45: ("NROL-132 launch", "REPORTED"),
-    46: ("Brentford 0–1 Man City", "· LIVE 68′"),
-    47: ("Barcelona 2–0 Celta", "· LIVE 61′"),
-    48: ("Napoli 0–1 Lecce", "· LIVE 84′"),
+    49: ("Reko Diq", "foreign victims named"),
+    50: ("Saudi coalition", "says it hit Houthi launcher"),
+    51: ("UN chief", "meets Iran’s foreign minister"),
 }
 TIMELINE_STORIES = (None, 3, 5, 2, 7, None, 2, 4)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
@@ -264,11 +264,13 @@ def numbers_panel():
     ]
     for index, (_, value, caption) in enumerate(NUMBERS):
         x = LEFT + index * (NUMBER_WIDTH + NUMBER_GAP)
+        caption_width = NUMBER_WIDTH - 12
+        caption_size = 14 if width(caption, 14) <= caption_width else MIN_TYPE
         parts.extend([
             f'<g id="number-tile-{index + 1}">', rect(x, NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, "#eee3d1"),
             rect(x, NUMBERS_TOP, 2, NUMBER_HEIGHT, ACCENT),
             text(x + 8, NUMBERS_TOP + 22, value, size=26, box=NUMBER_WIDTH - 16, bold=True),
-            text(x + 8, NUMBERS_TOP + 40, caption, size=14, box=NUMBER_WIDTH - 12),
+            text(x + 8, NUMBERS_TOP + 40, caption, size=caption_size, box=caption_width),
             '</g>',
         ])
     parts.append('</g>')

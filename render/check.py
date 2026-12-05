@@ -161,8 +161,7 @@ def validate_data(data):
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"
     for story in stories:
         number, utc = story["id"], story["utc"]
-        statuses = {*STATUSES, "LIVE"} if story["tier"] == "brief" else STATUSES
-        assert story["status"] in statuses, f"Unknown story status for {number}"
+        assert story["status"] in STATUSES, f"Unknown story status for {number}"
         has_location = "lat" in story or "lon" in story
         if story["region"] == "Global":
             assert not has_location, f"Global story {number} has a local location"
