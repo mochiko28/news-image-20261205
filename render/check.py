@@ -13,7 +13,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-from build import LEFT, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, NAVY, PREVIEW, REGIONS, REGION_TAGS, WHITE, lint_copy, project
+from build import (
+    LEFT, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, NAVY, PREVIEW, REGIONS, REGION_TAGS, WHITE,
+    lint_copy, project, text_metrics,
+)
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -54,6 +57,41 @@ def story_text(story):
 
 def visible_text(node):
     return " ".join(node.itertext())
+
+
+def text_boxes(panel):
+    """Estimate each SVG line's box from its advance and baseline-relative ink height."""
+    for label in panel.findall(".//svg:text", SVG):
+        scale = 1
+        if transform := label.get("transform"):
+            match = re.fullmatch(r"scale\(1 ([\d.]+)\)", transform)
+            assert match is not None, f"Unsupported text transform in {panel.get('id')}: {transform}"
+            scale = float(match[1])
+        for span in label.findall("svg:tspan", SVG) or [label]:
+            copy = visible_text(span)
+            if not copy.strip():
+                continue
+            x = float(span.get("x", label.get("x", "0")))
+            y = float(span.get("y", label.get("y", "0")))
+            advance, top, bottom = text_metrics(
+                copy, float(span.get("font-size", label.get("font-size"))),
+                bold=span.get("font-weight", label.get("font-weight")) == "bold",
+                serif=span.get("font-family", label.get("font-family")) == "FreeSerif",
+                italic=span.get("font-style", label.get("font-style")) == "italic",
+            )
+            anchor = label.get("text-anchor", "start")
+            left = x - advance * {"start": 0, "middle": .5, "end": 1}[anchor]
+            yield label, copy, left, left + advance, (y + top) * scale, (y + bottom) * scale
+
+
+def validate_text_spacing(panel):
+    for a, b in combinations(text_boxes(panel), 2):
+        label_a, copy_a, left_a, right_a, top_a, bottom_a = a
+        label_b, copy_b, left_b, right_b, top_b, bottom_b = b
+        if label_a is label_b or max(left_a, left_b) >= min(right_a, right_b):
+            continue
+        gap = max(top_a, top_b) - min(bottom_a, bottom_b)
+        assert gap >= 2, f"{panel.get('id')}: {copy_a!r} and {copy_b!r} have a {gap:.2f}px vertical gap (need 2px)"
 
 
 def center(circle):
@@ -233,6 +271,7 @@ def validate(land):
     )
 
     brief_block = page.find("svg:g[@id='briefs']", SVG)
+    validate_text_spacing(brief_block)
     wide, *brief_columns = brief_block.findall("svg:g", SVG)
     assert wide.get("id") == f'brief-{iran["id"]}', "The Iran brief needs a full-width row"
     assert [column.get("id") for column in brief_columns] == ["brief-column-1", "brief-column-2"], (
@@ -279,6 +318,7 @@ def validate(land):
             )
         else:
             validate_story_panel(story, panel, headline, fact)
+            validate_text_spacing(panel)
         context = story.get("date_context")
         assert not context or context in copy, f"Date context was not rendered for story {number}"
 

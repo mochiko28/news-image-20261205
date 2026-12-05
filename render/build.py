@@ -37,8 +37,9 @@ LEAD_SCENE = 110
 CARD_SCENE = 72
 LEAD_TOP = 120
 LEAD_HEIGHT = 215
-CARD_HEIGHTS = (143, 152, 128)
+CARD_HEIGHTS = (143, 145, 128)
 DATE_TOP = 977
+TEXT_GAP = 3.2
 PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
                      re.IGNORECASE)
 REGIONS = ("Europe", "Africa", "Middle East", "Asia", "Americas", "Oceania", "Global")
@@ -52,9 +53,10 @@ STATUSES = {
 
 
 def text_measurer():
-    """Use the same Pango font advances as the SVG rasterizer."""
+    """Use the same Pango font metrics as the SVG rasterizer."""
     pango = ct.CDLL("libpango-1.0.so.0")
-    cairo = ct.CDLL("libpangocairo-1.0.so.0")
+    pangocairo = ct.CDLL("libpangocairo-1.0.so.0")
+    cairo = ct.CDLL("libcairo.so.2")
     gobject = ct.CDLL("libgobject-2.0.so.0")
 
     def bind(library, name, result, *arguments):
@@ -64,8 +66,13 @@ def text_measurer():
         return function
 
     pointer = ct.c_void_p
-    font_map = bind(cairo, "pango_cairo_font_map_get_default", pointer)()
+    font_map = bind(pangocairo, "pango_cairo_font_map_get_default", pointer)()
     context = bind(pango, "pango_font_map_create_context", pointer, pointer)(font_map)
+    options = bind(cairo, "cairo_font_options_create", pointer)()
+    bind(cairo, "cairo_font_options_set_hint_style", None, pointer, ct.c_int)(options, 1)  # CAIRO_HINT_STYLE_NONE
+    bind(cairo, "cairo_font_options_set_hint_metrics", None, pointer, ct.c_int)(options, 1)  # CAIRO_HINT_METRICS_OFF
+    bind(pangocairo, "pango_cairo_context_set_font_options", None, pointer, pointer)(context, options)
+    bind(cairo, "cairo_font_options_destroy", None, pointer)(options)
     bind(pango, "pango_context_set_round_glyph_positions", None, pointer, ct.c_int)(context, 0)
     layout = bind(pango, "pango_layout_new", pointer, pointer)(context)
     bind(gobject, "g_object_unref", None, pointer)(context)
@@ -73,8 +80,12 @@ def text_measurer():
     set_font = bind(pango, "pango_layout_set_font_description", None, pointer, pointer)
     free = bind(pango, "pango_font_description_free", None, pointer)
     set_text = bind(pango, "pango_layout_set_text", None, pointer, ct.c_char_p, ct.c_int)
-    integer_pointer = ct.POINTER(ct.c_int)
-    get_size = bind(pango, "pango_layout_get_size", None, pointer, integer_pointer, integer_pointer)
+    class Rectangle(ct.Structure):
+        _fields_ = [(field, ct.c_int) for field in ("x", "y", "width", "height")]
+
+    rectangle_pointer = ct.POINTER(Rectangle)
+    get_extents = bind(pango, "pango_layout_get_extents", None, pointer, rectangle_pointer, rectangle_pointer)
+    get_baseline = bind(pango, "pango_layout_get_baseline", ct.c_int, pointer)
 
     @lru_cache(maxsize=2048)
     def measure(value, size, bold=False, serif=False, italic=False):
@@ -84,14 +95,19 @@ def text_measurer():
         set_font(layout, font)
         free(font)
         set_text(layout, value.encode(), -1)
-        advance = ct.c_int()
-        get_size(layout, ct.byref(advance), None)
-        return advance.value / 1024
+        ink, logical = Rectangle(), Rectangle()
+        get_extents(layout, ct.byref(ink), ct.byref(logical))
+        top = ink.y - get_baseline(layout)
+        return logical.width / 1024, top / 1024, (top + ink.height) / 1024
 
     return measure
 
 
-width = text_measurer()
+text_metrics = text_measurer()
+
+
+def width(value, size, bold=False, serif=False, italic=False):
+    return text_metrics(value, size, bold, serif, italic)[0]
 
 
 def wrap(value, size, box, bold=False, serif=False, italic=False):
@@ -113,7 +129,7 @@ def wrap(value, size, box, bold=False, serif=False, italic=False):
 
 
 def text(x, y, value, *, size, box, lines=1, step=None, bold=False, serif=False,
-         italic=False, fill=INK, element_id=None, anchor="start", credit=False):
+         italic=False, fill=INK, element_id=None, anchor="start", credit=False, scale_y=1):
     """Wrap at word boundaries and reject text outside its allotted space."""
     minimum = CREDIT_TYPE if credit else SMALL_TYPE
     if size < minimum:
@@ -125,10 +141,12 @@ def text(x, y, value, *, size, box, lines=1, step=None, bold=False, serif=False,
     style = ' font-family="FreeSerif"' if serif else ""
     style += ' font-style="italic"' if italic else ""
     style += ' class="source-credit"' if credit else ""
+    if scale_y != 1:
+        style += f' transform="scale(1 {scale_y:.6f})"'
     weight = "bold" if bold else "normal"
     step = step if step is not None else size * 1.06
     spans = "".join(
-        f'<tspan x="{x}" y="{y + i * step:.2f}">{escape(row)}</tspan>'
+        f'<tspan x="{x}" y="{y / scale_y + i * step:.2f}">{escape(row)}</tspan>'
         for i, row in enumerate(rows)
     )
     return (f'<text{element}{style} font-size="{size}" font-weight="{weight}" '
@@ -160,6 +178,28 @@ def kicker(story):
     return " · ".join(filter(None, (story["place"], story["field"]))).upper()
 
 
+def story_copy(x, top, bottom, box, blocks):
+    bounds = []
+    for value, style in blocks:
+        size, step = style["size"], style["step"]
+        bold, serif = style.get("bold", False), style.get("serif", False)
+        rows = wrap(value, size, box, bold, serif)
+        metrics = [text_metrics(row, size, bold, serif)[1:] for row in rows]
+        bounds.append((min(i * step + a for i, (a, _) in enumerate(metrics)),
+                       max(i * step + b for i, (_, b) in enumerate(metrics))))
+
+    # Keep the horizontal measure and use the available height for the ink and gaps.
+    available = bottom - top - (len(blocks) - 1) * TEXT_GAP
+    if available <= 0:
+        raise ValueError("No room for story copy")
+    scale = min(1, available / sum(end - start for start, end in bounds))
+    parts = []
+    for (value, style), (start, end) in zip(blocks, bounds):
+        parts.append(text(x, top - start * scale, value, box=box, scale_y=scale, **style))
+        top += (end - start) * scale + TEXT_GAP
+    return "".join(parts)
+
+
 def story_panel(story, x, y, w, h):
     lead = story["tier"] == "lead"
     scene_h = LEAD_SCENE if lead else CARD_SCENE
@@ -170,14 +210,14 @@ def story_panel(story, x, y, w, h):
     if split := story.get("headline_break"):
         words = headline.split()
         headline = " ".join(words[:split]) + "\n" + " ".join(words[split:])
-    headline_size = 24 if lead else CARD_TYPE
-    headline_rows = wrap(headline, headline_size, body_w, bold=True, serif=True)
-    headline_y = scene_h + (19 if lead else 16)
-    headline_step = 18 if lead else 17
-    fact_y = 160 if lead else headline_y + (len(headline_rows) - 1) * headline_step + 12
-    fact_bottom = h - (29 if lead else 13)
-    fact_step = 13
-    fact_lines = 1 + math.floor((fact_bottom - fact_y) / fact_step)
+    blocks = [
+        (headline, dict(size=24 if lead else CARD_TYPE, lines=2, step=22 if lead else 19,
+                        bold=True, serif=True, element_id=f"headline-{number}")),
+        (story["fact"], dict(size=FACT_TYPE, lines=4, step=13, fill=MUTED, element_id=f"fact-{number}")),
+    ]
+    if lead:
+        blocks.append((f'WHY IT MATTERS · {story["why_it_matters"]}',
+                       dict(size=FACT_TYPE, step=13, bold=True, fill=ACCENT, element_id=f"why-it-matters-{number}")))
     badge = story["badge"]
     if not badge:
         raise ValueError(f"Missing badge for story {number}")
@@ -186,7 +226,16 @@ def story_panel(story, x, y, w, h):
     if badge_x < x + 30:
         raise ValueError(f"Badge overlaps story number for story {number}: {badge!r}")
     section = kicker(story)
-    section_w = math.ceil(width(section, SMALL_TYPE, True))
+    section_advance, _, section_bottom = text_metrics(section, SMALL_TYPE, True)
+    section_y = y + scene_h - 3
+    source_y = y + h - 3
+    status = story["status"]
+    source = story["source"]
+    _, color = STATUSES[status]
+    status_w, status_top, _ = text_metrics(status, SMALL_TYPE, True)
+    _, source_top, _ = text_metrics(source, CREDIT_TYPE)
+    body_top = max(y + scene_h + 1, section_y + section_bottom + TEXT_GAP)
+    body_bottom = source_y + min(source_top, status_top) - TEXT_GAP
     parts = [
         f'<g id="story-{number}">',
         rect(x, y, w, h, WHITE, RULE),
@@ -198,27 +247,15 @@ def story_panel(story, x, y, w, h):
         text(badge_x + badge_w / 2, y + 20.5, badge.upper(), size=BADGE_TYPE, box=badge_w - 9,
              bold=True, fill=WHITE, anchor="middle"),
         "</g>",
-        rect(x + 1, y + scene_h - 15, section_w + 12, 16, NAVY),
-        text(tx + 1, y + scene_h - 3, section, size=SMALL_TYPE, box=body_w, bold=True, fill=WHITE),
-        text(tx, y + headline_y, headline,
-             size=headline_size, box=body_w, lines=2, step=headline_step,
-             bold=True, serif=True, element_id=f'headline-{number}'),
-        text(tx, y + fact_y, story["fact"], size=FACT_TYPE, box=body_w, lines=fact_lines, step=fact_step,
-             fill=MUTED, element_id=f"fact-{number}"),
-    ]
-    if lead:
-        parts.append(text(tx, y + h - 16, f'WHY IT MATTERS · {story["why_it_matters"]}', size=13.5,
-                          box=body_w, bold=True, fill=ACCENT, element_id=f"why-it-matters-{number}"))
-    status = story["status"]
-    _, color = STATUSES[status]
-    status_w = width(status, SMALL_TYPE, True)
-    parts.extend([
-        text(tx, y + h - 3, story["source"], size=CREDIT_TYPE, box=body_w - status_w - 6,
+        rect(x + 1, y + scene_h - 15, math.ceil(section_advance) + 12, 16, NAVY),
+        text(tx + 1, section_y, section, size=SMALL_TYPE, box=body_w, bold=True, fill=WHITE),
+        story_copy(tx, body_top, body_bottom, body_w, blocks),
+        text(tx, source_y, source, size=CREDIT_TYPE, box=body_w - status_w - 6,
              fill=MUTED, credit=True, element_id=f"source-{number}"),
-        text(x + w - 5, y + h - 3, status, size=SMALL_TYPE, box=status_w,
+        text(x + w - 5, source_y, status, size=SMALL_TYPE, box=status_w,
              bold=True, fill=color, anchor="end"),
         "</g>",
-    ])
+    ]
     return "".join(parts)
 
 
@@ -350,7 +387,7 @@ def map_panel(illustrated, counts, land):
 BRIEF_TAG_WIDTH = 41
 
 
-def brief_row(story, x, y, column):
+def brief_row(story, x, y, column, scale):
     number = story["id"]
     if "fact" in story:
         raise ValueError(f"Brief {number} must include all copy in its headline.")
@@ -358,12 +395,12 @@ def brief_row(story, x, y, column):
     return "".join([
         f'<g id="brief-{number}">',
         text(x, y, REGION_TAGS[story["region"]], size=SMALL_TYPE, box=BRIEF_TAG_WIDTH,
-             bold=True, fill=ACCENT, element_id=f"brief-region-{number}"),
+             bold=True, fill=ACCENT, element_id=f"brief-region-{number}", scale_y=scale),
         text(x + BRIEF_TAG_WIDTH, y, story["headline"], size=SMALL_TYPE,
-             box=column - source_w - BRIEF_TAG_WIDTH - 5, element_id=f"headline-{number}"),
+             box=column - source_w - BRIEF_TAG_WIDTH - 5, element_id=f"headline-{number}", scale_y=scale),
         text(x + column, y, story["source"], size=CREDIT_TYPE, box=column,
-             fill=MUTED, anchor="end", credit=True, element_id=f"source-{number}"),
-        line(x, y + 2, x + column, y + 2, thickness=.45),
+             fill=MUTED, anchor="end", credit=True, element_id=f"source-{number}", scale_y=scale),
+        line(x, y + 3, x + column, y + 3, thickness=.45),
         "</g>",
     ])
 
@@ -372,29 +409,37 @@ def briefs_panel(stories):
     x = LEFT + MAP_WIDTH + 10
     gutter = 12
     column = (RIGHT - x - gutter) / 2
-    first_y = LOWER_TOP + 28
+    first_y = LOWER_TOP + 29
     regular, wide = [], []
+    ink_bounds = []
     for story in stories:
-        needed = width(story["headline"], SMALL_TYPE) + width(story["source"], CREDIT_TYPE) + BRIEF_TAG_WIDTH + 5
+        headline_w, top, bottom = text_metrics(story["headline"], SMALL_TYPE)
+        source_w, source_top, source_bottom = text_metrics(story["source"], CREDIT_TYPE)
+        _, tag_top, tag_bottom = text_metrics(REGION_TAGS[story["region"]], SMALL_TYPE, True)
+        ink_bounds.extend(((top, bottom), (source_top, source_bottom), (tag_top, tag_bottom)))
+        needed = headline_w + source_w + BRIEF_TAG_WIDTH + 5
         (regular if needed <= column else wide).append(story)
     split = (len(regular) + 1) // 2
     rows = split + len(wide)
-    step = min(15, (DATE_TOP - 4 - first_y) / max(1, rows - 1))
+    wide_gap = 1 if wide else 0
+    step = min(15, (DATE_TOP - 4 - first_y - wide_gap) / max(1, rows - 1))
     if step < 12:
         raise ValueError(f"Briefs need {rows} rows, which exceeds the available space.")
-    columns_y = first_y + len(wide) * step
+    ink_height = max(bottom for _, bottom in ink_bounds) - min(top for top, _ in ink_bounds)
+    scale = min(1, (step - TEXT_GAP) / ink_height)
+    columns_y = first_y + len(wide) * step + wide_gap
     parts = ['<g id="briefs">', rect(x, LOWER_TOP, RIGHT - x, 18, NAVY),
              text(x + 8, LOWER_TOP + 14, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
                   bold=True, fill=WHITE)]
     for row, story in enumerate(wide):
-        parts.append(brief_row(story, x, first_y + row * step, RIGHT - x))
+        parts.append(brief_row(story, x, first_y + row * step, RIGHT - x, scale))
     parts.append(line(x + column + gutter / 2, columns_y - 4,
                       x + column + gutter / 2, columns_y + (split - 1) * step + 2))
     for index, items in enumerate((regular[:split], regular[split:])):
         cx = x + index * (column + gutter)
         parts.append(f'<g id="brief-column-{index + 1}">')
         for row, story in enumerate(items):
-            parts.append(brief_row(story, cx, columns_y + row * step, column))
+            parts.append(brief_row(story, cx, columns_y + row * step, column, scale))
         parts.append("</g>")
     parts.append("</g>")
     return "".join(parts)
