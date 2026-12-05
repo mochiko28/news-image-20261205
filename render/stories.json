@@ -43,7 +43,7 @@
       "lon": -16.58,
       "utc": "08:00–17:00",
       "scene": "marbles",
-      "badge": "1,146,474 registered"
+      "badge": "count under way"
     },
     {
       "id": 3,
@@ -86,18 +86,19 @@
       "id": 5,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "Iran",
-      "region": "Middle East",
-      "field": "Gulf",
-      "headline": "Iran claims it seized US drone boat",
-      "fact": "IRGC claim: seized US drone boat shown ashore. US has not confirmed the seizure.",
-      "badge": "IRGC claim",
-      "status": "CLAIM",
-      "source": "Anadolu · AJ",
-      "lat": 26.52,
-      "lon": 57.1,
-      "utc": "14:13",
-      "scene": "droneboat"
+      "place": "China",
+      "region": "Asia",
+      "field": "Transport",
+      "headline": "Fujian tunnel fire kills 26",
+      "fact": "Truck fire in Jikeng tunnel, Fuding, overnight into Saturday. At 07:08 UTC, Xinhua confirmed 26 dead. Driver held.",
+      "badge": "26 dead",
+      "status": "OFFICIAL",
+      "source": "Xinhua · Reuters",
+      "lat": 27.3,
+      "lon": 120.2,
+      "utc": "07:08",
+      "utc_note": "Xinhua confirmed the death toll Saturday",
+      "scene": "tunnel"
     },
     {
       "id": 6,
@@ -111,7 +112,7 @@
       "source": "Reuters · Philstar",
       "utc": null,
       "utc_note": "Daytime 5 Dec in Manila",
-      "fact": "Water cannon hit BRP Teresa Magbanua as it tailed research ship Tansuo-2.",
+      "fact": "Water cannon hit BRP Teresa Magbanua as it tailed Tansuo-2.",
       "scene": "water_cannon",
       "badge": "Water cannon",
       "lat": 19.72,
@@ -141,7 +142,7 @@
       "region": "Middle East",
       "field": "Diplomacy",
       "headline": "MI6 chief: 600,000+ Russian troops killed",
-      "fact": "Doha: 600,000+ killed, 1.6m casualties (MI6). Lavrov rules out NATO for Ukraine.",
+      "fact": "Doha: 600,000+ killed, 1.6m casualties (MI6). Lavrov rejects Ukraine in NATO.",
       "badge": "600,000+",
       "status": "CONFIRMED",
       "source": "WaPo/AP · CNN",
@@ -197,9 +198,9 @@
       "source": "El Universo",
       "utc": null,
       "utc_note": "Daytime 5 Dec",
-      "fact": "Daule-Peripa dam 83.9 of 85 m. Daule River towns on maximum watch.",
+      "fact": "Daule-Peripa dam at 83.9 of 85 m. Daule River towns on maximum watch.",
       "scene": "guayaquil",
-      "badge": "dam 83.9 of 85 m",
+      "badge": "dam near full",
       "lat": -2.17,
       "lon": -79.92
     },
@@ -651,6 +652,20 @@
       "status": "OFFICIAL",
       "source": "USGS",
       "utc": "05:49"
+    },
+    {
+      "id": 44,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Iran",
+      "region": "Middle East",
+      "field": "Gulf",
+      "headline": "IRGC claims it seized a US drone boat; US has not confirmed",
+      "status": "CLAIM",
+      "source": "Anadolu · AJ",
+      "lat": 26.52,
+      "lon": 57.1,
+      "utc": "14:13"
     }
   ],
   "timeline": [
@@ -659,12 +674,12 @@
       "label": "Nuclear plant truce"
     },
     {
-      "utc": "04:16",
-      "label": "Waltz named"
-    },
-    {
       "utc": "04:39",
       "label": "Riyadh missile downed"
+    },
+    {
+      "utc": "07:08",
+      "label": "Fujian toll 26"
     },
     {
       "utc": "08:00",

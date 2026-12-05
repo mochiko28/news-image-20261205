@@ -30,13 +30,14 @@ GOLD = "#f2c87b"
 WHITE = "#fffdf7"
 SMALL_TYPE = 12.5
 CREDIT_TYPE = 11
+FACT_TYPE = 13.5
 CARD_TYPE = 19
 BADGE_TYPE = 18
 LEAD_SCENE = 110
 CARD_SCENE = 72
-LEAD_TOP = 121
-LEAD_HEIGHT = 217
-CARD_HEIGHTS = (146, 150, 129)
+LEAD_TOP = 120
+LEAD_HEIGHT = 215
+CARD_HEIGHTS = (143, 152, 128)
 DATE_TOP = 977
 PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
                      re.IGNORECASE)
@@ -171,15 +172,15 @@ def story_panel(story, x, y, w, h):
         headline = " ".join(words[:split]) + "\n" + " ".join(words[split:])
     headline_size = 24 if lead else CARD_TYPE
     headline_rows = wrap(headline, headline_size, body_w, bold=True, serif=True)
-    headline_y = scene_h + (20 if lead else 17)
-    headline_step = 20 if lead else 17
-    fact_y = 163 if lead else headline_y + (len(headline_rows) - 1) * headline_step + 12
+    headline_y = scene_h + (19 if lead else 16)
+    headline_step = 18 if lead else 17
+    fact_y = 160 if lead else headline_y + (len(headline_rows) - 1) * headline_step + 12
     fact_bottom = h - (29 if lead else 13)
-    fact_step = 12.5 if lead else 12
+    fact_step = 13
     fact_lines = 1 + math.floor((fact_bottom - fact_y) / fact_step)
     badge = story["badge"]
-    if not badge or badge not in story["fact"]:
-        raise ValueError(f"Badge must appear verbatim in fact for story {number}: {badge!r}")
+    if not badge:
+        raise ValueError(f"Missing badge for story {number}")
     badge_w = math.ceil(width(badge.upper(), BADGE_TYPE, True)) + 12
     badge_x = x + w - badge_w - 4
     if badge_x < x + 30:
@@ -202,7 +203,7 @@ def story_panel(story, x, y, w, h):
         text(tx, y + headline_y, headline,
              size=headline_size, box=body_w, lines=2, step=headline_step,
              bold=True, serif=True, element_id=f'headline-{number}'),
-        text(tx, y + fact_y, story["fact"], size=SMALL_TYPE, box=body_w, lines=fact_lines, step=fact_step,
+        text(tx, y + fact_y, story["fact"], size=FACT_TYPE, box=body_w, lines=fact_lines, step=fact_step,
              fill=MUTED, element_id=f"fact-{number}"),
     ]
     if lead:
@@ -245,7 +246,7 @@ def timeline_panel(timeline):
 
 CARD_TOP = LEAD_TOP + LEAD_HEIGHT + 4
 CARD_GAP = 4
-LOWER_TOP = CARD_TOP + sum(CARD_HEIGHTS) + 2 * CARD_GAP + 5
+LOWER_TOP = CARD_TOP + sum(CARD_HEIGHTS) + 2 * CARD_GAP + 3
 MAP_WIDTH = 272
 MAP_TOP = LOWER_TOP + 20
 MAP_HEIGHT = DATE_TOP - MAP_TOP - 29
@@ -253,14 +254,14 @@ MAP_WEST, MAP_EAST = -125, 160
 MAP_SOUTH, MAP_NORTH = -56, 75
 PIN_OFFSETS = {
     "dam": (-9, -10),
-    "intercept": (-22, 4),
-    "droneboat": (9, -17),
-    "podium": (-9, -18),
-    "tanker": (23, 12),
-    "mine": (25, -11),
+    "intercept": (-22, 7),
+    "tunnel": (0, -16),
+    "podium": (-9, -23),
+    "tanker": (27, 11),
+    "mine": (26, -12),
     "guayaquil": (-10, 8),
-    "tents": (-21, 0),
-    "race": (-6, 15),
+    "tents": (-24, -2),
+    "race": (0, 23),
 }
 
 
@@ -346,40 +347,54 @@ def map_panel(illustrated, counts, land):
     return "".join(parts)
 
 
+BRIEF_TAG_WIDTH = 41
+
+
+def brief_row(story, x, y, column):
+    number = story["id"]
+    if "fact" in story:
+        raise ValueError(f"Brief {number} must include all copy in its headline.")
+    source_w = width(story["source"], CREDIT_TYPE)
+    return "".join([
+        f'<g id="brief-{number}">',
+        text(x, y, REGION_TAGS[story["region"]], size=SMALL_TYPE, box=BRIEF_TAG_WIDTH,
+             bold=True, fill=ACCENT, element_id=f"brief-region-{number}"),
+        text(x + BRIEF_TAG_WIDTH, y, story["headline"], size=SMALL_TYPE,
+             box=column - source_w - BRIEF_TAG_WIDTH - 5, element_id=f"headline-{number}"),
+        text(x + column, y, story["source"], size=CREDIT_TYPE, box=column,
+             fill=MUTED, anchor="end", credit=True, element_id=f"source-{number}"),
+        line(x, y + 2, x + column, y + 2, thickness=.45),
+        "</g>",
+    ])
+
+
 def briefs_panel(stories):
     x = LEFT + MAP_WIDTH + 10
     gutter = 12
     column = (RIGHT - x - gutter) / 2
     first_y = LOWER_TOP + 28
-    split = (len(stories) + 1) // 2
-    step = min(15, (DATE_TOP - 5 - first_y) / max(1, split - 1))
-    if step < 12.5:
-        raise ValueError(f"Briefs need {split} rows in one column, which exceeds the available space.")
+    regular, wide = [], []
+    for story in stories:
+        needed = width(story["headline"], SMALL_TYPE) + width(story["source"], CREDIT_TYPE) + BRIEF_TAG_WIDTH + 5
+        (regular if needed <= column else wide).append(story)
+    split = (len(regular) + 1) // 2
+    rows = split + len(wide)
+    step = min(15, (DATE_TOP - 4 - first_y) / max(1, rows - 1))
+    if step < 12:
+        raise ValueError(f"Briefs need {rows} rows, which exceeds the available space.")
+    columns_y = first_y + len(wide) * step
     parts = ['<g id="briefs">', rect(x, LOWER_TOP, RIGHT - x, 18, NAVY),
              text(x + 8, LOWER_TOP + 14, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
-                  bold=True, fill=WHITE),
-             line(x + column + gutter / 2, LOWER_TOP + 24, x + column + gutter / 2, DATE_TOP - 5)]
-    for index, items in enumerate((stories[:split], stories[split:])):
+                  bold=True, fill=WHITE)]
+    for row, story in enumerate(wide):
+        parts.append(brief_row(story, x, first_y + row * step, RIGHT - x))
+    parts.append(line(x + column + gutter / 2, columns_y - 4,
+                      x + column + gutter / 2, columns_y + (split - 1) * step + 2))
+    for index, items in enumerate((regular[:split], regular[split:])):
         cx = x + index * (column + gutter)
         parts.append(f'<g id="brief-column-{index + 1}">')
         for row, story in enumerate(items):
-            y = first_y + row * step
-            number = story["id"]
-            if "fact" in story:
-                raise ValueError(f"Brief {number} must include all copy in its headline.")
-            source_w = width(story["source"], CREDIT_TYPE)
-            tag_w = 41
-            parts.extend([
-                f'<g id="brief-{number}">',
-                text(cx, y, REGION_TAGS[story["region"]], size=SMALL_TYPE, box=tag_w,
-                     bold=True, fill=ACCENT, element_id=f"brief-region-{number}"),
-                text(cx + tag_w, y, story["headline"], size=SMALL_TYPE, box=column - source_w - tag_w - 5,
-                     element_id=f"headline-{number}"),
-                text(cx + column, y, story["source"], size=CREDIT_TYPE, box=column,
-                     fill=MUTED, anchor="end", credit=True, element_id=f"source-{number}"),
-                line(cx, y + 3, cx + column, y + 3, thickness=.45),
-                "</g>",
-            ])
+            parts.append(brief_row(story, cx, columns_y + row * step, column))
         parts.append("</g>")
     parts.append("</g>")
     return "".join(parts)

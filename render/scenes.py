@@ -75,11 +75,6 @@ DEFS = """
   <ellipse cy="-15" rx="3.6" ry="4.4"/>
   <path d="M-5-9Q0-12 5-9l3 14-3 1-2-9 1 11 3 12H2L0 9l-3 11h-5l4-15 1-8-3 9-3-1z"/>
 </g>
-<g id="guard">
-  <path d="M-5-12v-5q4-7 9-1l2 6H3v4h-6v-4z"/>
-  <path d="M-6-7q6-5 12 0l3 16H5l2 14H2L0 11l-2 12h-5l2-15h-4z"/>
-  <path d="M-6-2l12 11m-4-14 8 12" fill="none" stroke="#7b867a" stroke-width="2"/>
-</g>
 <g id="drum">
   <path d="M-21 0h42v28c0 9-42 9-42 0z" fill="currentColor"/>
   <path d="M-21 3h42v25c0 9-42 9-42 0z" fill="url(#shadow)" opacity=".44"/>
@@ -199,26 +194,32 @@ SCENES = {
             fill="none" stroke="#962e35" stroke-width="2.5"/>
       <path d="M194 6q5-2 12-2v9l-12 2z" fill="#334a62"/>
     """),
-    "droneboat": ("day-sky", """
-      <path d="M0 18q93-3 240-1v58H0z" fill="url(#sea)"/>
-      <path d="M157 16q-23 11-48 17Q76 42 51 75h189V16z" fill="url(#earth)"/>
-      <path d="M157 17q-23 10-48 16Q76 42 51 75" fill="none" stroke="#d9e3d0" stroke-width="5.2"/>
-      <path d="M135 19Q114 27 94 34M73 43Q48 56 39 75M0 32h42m-28 7h29m-30 16h22"
-            fill="none" stroke="#c7d8ce" stroke-width="1.8" opacity=".7"/>
-      <path d="M178 19q28-3 62 0v4z" fill="#7f8579"/>
-      <ellipse cx="206" cy="63" rx="35" ry="8" fill="url(#shadow)"/>
-      <use href="#guard" transform="translate(219 45) scale(.9)" fill="#34464a"/>
-      <use href="#guard" transform="translate(198 43) scale(.81)" fill="#475a55"/>
-      <g transform="translate(123 51) rotate(-11)">
-        <ellipse cx="2" cy="13" rx="64" ry="16" fill="url(#shadow)"/>
-        <path d="M-56-10l8-7h69L56-2 26 15l-74 4-8-7z" fill="url(#midnight-ink)"/>
-        <path d="M-55-12l7-7h69L56-4 24 11h-72l-7-6z" fill="url(#metal)"/>
-        <path d="M-45-14h64l31 10M-43 7h62l19-7" fill="none" stroke="#e9e4d5" stroke-width="2"/>
-        <path d="M-24-12h22L12-4 1 4h-28z" fill="#506777"/>
-        <path d="M-21-12h18l7 4h-24z" fill="#91a5a8"/>
-        <path d="M-43-6h10v8h-10zm61-1h11v5H18z" fill="#374d5e"/>
-        <path d="M-48 11h17" stroke="#962e35" stroke-width="2.5"/>
-      </g>
+    "tunnel": ("storm-sky", """
+      <path d="M0 38L29 17 53 20 75 7 103 9 135 17 152 28 184 32 212 27 240 34V75H0Z"
+            fill="url(#ridge)"/>
+      <path d="M0 53l31-14 18 3 17-15 11 8-13 34H0zm159-11 19-9 27 6 35-3v33h-77z"
+            fill="#435958"/>
+      <path d="M51 64V49a58 34 0 0 1 116 0v15Z" fill="url(#metal)" stroke="#b4b8aa" stroke-width="2"/>
+      <path d="M63 64V49a46 25 0 0 1 92 0v15Z" fill="#182336"/>
+      <path d="M71 57v-8a38 19 0 0 1 76 0v8" fill="none" stroke="#4b5761" stroke-width="2"/>
+      <path d="M82 51h5m43 0h6" stroke="#efc485" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M64 60h92l58 15H28Z" fill="url(#asphalt)"/>
+      <path d="M63 61 32 75m124-14 49 14m-105-13-1 4m-2 4-2 5"
+            fill="none" stroke="#dfd6bc" stroke-width="1.7"/>
+      <ellipse cx="109" cy="42" rx="41" ry="21" fill="url(#burst-glow)" opacity=".64"/>
+      <path d="M91 45c-9-4-10-9-5-14-13 1-23-4-22-12-16 4-34-1-38-9 12 0 16-7 29-5 7-6 20-7 31-2 13-3 31 1 34 12 12 0 21 7 15 14 12 4 11 13 2 17Z"
+            fill="url(#smoke)"/>
+      <path d="M44 13c11 4 22-4 31-1m-5 11c11 3 24-5 35 0m-13 9c8 1 17-4 25 0"
+            fill="none" stroke="#c6c4b0" stroke-opacity=".56" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="141" cy="66" rx="59" ry="8" fill="url(#shadow)"/>
+      <path d="M89 45l62-2v17l-62 2Z" fill="#d9b692" stroke="#573d47" stroke-width="2"/>
+      <path d="M94 48l54-2m-54 5 37-1" fill="none" stroke="#f0d3ad" stroke-width="1.6"/>
+      <path d="M88 59h67v5H88z" fill="#532f3d"/>
+      <path d="M151 50h15l11 6v8h-26z" fill="url(#red-enamel)" stroke="#532f3d" stroke-width="1.6"/>
+      <path d="M156 52h9l7 4h-16z" fill="#d2e0da"/>
+      <path d="M173 61h4" stroke="#f7d38d" stroke-width="2.6"/>
+      <path d="M101 65h10m22 0h10m15 0h10" stroke="#182336" stroke-width="6" stroke-linecap="round"/>
+      <path d="M104 65h1m31 0h1m24 0h1" stroke="#9ba6a4" stroke-width="2.3" stroke-linecap="round"/>
     """),
     "bitcoin": ("warm-sky", """
       <path d="M0 0h240v75H0z" fill="#e8dfc9" opacity=".47"/>
@@ -238,23 +239,30 @@ SCENES = {
       </g>
     """),
     "podium": ("night-sky", """
-      <path d="M0 0h240v62H0z" fill="url(#midnight-ink)"/>
-      <path d="M27 0h186v61H27z" fill="#40596d"/>
-      <path d="M28 0h184v62H28z" fill="url(#sky-glow)" opacity=".37"/>
-      <path d="M34 10h17v16H34zm35 16h17v16H69zm18-16h17v16H87zm65 16h17v16h-17zm35-16h17v16h-17z" fill="#759d9d"/>
-      <path d="M51 10h18v16H51zM34 26h17v16H34zm52 16h18v16H86zm83-32h18v16h-18zm18 16h17v16h-17z" fill="#5f7f93"/>
-      <path d="M51 26h18v16H51zm101-16h17v16h-17zm17 32h18v16h-18z" fill="#9bb5b2"/>
-      <path d="M28 0v62M212 0v62" stroke="#87989f" stroke-width="2"/>
-      <path d="M0 61h240v14H0z" fill="url(#asphalt)"/>
-      <ellipse cx="126" cy="72" rx="77" ry="9" fill="url(#shadow)"/>
-      <path d="M78 54q3-15 29-18l3-7h20l3 8q23 2 28 17z" fill="#19283b"/>
-      <path d="M109 32l-3-9q-3-12 7-16 13-5 19 7l-2 15-5 7h-9z" fill="url(#midnight-ink)"/>
-      <path d="M108 26q-4-14 5-18l7-1m-11 32-12 5" fill="none" stroke="#d0a791" stroke-width="2.2"/>
-      <path d="M114 37l6 10 8-10-4 1-4-2-4 2z" fill="#d9c7a9"/>
-      <path d="M99 49l-8-13h-9m61 13 8-13h9" fill="none" stroke="#172438" stroke-width="3" stroke-linecap="round"/>
-      <path d="M75 49h91l-12 26H87z" fill="url(#metal)"/>
-      <path d="M75 49h91l-3 4H77z" fill="#f2e2c4"/>
-      <path d="M89 56h62l-3 5 3 5-3 5 2 4H93l2-4-3-5 2-5z" fill="url(#red-enamel)"/>
+      <path d="M0 0h240v64H0Z" fill="#243550"/>
+      <ellipse cx="120" cy="41" rx="105" ry="48" fill="url(#sky-glow)" opacity=".69"/>
+      <path d="M0 0h29l9 64H0Zm240 0h-29l-9 64h38Z" fill="#71364d"/>
+      <path d="M14 0l6 64m206-64-6 64" stroke="#a45f69" stroke-width="2"/>
+      <path d="M0 64h240v11H0Z" fill="#253044"/>
+      <path d="M0 64h240" stroke="#b29372" stroke-width="1.5"/>
+      <ellipse cx="121" cy="70" rx="71" ry="6" fill="url(#shadow)"/>
+      <path d="M43 17v50m140-44v44" stroke="#e2bd84" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M44 20h42v24H44Z" fill="#8d3552"/>
+      <path d="M44 20h12l7 3-7 3 7 3-7 3 7 3-7 3 7 3-7 3H44Z" fill="#f8eedc"/>
+      <path d="M184 26h42v24h-42Z" fill="#334c75"/>
+      <path d="M184 26l42 24m0-24-42 24" stroke="#eee8d9" stroke-width="4"/>
+      <path d="M184 26l42 24m0-24-42 24" stroke="#ae4d56" stroke-width="1.35"/>
+      <path d="M205 26v24m-21-12h42" stroke="#eee8d9" stroke-width="7"/>
+      <path d="M205 26v24m-21-12h42" stroke="#ae4d56" stroke-width="3.6"/>
+      <g transform="translate(13 0)">
+        <path d="M105 45l-2-13 5-7m27 20 2-13-5-7" fill="none" stroke="#182336" stroke-width="2.7"/>
+        <path d="M106 27l5-5m23 5-5-5" stroke="#182336" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M91 48h59l-8 24H99Z" fill="url(#red-enamel)" stroke="#502d3e" stroke-width="2"/>
+        <path d="M88 44h65v6H88Z" fill="#f3deba"/>
+        <path d="M106 55h29v11h-29Z" fill="#f0d4a8"/>
+        <path d="M120 57l4 3-4 3-4-3Z" fill="#8d3552"/>
+        <path d="M94 71h53v4H94Z" fill="#452c3e"/>
+      </g>
     """),
     "tanker": ("day-sky", """
       <path d="M0 35q24-3 40 1 38-6 72 0 32-4 72 0 29-3 56-1v5H0z" fill="#a3aaa0"/>

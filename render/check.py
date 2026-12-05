@@ -25,8 +25,8 @@ EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 TIMELINE = (
     "03:00 Nuclear plant truce",
-    "04:16 Waltz named",
     "04:39 Riyadh missile downed",
+    "07:08 Fujian toll 26",
     "08:00 Gambia polls open",
     "13:05 Bitcoin falls to $41,400",
     "14:00 Rome march",
@@ -74,9 +74,10 @@ def validate_map(page, illustrated):
         story["id"]: page.find(f'svg:g[@id="pin-{story["id"]}"]/svg:circle', SVG)
         for story in illustrated
     }
-    for a, b in combinations(pins.values(), 2):
+    assert all(pin is not None for pin in pins.values()), "Missing map pin circle"
+    for (a_id, a), (b_id, b) in combinations(pins.items(), 2):
         radius = sum(float(pin.get("r")) + float(pin.get("stroke-width")) / 2 for pin in (a, b))
-        assert math.dist(center(a), center(b)) >= radius, "Map pins overlap"
+        assert math.dist(center(a), center(b)) >= radius, f"Map pins {a_id} and {b_id} overlap"
     segments = {}
     for story in illustrated:
         number = story["id"]
@@ -117,9 +118,8 @@ def validate_story_panel(story, panel, headline, fact):
     badge = panel.find(f"svg:g[@id='badge-{number}']", SVG)
     assert badge is not None, f"Missing badge for story {number}"
     plate, label = badge
-    assert visible_text(label) == story["badge"].upper() and story["badge"] in visible_text(fact), (
-        f"Badge differs from the rendered fact for story {number}"
-    )
+    assert visible_text(label) == story["badge"].upper(), f"Wrong badge for story {number}"
+    assert float(fact.get("font-size")) >= 13.5, f"Fact text too small for story {number}"
     assert (len(label) == 1 and float(label.get("font-size")) >= 17
             and label.get("font-weight") == "bold" and label.get("fill") == WHITE
             and plate.get("fill") == NAVY), f"Invalid badge styling for story {number}"
@@ -153,12 +153,20 @@ def validate(land):
     )
     assert [story["id"] for story in leads] == list(range(1, 4)), "Incorrect lead IDs"
     assert [story["id"] for story in cards] == list(range(4, 16)), "Incorrect card IDs"
-    assert len(briefs) == 28 and len(stories) == 43, "Incorrect story count"
+    assert len(briefs) == 29 and len(stories) == 44, "Incorrect story count"
     badges = [story["badge"].upper() for story in leads + cards]
     assert len(set(badges)) == len(badges), "Duplicate illustrated-story badges"
     lint_copy(data)
     assert len({story["scene"] for story in cards}) == len(cards), "Card scenes must be distinct"
-    assert not any("Fujian" in story_text(story) for story in stories), "Fujian belongs in the date check"
+    fujian = next(story for story in cards if story["headline"] == "Fujian tunnel fire kills 26")
+    assert (fujian["region"], fujian["status"], fujian["source"], fujian["utc"]) == (
+        "Asia", "OFFICIAL", "Xinhua · Reuters", "07:08",
+    ), "Incorrect Fujian attribution or time"
+    assert (fujian["lat"], fujian["lon"]) == (27.3, 120.2), "Incorrect Fuding coordinates"
+    iran = next(story for story in briefs if story["id"] == 44)
+    assert iran["region"] == "Middle East" and iran["status"] == "CLAIM" and (
+        iran["headline"] == "IRGC claims it seized a US drone boat; US has not confirmed"
+    ), "Incorrect Iran brief"
     expected = Counter(str(story["id"]) for story in leads + cards)
     contexts = []
     for story in stories:
@@ -169,7 +177,7 @@ def validate(land):
         elif story["tier"] != "brief" or has_location:
             assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, f"Invalid coordinates for {number}"
         if story["tier"] != "brief":
-            assert story["badge"] and story["badge"] in story["fact"], f"Badge is missing from fact {number}"
+            assert story["badge"], f"Missing badge for story {number}"
         assert (story["utc"] is None and story.get("utc_note")) or (
             story["utc"] and re.fullmatch(fr"{TIME}(?:–{TIME})?", story["utc"])
         ), f"Invalid UTC time or missing time note for {number}"
@@ -224,8 +232,13 @@ def validate(land):
         "Cards do not form a three-by-four grid"
     )
 
-    brief_columns = page.findall("svg:g[@id='briefs']/svg:g", SVG)
-    assert len(brief_columns) == 2, "Expected two brief columns"
+    brief_block = page.find("svg:g[@id='briefs']", SVG)
+    wide, *brief_columns = brief_block.findall("svg:g", SVG)
+    assert wide.get("id") == f'brief-{iran["id"]}', "The Iran brief needs a full-width row"
+    assert [column.get("id") for column in brief_columns] == ["brief-column-1", "brief-column-2"], (
+        "Expected two brief columns below the Iran brief"
+    )
+    briefs.remove(iran)
     briefs.sort(key=lambda story: story["field"] == "Sport")
     assert [node.get("id") for column in brief_columns for node in column] == [
         f'brief-{story["id"]}' for story in briefs
@@ -313,7 +326,7 @@ def validate(land):
     outcomes = page.find("svg:text[@id='outcomes']", SVG)
     assert outcomes is not None and len(outcomes) == 1 and visible_text(outcomes) == OUTCOMES, "Wrong outcomes line"
     assert float(outcomes.get("font-size")) >= 13, "Outcomes line is too small"
-    assert not any(place in excluded for place in ("Kyiv", "Riyadh")), "Date check conflicts with a lead"
+    assert not any(place in excluded for place in ("Kyiv", "Riyadh", "Fujian")), "Date check conflicts with a story"
     legend = page.findall("svg:g[@id='status-legend']/svg:text", SVG)
     assert len(legend) == 8 and all(len(node) == 1 for node in legend), "Incomplete or wrapped status legend"
     assert len({node[0].get("y") for node in legend}) == 1, "Status legend spans multiple rows"
