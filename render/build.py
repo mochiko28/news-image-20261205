@@ -11,6 +11,7 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import NamedTuple
 
 from scenes import DEFS, illustration
 
@@ -34,12 +35,14 @@ FACT_TYPE = 13.5
 CARD_TYPE = 19
 BADGE_TYPE = 18
 LEAD_SCENE = 110
-CARD_SCENE = 72
+CARD_SCENE = 66
 LEAD_TOP = 120
 LEAD_HEIGHT = 215
 CARD_HEIGHTS = (143, 145, 128)
 DATE_TOP = 977
 TEXT_GAP = 3.2
+CAP_HEIGHT = .75
+HEADLINE_CLEARANCE = 4
 PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
                      re.IGNORECASE)
 REGIONS = ("Europe", "Africa", "Middle East", "Asia", "Americas", "Oceania", "Global")
@@ -50,6 +53,14 @@ STATUSES = {
     "REPORTED": ("#f2e3c6", "#714710"),
     "CLAIM": (WHITE, ACCENT),
 }
+
+
+class TextMetrics(NamedTuple):
+    advance: float
+    top: float
+    bottom: float
+    left: float
+    right: float
 
 
 def text_measurer():
@@ -97,8 +108,9 @@ def text_measurer():
         set_text(layout, value.encode(), -1)
         ink, logical = Rectangle(), Rectangle()
         get_extents(layout, ct.byref(ink), ct.byref(logical))
-        top = ink.y - get_baseline(layout)
-        return logical.width / 1024, top / 1024, (top + ink.height) / 1024
+        ink_top = (ink.y - get_baseline(layout)) / 1024
+        return TextMetrics(logical.width / 1024, min(ink_top, -CAP_HEIGHT * size),
+                           ink_top + ink.height / 1024, ink.x / 1024, (ink.x + ink.width) / 1024)
 
     return measure
 
@@ -107,7 +119,7 @@ text_metrics = text_measurer()
 
 
 def width(value, size, bold=False, serif=False, italic=False):
-    return text_metrics(value, size, bold, serif, italic)[0]
+    return text_metrics(value, size, bold, serif, italic).advance
 
 
 def wrap(value, size, box, bold=False, serif=False, italic=False):
@@ -178,23 +190,25 @@ def kicker(story):
     return " · ".join(filter(None, (story["place"], story["field"]))).upper()
 
 
-def story_copy(x, top, bottom, box, blocks):
+def story_copy(x, top, bottom, box, blocks, *, keep_headline_size):
     bounds = []
     for value, style in blocks:
         size, step = style["size"], style["step"]
         bold, serif = style.get("bold", False), style.get("serif", False)
         rows = wrap(value, size, box, bold, serif)
-        metrics = [text_metrics(row, size, bold, serif)[1:] for row in rows]
-        bounds.append((min(i * step + a for i, (a, _) in enumerate(metrics)),
-                       max(i * step + b for i, (_, b) in enumerate(metrics))))
+        metrics = [text_metrics(row, size, bold, serif) for row in rows]
+        bounds.append((min(i * step + row.top for i, row in enumerate(metrics)),
+                       max(i * step + row.bottom for i, row in enumerate(metrics))))
 
-    # Keep the horizontal measure and use the available height for the ink and gaps.
-    available = bottom - top - (len(blocks) - 1) * TEXT_GAP
+    fixed_count = int(keep_headline_size)
+    fixed_height = sum(end - start for start, end in bounds[:fixed_count])
+    available = bottom - top - fixed_height - (len(blocks) - 1) * TEXT_GAP
     if available <= 0:
-        raise ValueError("No room for story copy")
-    scale = min(1, available / sum(end - start for start, end in bounds))
+        raise ValueError("No room for story details below the headline")
+    fitted_scale = min(1, available / sum(end - start for start, end in bounds[fixed_count:]))
     parts = []
-    for (value, style), (start, end) in zip(blocks, bounds):
+    for index, ((value, style), (start, end)) in enumerate(zip(blocks, bounds)):
+        scale = 1 if index < fixed_count else fitted_scale
         parts.append(text(x, top - start * scale, value, box=box, scale_y=scale, **style))
         top += (end - start) * scale + TEXT_GAP
     return "".join(parts)
@@ -226,33 +240,38 @@ def story_panel(story, x, y, w, h):
     if badge_x < x + 30:
         raise ValueError(f"Badge overlaps story number for story {number}: {badge!r}")
     section = kicker(story)
-    section_advance, _, section_bottom = text_metrics(section, SMALL_TYPE, True)
-    section_y = y + scene_h - 3
+    section_advance = width(section, SMALL_TYPE, True)
+    scene_bottom = y + 1 + scene_h
     source_y = y + h - 3
     status = story["status"]
     source = story["source"]
     _, color = STATUSES[status]
-    status_w, status_top, _ = text_metrics(status, SMALL_TYPE, True)
-    _, source_top, _ = text_metrics(source, CREDIT_TYPE)
-    body_top = max(y + scene_h + 1, section_y + section_bottom + TEXT_GAP)
-    body_bottom = source_y + min(source_top, status_top) - TEXT_GAP
+    status_metrics = text_metrics(status, SMALL_TYPE, True)
+    source_metrics = text_metrics(source, CREDIT_TYPE)
+    # Leave a quarter pixel for rounding the headline baseline in the SVG.
+    body_top = scene_bottom + HEADLINE_CLEARANCE + .25
+    body_bottom = source_y + min(source_metrics.top, status_metrics.top) - TEXT_GAP
     parts = [
         f'<g id="story-{number}">',
         rect(x, y, w, h, WHITE, RULE),
         illustration(story["scene"], x + 1, y + 1, w - 2, scene_h),
+        f'<g id="card-number-{number}">',
         f'<circle cx="{x + 14}" cy="{y + 14}" r="9" fill="{NAVY}" stroke="{WHITE}"/>',
         text(x + 14, y + 18.5, number, size=SMALL_TYPE, box=18, bold=True, fill=WHITE, anchor="middle"),
+        "</g>",
         f'<g id="badge-{number}">',
         rect(badge_x, y + 4, badge_w, 22, NAVY, radius=3),
         text(badge_x + badge_w / 2, y + 20.5, badge.upper(), size=BADGE_TYPE, box=badge_w - 9,
              bold=True, fill=WHITE, anchor="middle"),
         "</g>",
-        rect(x + 1, y + scene_h - 15, math.ceil(section_advance) + 12, 16, NAVY),
-        text(tx + 1, section_y, section, size=SMALL_TYPE, box=body_w, bold=True, fill=WHITE),
-        story_copy(tx, body_top, body_bottom, body_w, blocks),
-        text(tx, source_y, source, size=CREDIT_TYPE, box=body_w - status_w - 6,
+        f'<g id="kicker-{number}">',
+        rect(x + 1, scene_bottom - 16, math.ceil(section_advance) + 12, 16, NAVY),
+        text(tx + 1, scene_bottom - 4, section, size=SMALL_TYPE, box=body_w, bold=True, fill=WHITE),
+        "</g>",
+        story_copy(tx, body_top, body_bottom, body_w, blocks, keep_headline_size=not lead),
+        text(tx, source_y, source, size=CREDIT_TYPE, box=body_w - status_metrics.advance - 6,
              fill=MUTED, credit=True, element_id=f"source-{number}"),
-        text(x + w - 5, source_y, status, size=SMALL_TYPE, box=status_w,
+        text(x + w - 5, source_y, status, size=SMALL_TYPE, box=status_metrics.advance,
              bold=True, fill=color, anchor="end"),
         "</g>",
     ]
@@ -413,11 +432,11 @@ def briefs_panel(stories):
     regular, wide = [], []
     ink_bounds = []
     for story in stories:
-        headline_w, top, bottom = text_metrics(story["headline"], SMALL_TYPE)
-        source_w, source_top, source_bottom = text_metrics(story["source"], CREDIT_TYPE)
-        _, tag_top, tag_bottom = text_metrics(REGION_TAGS[story["region"]], SMALL_TYPE, True)
-        ink_bounds.extend(((top, bottom), (source_top, source_bottom), (tag_top, tag_bottom)))
-        needed = headline_w + source_w + BRIEF_TAG_WIDTH + 5
+        headline = text_metrics(story["headline"], SMALL_TYPE)
+        source = text_metrics(story["source"], CREDIT_TYPE)
+        tag = text_metrics(REGION_TAGS[story["region"]], SMALL_TYPE, True)
+        ink_bounds.extend((line.top, line.bottom) for line in (headline, source, tag))
+        needed = headline.advance + source.advance + BRIEF_TAG_WIDTH + 5
         (regular if needed <= column else wide).append(story)
     split = (len(regular) + 1) // 2
     rows = split + len(wide)

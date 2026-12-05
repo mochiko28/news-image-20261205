@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from build import (
-    LEFT, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, NAVY, PREVIEW, REGIONS, REGION_TAGS, WHITE,
+    HEADLINE_CLEARANCE, LEFT, MAP_HEIGHT, MAP_TOP, MAP_WIDTH, NAVY, PREVIEW, REGIONS, REGION_TAGS, WHITE,
     lint_copy, project, text_metrics,
 )
 
@@ -60,7 +60,7 @@ def visible_text(node):
 
 
 def text_boxes(panel):
-    """Estimate each SVG line's box from its advance and baseline-relative ink height."""
+    """Measure each SVG line's ink bounds with room for its cap height."""
     for label in panel.findall(".//svg:text", SVG):
         scale = 1
         if transform := label.get("transform"):
@@ -73,15 +73,16 @@ def text_boxes(panel):
                 continue
             x = float(span.get("x", label.get("x", "0")))
             y = float(span.get("y", label.get("y", "0")))
-            advance, top, bottom = text_metrics(
+            metrics = text_metrics(
                 copy, float(span.get("font-size", label.get("font-size"))),
                 bold=span.get("font-weight", label.get("font-weight")) == "bold",
                 serif=span.get("font-family", label.get("font-family")) == "FreeSerif",
                 italic=span.get("font-style", label.get("font-style")) == "italic",
             )
             anchor = label.get("text-anchor", "start")
-            left = x - advance * {"start": 0, "middle": .5, "end": 1}[anchor]
-            yield label, copy, left, left + advance, (y + top) * scale, (y + bottom) * scale
+            origin = x - metrics.advance * {"start": 0, "middle": .5, "end": 1}[anchor]
+            yield (label, copy, origin + metrics.left, origin + metrics.right,
+                   (y + metrics.top) * scale, (y + metrics.bottom) * scale)
 
 
 def validate_text_spacing(panel):
@@ -96,6 +97,11 @@ def validate_text_spacing(panel):
 
 def center(circle):
     return float(circle.get("cx")), float(circle.get("cy"))
+
+
+def rect_bounds(node):
+    x, y, width, height = (float(node.get(attr)) for attr in ("x", "y", "width", "height"))
+    return x, x + width, y, y + height
 
 
 def segments_cross(a, b, c, d):
@@ -141,30 +147,57 @@ def validate_map(page, illustrated):
         assert not segments_cross(*segments[a], *segments[b]), f"Map leaders {a} and {b} cross"
 
 
-def validate_story_panel(story, panel, headline, fact):
+def validate_story_panel(story, panel, headline, fact, boxes):
     number = story["id"]
-    expected_kicker = " · ".join(filter(None, (story["place"], story["field"]))).upper()
     rendered_labels = [visible_text(node) for node in panel.findall("svg:text", SVG)]
-    assert expected_kicker in rendered_labels, f"Missing kicker for story {number}"
     assert story["status"] in rendered_labels, f"Missing status for story {number}"
     assert float(headline.get("font-size")) >= 19, f"Illustrated headline too small for story {number}"
     assert len(headline) <= 2, f"Illustrated headline exceeds two lines for story {number}"
     scene = panel.find("svg:svg", SVG)
-    minimum, maximum = (110, 120) if story["tier"] == "lead" else (70, 80)
+    minimum, maximum = (110, 120) if story["tier"] == "lead" else (66, 80)
     assert scene is not None and float(scene.get("width")) > 190, f"Scene too narrow for story {number}"
     assert minimum <= float(scene.get("height")) <= maximum, f"Wrong scene height for story {number}"
     badge = panel.find(f"svg:g[@id='badge-{number}']", SVG)
     assert badge is not None, f"Missing badge for story {number}"
-    plate, label = badge
-    assert visible_text(label) == story["badge"].upper(), f"Wrong badge for story {number}"
+    plate, badge_label = badge
+    assert visible_text(badge_label) == story["badge"].upper(), f"Wrong badge for story {number}"
     assert float(fact.get("font-size")) >= 13.5, f"Fact text too small for story {number}"
-    assert (len(label) == 1 and float(label.get("font-size")) >= 17
-            and label.get("font-weight") == "bold" and label.get("fill") == WHITE
+    assert (len(badge_label) == 1 and float(badge_label.get("font-size")) >= 17
+            and badge_label.get("font-weight") == "bold" and badge_label.get("fill") == WHITE
             and plate.get("fill") == NAVY), f"Invalid badge styling for story {number}"
     left, top, width, height = (float(scene.get(attr)) for attr in ("x", "y", "width", "height"))
     x, y, w, h = (float(plate.get(attr)) for attr in ("x", "y", "width", "height"))
     assert x >= left and 0 <= left + width - x - w <= 6 and 0 <= y - top <= 6 and y + h < top + height / 2, (
         f"Badge is outside the top right corner for story {number}"
+    )
+    kicker = panel.find(f"svg:g[@id='kicker-{number}']", SVG)
+    assert kicker is not None, f"Missing kicker for story {number}"
+    kicker_plate, kicker_label = kicker
+    expected_kicker = " · ".join(filter(None, (story["place"], story["field"]))).upper()
+    assert visible_text(kicker_label) == expected_kicker, f"Wrong kicker for story {number}"
+    marker = panel.find(f"svg:g[@id='card-number-{number}']", SVG)
+    assert marker is not None, f"Missing number badge for story {number}"
+    circle, number_label = marker
+    cx, cy = center(circle)
+    radius = float(circle.get("r")) + float(circle.get("stroke-width", "1")) / 2
+    scene_box, kicker_box = rect_bounds(scene), rect_bounds(kicker_plate)
+    obstacles = (
+        ("scene", scene_box, (badge_label, kicker_label, number_label)),
+        ("kicker band", kicker_box, (kicker_label,)),
+        ("badge", rect_bounds(plate), (badge_label,)),
+        ("number badge", (cx - radius, cx + radius, cy - radius, cy + radius), (number_label,)),
+    )
+    for name, (left, right, top, bottom), allowed in obstacles:
+        for label, copy, x1, x2, y1, y2 in boxes:
+            if label in allowed:
+                continue
+            assert max(left, x1) >= min(right, x2) or max(top, y1) >= min(bottom, y2), (
+                f"Story {number} {name} intersects text {copy!r}"
+            )
+    headline_top = min(y1 for label, _, _, _, y1, _ in boxes if label is headline)
+    clearance = headline_top - max(scene_box[3], kicker_box[3])
+    assert clearance >= HEADLINE_CLEARANCE, (
+        f"Story {number} headline clearance is {clearance:.2f}px (need {HEADLINE_CLEARANCE}px)"
     )
     if story["tier"] == "lead":
         why = panel.find(f"svg:text[@id='why-it-matters-{number}']", SVG)
@@ -172,6 +205,7 @@ def validate_story_panel(story, panel, headline, fact):
             f"Missing context line for lead {number}"
         )
         assert len(why) == 1 and float(why.get("font-size")) >= 13.5, f"Invalid lead context for {number}"
+    return clearance
 
 
 def validate(land):
@@ -283,6 +317,8 @@ def validate(land):
         f'brief-{story["id"]}' for story in briefs
     ], "Brief reading order differs from data with sport grouped last"
 
+    boxes = list(text_boxes(page))
+    clearances = []
     for story in stories:
         number = story["id"]
         headline = page.find(f".//svg:text[@id='headline-{number}']", SVG)
@@ -317,7 +353,7 @@ def validate(land):
                 f"Brief {number} must have a right-aligned source on the headline baseline"
             )
         else:
-            validate_story_panel(story, panel, headline, fact)
+            clearances.append(validate_story_panel(story, panel, headline, fact, boxes))
             validate_text_spacing(panel)
         context = story.get("date_context")
         assert not context or context in copy, f"Date context was not rendered for story {number}"
@@ -381,6 +417,7 @@ def validate(land):
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
         assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
     print(f"Validated {len(stories)} stories, {len(expected)} pins and {region_count} regions.")
+    print(f"Minimum illustrated headline clearance: {min(clearances):.2f}px.")
     if contexts:
         print("Date context for review: " + ", ".join(contexts))
     print(f'Preview lint found 0 hits. Minimum type is {min(sizes["body"]):g}px body and {min(sizes["source"]):g}px credits.')
