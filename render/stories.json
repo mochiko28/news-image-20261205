@@ -17,7 +17,7 @@
       "headline": "Russian barrage hits Kaniv dam",
       "headline_break": 3,
       "fact": "Ukrainian officials reported 12 killed across Ukraine in overnight and Saturday strikes, with damage in 13 regions. Ukraine downed 25/25 cruise missiles. Russia also launched 123 drones and ballistic missiles.",
-      "why_it_matters": "Kaniv’s only Dnipro road crossing shut.\nAt least 12 dead in strikes.",
+      "why_it_matters": "Kaniv dam road shut. No breach.\nAt least 12 dead in strikes.",
       "status": "CONFIRMED",
       "source": "Reuters · Ukrinform",
       "lat": 49.77,
@@ -213,7 +213,7 @@
       "region": "Middle East",
       "field": "Weather",
       "headline": "Floods swamp Gaza tent camps",
-      "fact": "Gaza officials reported 22,500+ tents flooded or damaged since 2 Dec.",
+      "fact": "Gaza officials said overnight rain flooded 12 tent camps housing 4,000+ displaced people.",
       "status": "REPORTED",
       "source": "Al Jazeera",
       "lat": 31.42,
@@ -433,12 +433,12 @@
       "place": "Ukraine",
       "region": "Europe",
       "field": "Energy",
-      "headline": "Round-the-clock power cuts in Ukraine",
+      "headline": "Ukraine power cuts in most regions",
+      "fact": "Ukrenergo put rotating outages in effect across most regions and switched Kharkiv to emergency outages.",
       "status": "OFFICIAL",
-      "source": "Ukrenergo · IAEA",
-      "utc": "03:00",
-      "lat": 47.51,
-      "lon": 34.59
+      "source": "Ukrenergo",
+      "utc": null,
+      "utc_note": "Power cuts in effect 5 Dec"
     },
     {
       "id": 32,
@@ -512,7 +512,8 @@
       "place": "",
       "region": "Global",
       "field": "Tech",
-      "headline": "Anthropic, OpenAI: AI found cryptography flaws",
+      "headline": "Anthropic and OpenAI say AI-found cryptography flaws pose no immediate threat",
+      "fact": "The companies said the flaws do not affect NIST post-quantum standards.",
       "status": "CONFIRMED",
       "source": "Axios · BI",
       "utc": null,
@@ -545,6 +546,19 @@
       "lat": 33.9,
       "lon": 35.5,
       "utc": "14:19"
+    },
+    {
+      "id": 43,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "East Pacific Rise",
+      "region": "Oceania",
+      "field": "Geophysics",
+      "headline": "M6.1 quake on East Pacific Rise",
+      "fact": "The quake struck 10 km deep. USGS issued a green alert.",
+      "status": "OFFICIAL",
+      "source": "USGS",
+      "utc": "05:49"
     },
     {
       "id": 44,
@@ -586,6 +600,20 @@
       "source": "franceinfo · France 3",
       "utc": "10:00–16:00",
       "utc_note": "Approximate protest window"
+    },
+    {
+      "id": 53,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Germany",
+      "region": "Europe",
+      "field": "Politics",
+      "headline": "German Greens re-elect co-leaders",
+      "fact": "Brantner and Banaszak were re-elected at the party congress in Berlin.",
+      "status": "CONFIRMED",
+      "source": "Handelsblatt · Der Standard",
+      "utc": null,
+      "utc_note": "Congress vote on 5 Dec"
     }
   ],
   "timeline": [
@@ -594,8 +622,8 @@
       "label": "Zaporizhzhia repair truce"
     },
     {
-      "utc": "04:39",
-      "label": "Riyadh missile downed"
+      "utc": "04:16",
+      "label": "Waltz named press sec."
     },
     {
       "utc": "07:08",
@@ -610,8 +638,8 @@
       "label": "Bitcoin hits a low"
     },
     {
-      "utc": "14:00",
-      "label": "Rome march"
+      "utc": "16:38",
+      "label": "Qatar details US LNG plan"
     },
     {
       "utc": "17:00",

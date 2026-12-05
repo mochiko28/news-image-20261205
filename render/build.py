@@ -24,7 +24,7 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 768, 20.75, 3
+BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 768, 18.5, 3
 TIMELINE_TOP, FOOTER_TOP = 959, 993
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
@@ -79,7 +79,7 @@ KICKER_OVERRIDES = {7: "GLOBAL · MARKETS", 15: "DR CONGO · REFUGEES"}
 NUMBERS = (
     (1, "25/25", "Cruise missiles downed"),
     (9, "3", "UKMTO incidents off UAE"),
-    (12, "22,500+", "Gaza tents hit since 2 Dec"),
+    (12, "4,000+", "In flooded Gaza camps"),
     (26, "3:52.23", "Marchand 400m IM WR"),
     (33, "71 votes", "Wairarapa recount lead"),
     (2, "1,146,474", "Registered in Gambia"),
@@ -98,19 +98,21 @@ BRIEF_COPY = {
     28: ("Man Utd 3–1 Coventry", "95-min delay"),
     29: ("Villarreal", "3–1 Real Sociedad"),
     30: ("Inter 4–4 Frosinone", "from 4–1 down"),
-    31: ("Ukraine", "faces 24-hour power cuts"),
+    31: ("Ukraine", "power cuts in most regions"),
     32: ("Kadena drill", "over Okinawa objection"),
     34: ("AAP wins", "~45 of 52 Punjab wards"),
     35: ("Carney", "named Charlemagne winner"),
     36: ("Belgium calls", "crisis talks over €10bn"),
-    37: ("Anthropic/OpenAI", "find crypto flaws"),
+    37: ("Anthropic/OpenAI flag flaws", "\nin cryptography. No immediate threat"),
     40: ("KwaZulu-Natal", "head-on crash kills 6"),
     41: ("Hezbollah vows", "indefinite protests"),
+    43: ("East Pacific Rise", "M6.1 quake"),
     44: ("IRGC claims", "US drone boat seizure"),
     51: ("UN chief", "meets Iran’s foreign minister"),
     52: ("Vannes police", "use water cannon"),
+    53: ("German Greens", "re-elect co-leaders"),
 }
-TIMELINE_STORIES = (None, 3, 5, 2, 7, None, 2, 4)
+TIMELINE_STORIES = (None, None, 5, 2, 7, None, 2, 4)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
 SOURCES = "Sources include Reuters, AP, AFP, Al Jazeera, Xinhua, Ukrinform, SPA, Philstar, CoinDesk, RFI and El Universo"
 

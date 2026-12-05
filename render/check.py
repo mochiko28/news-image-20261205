@@ -31,11 +31,11 @@ LEAD_IDS = (1, 2, 3)
 CARD_IDS = (4, 5, 11, 7, 10, 8, 9, 15)
 TIMELINE = (
     "03:00 Zaporizhzhia repair truce",
-    "04:39 Riyadh missile downed",
+    "04:16 Waltz named press sec.",
     "07:08 Fujian toll confirmed",
     "08:00 Gambia polls open",
     "13:05 Bitcoin hits a low",
-    "14:00 Rome march",
+    "16:38 Qatar details US LNG plan",
     "17:00 Gambia polls close",
     "19:17 Hasan executed",
 )
@@ -330,7 +330,7 @@ def validate_briefs(page, stories):
             assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
             lead, rest = BRIEF_COPY[number]
             gap = float(headline[1].get("y")) - float(headline[0].get("y"))
-            assert gap == (BRIEF_STEP if rest.startswith("\n") else 0) and float(headline.get("font-size")) >= 16
+            assert gap == (BRIEF_STEP if rest.startswith("\n") else 0) and float(headline.get("font-size")) == 17
             assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
             assert visible_text(headline) == f"{lead} {rest.strip()}", f"Wrong brief copy for {number}"
             if stories[number]["status"] == "LIVE":
