@@ -1,10 +1,10 @@
 {
   "date": "Saturday 5 December 2026",
   "deck": [
-    "12 dead across Ukraine",
+    "Russian barrage hits Ukraine",
     "Gambians vote by marble",
-    "Fort Hood gunman executed",
-    "Bitcoin falls to $41,400"
+    "Nidal Hasan executed",
+    "Bitcoin slides"
   ],
   "stories": [
     {
@@ -72,9 +72,9 @@
       "place": "USA",
       "region": "Americas",
       "field": "Justice",
-      "headline": "Fort Hood gunman executed",
+      "headline": "Fort Hood gunman Nidal Hasan executed",
       "fact": "US military’s first since 1961, by firing squad at 19:17 UTC. Supreme Court denied final stay.",
-      "badge": "first since 1961",
+      "badge": "FIRST SINCE 1961",
       "status": "CONFIRMED",
       "source": "US Army via FOX 7 Austin",
       "scene": "gate",
@@ -90,15 +90,16 @@
       "region": "Asia",
       "field": "Transport",
       "headline": "Fujian tunnel fire kills 26",
-      "fact": "Truck fire in Jikeng tunnel, Fuding, overnight into Saturday. At 07:08 UTC, Xinhua confirmed 26 dead. Driver held.",
-      "badge": "26 dead",
+      "fact": "Truck fire in Jikeng tunnel, Fuding, started Fri 4 Dec. Xinhua confirmed 26 dead Saturday. Driver held.",
+      "badge": "TOLL CONFIRMED SAT",
       "status": "OFFICIAL",
       "source": "Xinhua · Reuters",
       "lat": 27.3,
       "lon": 120.2,
       "utc": "07:08",
       "utc_note": "Xinhua confirmed the death toll Saturday",
-      "scene": "tunnel"
+      "scene": "tunnel",
+      "date_context": "Fri 4 Dec"
     },
     {
       "id": 6,
@@ -114,7 +115,7 @@
       "utc_note": "Daytime 5 Dec in Manila",
       "fact": "Teresa Magbanua tailed Tansuo-2.",
       "scene": "water_cannon",
-      "badge": "Water cannon",
+      "badge": "AT SEA",
       "lat": 19.72,
       "lon": 119.54,
       "location_note": "Approximate, about 100 nmi northwest of Ilocos Norte"
@@ -128,7 +129,7 @@
       "field": "",
       "headline": "Bitcoin falls to $41,400",
       "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. Back near $44,600 by evening (CoinDesk).",
-      "badge": "$41,400",
+      "badge": "NEW LOW",
       "status": "CONFIRMED",
       "source": "Reuters · CoinDesk",
       "scene": "bitcoin",
@@ -143,7 +144,7 @@
       "field": "Diplomacy",
       "headline": "MI6 chief: 600,000+ Russian troops killed",
       "fact": "MI6: 600,000+ dead, 1.6m casualties.",
-      "badge": "600,000+",
+      "badge": "DOHA FORUM",
       "status": "CONFIRMED",
       "source": "WaPo/AP · CNN",
       "lat": 25.29,
@@ -153,12 +154,12 @@
     },
     {
       "id": 9,
-      "tier": "card",
+      "tier": "brief",
       "date": "2026-12-05",
       "place": "UAE",
       "region": "Middle East",
       "field": "Shipping",
-      "headline": "Projectile hits Desh Viraat",
+      "headline": "Indian tanker Desh Viraat hit by projectile off Fujairah",
       "fact": "18 nm off Fujairah. All 33 crew safe. UKMTO logged 3 incidents.",
       "badge": "33 crew safe",
       "status": "CONFIRMED",
@@ -175,9 +176,9 @@
       "place": "Pakistan",
       "region": "Asia",
       "field": "Security",
-      "headline": "Reko Diq siege ended",
-      "fact": "BLF claim. Dead Sat night: 1 Australian, 2 South Africans, 5 Pakistani hostages, 1 soldier, 7 attackers; 950+ rescued.",
-      "badge": "Siege over",
+      "headline": "Reko Diq siege ends: 8 hostages killed",
+      "fact": "8 hostages killed: 3 foreign workers (1 Australian and 2 South Africans) and 5 Pakistani hostages. 1 soldier and 7 attackers also killed. BLF claimed the attack.",
+      "badge": "8 HOSTAGES KILLED",
       "status": "CONFIRMED",
       "source": "Al Jazeera · ABC AU",
       "lat": 29.14,
@@ -188,7 +189,7 @@
     },
     {
       "id": 11,
-      "tier": "card",
+      "tier": "brief",
       "date": "2026-12-05",
       "place": "Ecuador",
       "region": "Americas",
@@ -211,9 +212,9 @@
       "place": "Gaza",
       "region": "Middle East",
       "field": "Weather",
-      "headline": "Floods hit 12 Gaza camps",
+      "headline": "Floods swamp Gaza tent camps",
       "fact": "Gaza officials: 4,000+ in 12 camps.",
-      "badge": "12 camps",
+      "badge": "12 CAMPS",
       "status": "REPORTED",
       "source": "MEMO · AJ",
       "lat": 31.42,
@@ -224,7 +225,7 @@
     },
     {
       "id": 13,
-      "tier": "card",
+      "tier": "brief",
       "date": "2026-12-05",
       "place": "Venezuela",
       "region": "Americas",
@@ -241,7 +242,7 @@
     },
     {
       "id": 14,
-      "tier": "card",
+      "tier": "brief",
       "date": "2026-12-05",
       "place": "UAE",
       "region": "Middle East",
@@ -263,9 +264,9 @@
       "place": "DR Congo",
       "region": "Africa",
       "field": "Displacement",
-      "headline": "30,000+ flee Uvira fighting",
+      "headline": "Families flee Uvira fighting",
       "fact": "Burundi FM: 30,000+ arrived in 3 days.",
-      "badge": "30,000+ flee",
+      "badge": "3 DAYS",
       "status": "OFFICIAL",
       "source": "RFI · Mediacongo",
       "lat": -3.4,
@@ -329,21 +330,6 @@
       "lon": 86.49,
       "utc": null,
       "utc_note": "Daytime 5 Dec IST"
-    },
-    {
-      "id": 21,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Nigeria",
-      "region": "Africa",
-      "field": "Security",
-      "headline": "54–62 reported dead after Plateau attacks",
-      "status": "REPORTED",
-      "source": "AFP · ThisDay",
-      "lat": 9.53,
-      "lon": 8.9,
-      "utc": null,
-      "utc_note": "Toll updated 5 Dec"
     },
     {
       "id": 22,
@@ -489,7 +475,7 @@
       "place": "Japan",
       "region": "Asia",
       "field": "Security",
-      "headline": "US defies Okinawa with 8th Kadena jump drill",
+      "headline": "US holds Kadena parachute drill despite Okinawa objection",
       "status": "CONFIRMED",
       "source": "Kyodo",
       "utc": "02:25",
@@ -656,7 +642,7 @@
   "timeline": [
     {
       "utc": "03:00",
-      "label": "Nuclear plant truce"
+      "label": "Zaporizhzhia plant repair truce"
     },
     {
       "utc": "04:39",
@@ -664,7 +650,7 @@
     },
     {
       "utc": "07:08",
-      "label": "Fujian toll 26"
+      "label": "Fujian toll confirmed"
     },
     {
       "utc": "08:00",
@@ -701,6 +687,6 @@
       "true_date": "4 Dec"
     }
   ],
-  "date_check": "Every item here happened or was first reported on Sat 5 Dec (any time zone). Not counted:",
-  "outcomes": "Outcomes, not previews: Hasan executed 19:17 UTC · Reko Diq siege over · Gambia count under way · Bitcoin $41,400 at 13:05 UTC."
+  "date_check": "Happened or first reported Sat 5 Dec worldwide.",
+  "outcomes": "Hasan executed · Reko Diq siege ends · Gambia count under way · Bitcoin rebounds near $44,600"
 }
