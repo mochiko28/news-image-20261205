@@ -21,11 +21,12 @@ PAGE = 1024
 LEFT = 12
 RIGHT = PAGE - LEFT
 GUTTER = 8
-LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 92, 328, 260, 150
-CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE = 360, 244, 150, 88
-BRIEF_TOP, BRIEF_STEP = 676, 20
+NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
+LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 231, 125
+CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 394, 244, 140, 74, 6
+BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 686, 19, 3
 TIMELINE_TOP, FOOTER_TOP = 920, 969
-HEADLINE_CLEARANCE = 4
+HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
 MIN_TYPE = 13
 PAPER = "#faf5e8"
@@ -63,7 +64,25 @@ CARD_COPY = {
     12: ("Floods hit 12\nGaza camps", "12 camps"),
     15: ("30,000+ flee\nUvira fighting", "30,000+ fled"),
 }
-CARD_FACTS = {11: "Daule-Peripa dam near full"}
+CARD_FACTS = {
+    4: "US military’s first since 1961",
+    5: "Truck fire in Jikeng tunnel",
+    6: "Targeted BRP Teresa Magbanua",
+    7: "Lowest since early 2024",
+    10: "BLF claims Barrick mine attack",
+    11: "Daule-Peripa dam near full",
+    12: "Officials count 4,000+ people",
+    15: "30,000+ to Burundi in 3 days",
+}
+KICKER_OVERRIDES = {6: "PHILIPPINES · MARITIME", 7: "GLOBAL · MARKETS"}
+NUMBERS = (
+    (1, "123", "Drones · Ukraine"),
+    (1, "12", "Dead across Ukraine"),
+    (2, "1,146,474", "Registered in Gambia"),
+    (5, "26", "Dead in Fujian fire"),
+    (8, "600,000+", "Russian dead · MI6 est."),
+    (7, "$41,400", "Bitcoin low · 13:05 UTC"),
+)
 BRIEF_COPY = {
     8: ("MI6", "est. 600,000+ Russian troops dead"),
     9: ("Desh Viraat", "hit by projectile"),
@@ -71,7 +90,6 @@ BRIEF_COPY = {
     14: ("Hadjar", "takes first F1 pole"),
     16: ("Zaporizhzhia", "Christmas tree: 5 hurt"),
     17: ("Mangione", "filing seeks 25-year cap"),
-    18: ("Trump", "names Waltz press secretary"),
     19: ("SpiceJet", "suspends flights 5–10 Dec"),
     20: ("Odisha", "toxic liquor toll hits 34"),
     21: ("Plateau attacks", "54–62 dead, reports say"),
@@ -234,6 +252,30 @@ def marker(number, cx, cy, radius, size, fill, ink, *, element_id=None):
     ])
 
 
+def story_kicker(story):
+    return KICKER_OVERRIDES.get(story["id"], f'{story["place"]} · {story["field"]}'.upper())
+
+
+def numbers_panel():
+    parts = [
+        '<g id="saturday-numbers">',
+        text(LEFT, NUMBERS_TOP - 6, "SATURDAY IN NUMBERS", size=15, box=195, bold=True, fill=ACCENT,
+             element_id="numbers-heading"),
+        line(LEFT + 184, NUMBERS_TOP - 11, RIGHT, NUMBERS_TOP - 11, RULE, 1),
+    ]
+    for index, (_, value, caption) in enumerate(NUMBERS):
+        x = LEFT + index * (NUMBER_WIDTH + NUMBER_GAP)
+        parts.extend([
+            f'<g id="number-tile-{index + 1}">', rect(x, NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, "#eee3d1"),
+            rect(x, NUMBERS_TOP, 2, NUMBER_HEIGHT, ACCENT),
+            text(x + 8, NUMBERS_TOP + 22, value, size=26, box=NUMBER_WIDTH - 16, bold=True),
+            text(x + 8, NUMBERS_TOP + 40, caption, size=14, box=NUMBER_WIDTH - 16),
+            '</g>',
+        ])
+    parts.append('</g>')
+    return ''.join(parts)
+
+
 def story_panel(story, x, y, w, h):
     story_id = story["id"]
     display_number = STORY_NUMBERS[story_id]
@@ -246,36 +288,43 @@ def story_panel(story, x, y, w, h):
         headline_size, headline_step = 30, 31
     else:
         headline, badge = CARD_COPY[story_id]
+        fact = CARD_FACTS[story_id]
         badge_size, badge_h = 17, 22
         headline_size, headline_step = 22, 23.25
     status = story["status"]
     chip_size = 14 if lead else 13
     status_w = math.ceil(width(status, chip_size, True)) + 12
-    status_y = y + h - 26 if lead else y + 6
+    status_y = y + h - 23 if lead else y + 6
     badge_w = math.ceil(width(badge, badge_size, True)) + 14
     box = w - 20
     # Set the first baseline from the ink top so every headline clears the artwork.
-    first = headline.splitlines()[0]
+    lines = headline.splitlines()
+    first = lines[0]
     baseline = bottom + HEADLINE_CLEARANCE + .3 - text_metrics(first, headline_size, True, True).top
     parts = [
         f'<g id="story-{story_id}">', rect(x, y, w, h, CARD),
         illustration(story["scene"], x, y, w, scene_h, story_id),
         marker(display_number, x + 21, y + 21, 15, 18, PAPER, NAVY, element_id=f"card-number-{display_number}"),
-        chip(badge, x + w - badge_w - 6, bottom - badge_h - 5, badge_w, badge_h, badge_size, NAVY, WHITE,
+        chip(badge, x + w - badge_w - 6, bottom - KICKER_HEIGHT - badge_h - 2, badge_w, badge_h,
+             badge_size, NAVY, WHITE,
              element_id=f"badge-{story_id}"),
         chip(status, x + w - status_w - 8, status_y, status_w, 20, chip_size, *STATUSES[status],
              element_id=f"status-{story_id}"),
+        f'<g id="kicker-{story_id}">', rect(x, bottom - KICKER_HEIGHT, w, KICKER_HEIGHT, "#29343e"),
+        text(x + 10, bottom - 4, story_kicker(story), size=15, box=box, bold=True, fill=GOLD),
+        '</g>',
         text(x + 10, baseline, headline, size=headline_size, box=box, lines=2, step=headline_step,
              bold=True, serif=True, fill=WHITE, element_id=f"headline-{story_id}"),
     ]
     if lead:
         parts.extend([
-            text(x + 10, bottom + 80, fact, size=17, box=box, fill=WHITE, element_id=f"fact-{story_id}"),
-            text(x + 10, y + h - 11, story["source"], size=14, box=box - status_w - 8,
+            text(x + 10, bottom + 79, fact, size=17, box=box, fill=WHITE, element_id=f"fact-{story_id}"),
+            text(x + 10, y + h - 8, story["source"], size=14, box=box - status_w - 8,
                  fill="#d8dedf", element_id=f"source-{story_id}"),
         ])
-    elif story_id in CARD_FACTS:
-        parts.append(text(x + 10, bottom + 45, CARD_FACTS[story_id], size=15, box=box,
+    else:
+        fact_y = baseline + (len(lines) - 1) * headline_step + 18.5
+        parts.append(text(x + 10, fact_y, fact, size=15, box=box,
                           fill="#d8dedf", element_id=f"fact-{story_id}"))
     parts.append("</g>")
     return "".join(parts)
@@ -286,10 +335,11 @@ def brief_panel(briefs):
         '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, 23, NAVY),
         text(LEFT + 8, BRIEF_TOP + 17, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
     ]
-    for column in range(3):
+    rows = math.ceil(len(briefs) / BRIEF_COLUMNS)
+    for column in range(BRIEF_COLUMNS):
         x = LEFT + column * (LEAD_WIDTH + GUTTER)
         parts.append(f'<g id="brief-column-{column + 1}">')
-        for row, story in enumerate(briefs[column * 11:(column + 1) * 11]):
+        for row, story in enumerate(briefs[column * rows:(column + 1) * rows]):
             y = BRIEF_TOP + 25 + row * BRIEF_STEP
             number, region = story["id"], story["region"]
             lead, rest = BRIEF_COPY[number]
@@ -372,6 +422,7 @@ def render(data):
         text(LEFT, 77, " · ".join(data["deck"]), size=18, box=RIGHT - LEFT, bold=True, fill=WHITE,
              element_id="masthead-deck"),
         "</g>",
+        numbers_panel(),
     ]
     for i, number in enumerate(LEAD_COPY):
         parts.append(story_panel(stories[number], LEFT + (LEAD_WIDTH + GUTTER) * i, LEAD_TOP,
@@ -379,7 +430,7 @@ def render(data):
     for i, number in enumerate(CARD_COPY):
         row, col = divmod(i, 4)
         parts.append(story_panel(stories[number], LEFT + (CARD_WIDTH + GUTTER) * col,
-                                 CARD_TOP + (CARD_HEIGHT + GUTTER) * row, CARD_WIDTH, CARD_HEIGHT))
+                                 CARD_TOP + (CARD_HEIGHT + CARD_ROW_GAP) * row, CARD_WIDTH, CARD_HEIGHT))
     parts.extend([brief_panel(briefs), timeline_panel(data["timeline"]), footer_panel(data), "</svg>"])
     return "\n".join(parts) + "\n"
 

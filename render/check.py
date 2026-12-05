@@ -8,15 +8,18 @@ import subprocess
 import sys
 from collections import Counter
 from itertools import combinations
+from math import ceil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 from xml.etree import ElementTree
 
 from build import (
-    BRIEF_COPY, BRIEF_STEP, CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_SCENE, CARD_TOP, CARD_WIDTH,
-    GUTTER, HEADLINE_CLEARANCE, LEAD_COPY, LEAD_HEIGHT, LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT,
-    MIN_TYPE, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES, lint_copy, text_metrics,
+    BRIEF_COLUMNS, BRIEF_COPY, BRIEF_STEP, BRIEF_TOP, CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP,
+    CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
+    LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
+    NUMBERS_TOP, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES, TIMELINE_TOP,
+    lint_copy, story_kicker, text_metrics,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -27,7 +30,7 @@ EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 LEAD_IDS = (1, 2, 3)
 CARD_IDS = (4, 5, 6, 7, 10, 11, 12, 15)
-CRISP_SCENES = {"gate", "mine", "guayaquil", "tents", "road"}
+CRISP_SCENES = {"dam", "marbles", "intercept", "gate", "mine", "guayaquil", "tents", "road"}
 TIMELINE = (
     "03:00 Nuclear plant truce",
     "04:39 Riyadh missile downed",
@@ -119,11 +122,15 @@ def validate_data(data):
     stories = data["stories"]
     ids = [story["id"] for story in stories]
     assert data["date"] == "Saturday 5 December 2026", "Incorrect issue date"
-    assert len(stories) == len(set(ids)) == 44 and all(type(n) is int and n > 0 for n in ids), "Invalid story IDs"
+    assert len(stories) == len(set(ids)) and all(type(n) is int and n > 0 for n in ids), "Invalid story IDs"
     assert {story["region"] for story in stories} == REGION_TAGS.keys(), "Incorrect region coverage"
     assert {story["status"] for story in stories} <= STATUSES.keys(), "Unknown story status"
     assert tuple(LEAD_COPY) == LEAD_IDS and tuple(CARD_COPY) == CARD_IDS, "Incorrect illustrated selection"
-    assert len(BRIEF_COPY) == 33 and set(BRIEF_COPY) == set(ids) - set(LEAD_IDS + CARD_IDS), "Incorrect brief selection"
+    assert set(LEAD_IDS + CARD_IDS) <= set(ids) and set(BRIEF_COPY) == set(ids) - set(LEAD_IDS + CARD_IDS), (
+        "Incorrect illustrated or brief selection"
+    )
+    assert 18 not in ids, "Waltz brief remains in the issue"
+    assert CARD_FACTS.keys() == CARD_COPY.keys() and all(0 < len(copy) <= 34 for copy in CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and data["outcomes"] == OUTCOMES, "Wrong masthead or outcomes data"
     for story in stories:
@@ -150,6 +157,10 @@ def validate_data(data):
         date = excluded.get("true_date", "").strip()
         assert date and not ISSUE_DATE.search(date), f'Incorrect excluded date for {excluded["text"]}'
     indexed = {story["id"]: story for story in stories}
+    for number, value, _ in NUMBERS:
+        story = indexed[number]
+        copy = " ".join(story.get(field, "") for field in ("headline", "fact", "badge"))
+        assert re.search(fr"(?<![\d,$]){re.escape(value)}(?![\d,+])", copy), f"{value!r} missing from story {number}"
     fujian, iran = indexed[5], indexed[44]
     assert (fujian["region"], fujian["status"], fujian["source"], fujian["utc"], fujian["lat"], fujian["lon"]) == (
         "Asia", "OFFICIAL", "Xinhua · Reuters", "07:08", 27.3, 120.2,
@@ -212,10 +223,11 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     assert visible_text(headline) == " ".join(headline_copy.split()) and 1 <= len(headline) <= 2
     minimum, maximum = (28, 30) if lead else (21, 22)
     assert minimum <= float(headline.get("font-size")) <= maximum and headline.get("font-weight") == "bold"
-    if lead or number in CARD_FACTS:
-        fact = by_id(panel, f"fact-{number}")
-        assert visible_text(fact) == (copy[1] if lead else CARD_FACTS[number]) and len(fact) == 1
-        assert float(fact.get("font-size")) >= (16 if lead else 15)
+    fact = by_id(panel, f"fact-{number}")
+    assert visible_text(fact) == (copy[1] if lead else CARD_FACTS[number]) and len(fact) == 1
+    fact_size = float(fact.get("font-size"))
+    assert (lead and fact_size >= 16) or (not lead and fact_size == 15)
+    assert float(fact[0].get("y")) > float(headline[-1].get("y")), f"Story {number} fact must sit below its headline"
     if lead:
         source = by_id(panel, f"source-{number}")
         assert visible_text(source) == story["source"] and float(source.get("font-size")) >= 14 and len(source) == 1
@@ -228,6 +240,12 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     for (a, _), (b, _) in combinations(obstacles, 2):
         assert not a.overlaps(b), f"Story {number} chips overlap"
     on_scene = {label for _, label in (obstacles[:2] if lead else obstacles)}
+    kicker = by_id(panel, f"kicker-{number}")
+    band, label = validate_chip(kicker, story_kicker(story), 14, scene_box)
+    assert visible_text(label).isupper() and len(label) == 1
+    assert band == Bounds(x, x + w, scene_box.bottom - KICKER_HEIGHT, scene_box.bottom)
+    assert not any(band.overlaps(obstacle) for obstacle, _ in obstacles), f"Story {number} kicker overlaps a chip"
+    on_scene.add(label)
     boxes = list(text_boxes(panel))
     for label, text, box in boxes:
         assert panel_box.contains(box), f"Story {number} text {text!r} outside its card"
@@ -243,12 +261,13 @@ def validate_briefs(page, stories):
     briefs = by_id(page, "briefs")
     assert "ALSO ON SATURDAY 5 DECEMBER" in visible_text(briefs)
     columns = briefs.findall("svg:g", SVG)
-    assert len(columns) == 3 and all(len(column) == 11 for column in columns), "Expected three columns of 11 briefs"
+    rows = ceil(len(BRIEF_COPY) / BRIEF_COLUMNS)
+    assert len(columns) == BRIEF_COLUMNS and all(len(column) <= rows for column in columns), "Invalid brief columns"
     ids = sorted(BRIEF_COPY, key=lambda number: stories[number]["field"] == "Sport")
     rendered = []
     for index, column in enumerate(columns):
         x = LEFT + index * (LEAD_WIDTH + GUTTER)
-        column_box = Bounds(x, x + LEAD_WIDTH, 699, 920)
+        column_box = Bounds(x, x + LEAD_WIDTH, BRIEF_TOP + 23, TIMELINE_TOP)
         tops = []
         for brief in column:
             number = int(brief.get("id").removeprefix("brief-"))
@@ -272,10 +291,25 @@ def validate_briefs(page, stories):
 def validate_issue_copy(page, data):
     assert visible_text(by_id(page, "masthead-date")) == data["date"]
     assert 56 <= float(by_id(page, "masthead-date").get("font-size")) <= 60
-    assert visible_text(by_id(page, "masthead-counts")) == "44 STORIES · 7 REGIONS · TIMES UTC"
+    regions = {story["region"] for story in data["stories"]}
+    assert visible_text(by_id(page, "masthead-counts")) == f'{len(data["stories"])} STORIES · {len(regions)} REGIONS · TIMES UTC'
     assert float(by_id(page, "masthead-counts").get("font-size")) >= 18
     deck = by_id(page, "masthead-deck")
     assert visible_text(deck) == DECK and len(deck) == 1 and float(deck.get("font-size")) >= 18
+    numbers = by_id(page, "saturday-numbers")
+    assert visible_text(by_id(numbers, "numbers-heading")) == "SATURDAY IN NUMBERS"
+    tiles = numbers.findall("svg:g", SVG)
+    assert len(tiles) == len(NUMBERS) == 6
+    for index, (tile, (_, value, caption)) in enumerate(zip(tiles, NUMBERS, strict=True)):
+        x = LEFT + index * (NUMBER_WIDTH + NUMBER_GAP)
+        bounds = Bounds(x, x + NUMBER_WIDTH, NUMBERS_TOP, NUMBERS_TOP + NUMBER_HEIGHT)
+        assert rect_bounds(tile.find("svg:rect", SVG)) == bounds
+        assert bounds.right <= RIGHT and bounds.bottom <= LEAD_TOP
+        numeral, description = tile.findall("svg:text", SVG)
+        assert visible_text(numeral) == value and visible_text(description) == caption
+        assert 24 <= float(numeral.get("font-size")) <= 26 and numeral.get("font-weight") == "bold"
+        assert 13 <= float(description.get("font-size")) <= 14 and len(numeral) == len(description) == 1
+        assert all(bounds.contains(box) for _, _, box in text_boxes(tile)), f"Number tile {index + 1} overflows"
     timeline = by_id(page, "timeline")
     assert visible_text(timeline.find("svg:text", SVG)) == "THE DAY IN UTC"
     for index, (copy, story_id) in enumerate(zip(TIMELINE, TIMELINE_STORIES, strict=True), 1):
@@ -335,8 +369,8 @@ def validate():
                                     (CARD_IDS, 4, CARD_TOP, CARD_WIDTH, CARD_HEIGHT)):
         for index, number in enumerate(ids):
             row, col = divmod(index, columns)
-            position = LEFT + (w + GUTTER) * col, top + (h + GUTTER) * row
             lead = ids is LEAD_IDS
+            position = LEFT + (w + GUTTER) * col, top + (h + (GUTTER if lead else CARD_ROW_GAP)) * row
             display_number = index + 1 if lead else len(LEAD_IDS) + index + 1
             clearances.append(validate_story_panel(by_id(page, f"story-{number}"), stories[number], display_number,
                                                    position, lead))
@@ -351,7 +385,8 @@ def validate():
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
         assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
     histogram = ", ".join(f"{size:g}px × {count}" for size, count in sorted(sizes.items()))
-    print("Validated 44 stories (3 leads, 8 cards, 33 briefs) across 7 regions.")
+    print(f"Validated {len(stories)} stories ({len(LEAD_IDS)} leads, {len(CARD_IDS)} cards, {len(BRIEF_COPY)} briefs) "
+          f"across {len(REGION_TAGS)} regions.")
     print(f"Overlap checks passed. Minimum illustrated headline clearance {min(clearances):.2f}px.")
     print(f"Preview lint found 0 hits. Type histogram (SVG text elements) {histogram}.")
     print(f"Both builds and the main.py copy matched. Entry {len(second[0])} bytes at 1024×1024.")

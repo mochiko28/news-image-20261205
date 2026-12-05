@@ -303,21 +303,6 @@
       "utc": "11:53"
     },
     {
-      "id": 18,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "USA",
-      "region": "Americas",
-      "field": "Politics",
-      "headline": "Trump names Waltz press secretary",
-      "status": "OFFICIAL",
-      "source": "NBC · CBS",
-      "lat": 38.9,
-      "lon": -77.04,
-      "utc": "04:16",
-      "utc_note": "Truth Social post time in UTC"
-    },
-    {
       "id": 19,
       "tier": "brief",
       "date": "2026-12-05",
