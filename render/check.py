@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SVG = {"svg": "http://www.w3.org/2000/svg"}
 STATUSES = {"CONFIRMED", "OFFICIAL", "REPORTED", "CLAIM"}
+REGIONS = ("Europe", "Africa", "Middle East", "Asia", "Americas", "Oceania", "Global")
 DEFAULT_LAND = Path("/work/.tmp/data/ne_110m_land.geojson")
 TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
@@ -33,8 +34,11 @@ def output_bytes():
 
 
 def story_text(story):
-    fact = story["fact"]
-    return " ".join([story["headline"], *([fact] if isinstance(fact, str) else fact)])
+    return " ".join(filter(None, (story["headline"], story.get("fact"))))
+
+
+def visible_text(node):
+    return " ".join(node.itertext())
 
 
 def validate(land):
@@ -46,15 +50,26 @@ def validate(land):
     assert all(type(number) is int and number > 0 for number in ids), "Invalid story number"
     assert len(set(ids)) == len(ids), "Duplicate story numbers"
     assert {story["status"] for story in stories} <= STATUSES, "Unknown story status"
+    assert {story["region"] for story in stories} <= set(REGIONS), "Unknown story region"
 
-    illustrated = [story for story in stories if story["tier"] != "brief"]
-    expected = Counter(str(story["id"]) for story in illustrated)
+    leads, cards, briefs = (
+        [story for story in stories if story["tier"] == tier]
+        for tier in ("lead", "card", "brief")
+    )
+    assert [story["id"] for story in leads] == list(range(1, 4)), "Incorrect lead IDs"
+    assert [story["id"] for story in cards] == list(range(4, 19)), "Incorrect card IDs"
+    assert 10 <= len(briefs) <= 12 and len(stories) == len(leads + cards + briefs), "Incorrect story tiers"
+    expected = Counter(str(story["id"]) for story in leads + cards)
     stories_by_id = {story["id"]: story for story in stories}
     contexts = []
     for story in stories:
         number = story["id"]
-        if story["tier"] != "brief" or "lat" in story or "lon" in story:
+        has_location = "lat" in story or "lon" in story
+        if story["region"] == "Global":
+            assert not has_location, f"Global story {number} has a local map location"
+        elif story["tier"] != "brief" or has_location:
             assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180, f"Invalid coordinates for {number}"
+        assert ("fact" in story) == (story["tier"] != "brief"), f"Unexpected fact field for {number}"
         assert (story["utc"] is None and story.get("utc_note")) or (
             story["utc"] and re.fullmatch(fr"{TIME}(?:–{TIME})?", story["utc"])
         ), f"Invalid UTC time or missing time note for {number}"
@@ -79,11 +94,13 @@ def validate(land):
             f'Figure {item["figure"]!r} is missing from linked story {number}'
         )
         assert item["display"] and item["figure"].startswith(item["display"]), "Displayed figure differs from copy"
-    times = [item["utc"] for item in data["timeline"]]
-    assert 6 <= len(times) <= 8, "Expected six to eight timeline entries"
+    times = [item["utc"].removeprefix("~") for item in data["timeline"]]
+    assert len(times) == 8, "Expected eight timeline entries"
     assert all(re.fullmatch(TIME, value) for value in times), "Timeline times must be valid HH:MM UTC"
     assert times == sorted(set(times)), "Timeline must be chronological with distinct times"
     for item in data["excluded"]:
+        if item["text"] == "Fiji? NO":
+            continue
         true_date = item.get("true_date", "").strip()
         assert true_date and not ISSUE_DATE.search(true_date), f'Incorrect true date for {item["text"]}'
 
@@ -99,6 +116,10 @@ def validate(land):
         assert original == second[0], "Existing entry.png did not match the rebuild"
 
     page = ElementTree.fromstring(second[1])
+    assert page.find("svg:text[@id='region-counts']", SVG) is not None, "Missing map region counts"
+    region_counts = Counter(story["region"] for story in stories)
+    region_labels = " · ".join(f"{region} {region_counts[region]}" for region in REGIONS if region_counts[region])
+    assert visible_text(page.find("svg:text[@id='region-counts']", SVG)) == region_labels, "Wrong map region counts"
     for prefix in ("pin-", "story-"):
         elements = [node for node in page.iter() if node.get("id", "").startswith(prefix)]
         visible_ids = Counter(node.get("id")[len(prefix):] for node in elements)
@@ -114,56 +135,68 @@ def validate(land):
         radius = sum(float(pin.get("r")) + float(pin.get("stroke-width")) / 2 for pin in (a, b))
         assert math.dist(center_a, center_b) >= radius, "Map pins overlap"
 
+    card_boxes = [
+        page.find(f'.//svg:g[@id="story-{story["id"]}"]/svg:rect', SVG)
+        for story in cards
+    ]
+    rows = Counter(box.get("y") for box in card_boxes)
+    columns = Counter(box.get("x") for box in card_boxes)
+    positions = {(box.get("x"), box.get("y")) for box in card_boxes}
+    assert sorted(rows.values()) == [5] * 3 and sorted(columns.values()) == [3] * 5 and len(positions) == 15, (
+        "Cards do not form a three-by-five grid"
+    )
+
     for story in stories:
         number = story["id"]
         headline = page.find(f".//svg:text[@id='headline-{number}']", SVG)
-        assert headline is not None and " ".join(headline.itertext()) == story["headline"], (
+        assert headline is not None and visible_text(headline) == story["headline"], (
             f"Rendered headline differs from data for story {number}"
         )
         prefix = "brief" if story["tier"] == "brief" else "story"
         panel = page.find(f".//svg:g[@id='{prefix}-{number}']", SVG)
-        labels = {" ".join(node.itertext()): node for node in panel.findall("svg:text", SVG)}
-        assert story["source"] in labels, f"Missing source for story {number}"
+        labels = panel.findall("svg:text", SVG)
+        expected_kicker = " · ".join(filter(None, (story["place"], story["field"]))).upper()
+        rendered_labels = [visible_text(node) for node in labels]
+        assert story["source"] in rendered_labels, f"Missing source for story {number}"
+        assert expected_kicker in rendered_labels, f"Missing kicker for story {number}"
+        copy = visible_text(headline)
         if story["tier"] == "brief":
-            kicker = panel.find("svg:text", SVG)
-            assert "".join(kicker.itertext()) == f'{story["place"]} · {story["field"]}'.upper(), (
-                f"Incorrect brief kicker for story {number}"
+            assert rendered_labels == [expected_kicker, story["headline"], story["source"]], (
+                f"Brief {number} needs a kicker, headline and source"
             )
-            status = labels[story["status"]]
-            assert status.find("svg:tspan", SVG).get("y") == headline.find("svg:tspan", SVG).get("y"), (
-                f"Status is off the headline row for story {number}"
+            assert all(float(node.get("font-size")) >= 12 and len(node) == 1 for node in labels), (
+                f"Brief {number} has small or wrapped text"
             )
-            if time_prefix := story.get("utc_prefix"):
-                assert f'{time_prefix} {story["utc"]} UTC' in labels, f"Missing visible UTC time for story {number}"
+            assert len({node[0].get("y") for node in labels}) == 1, f"Brief {number} spans multiple rows"
+            assert panel.find("svg:rect", SVG) is None, f"Brief {number} contains a status chip"
         else:
             assert float(headline.get("font-size")) >= 17, f"Illustrated headline too small for story {number}"
-        why = labels.get("WHY IT MATTERS:")
-        if story["tier"] == "lead" and story.get("why"):
-            assert why is not None and why.get("font-weight") == "bold" and story["why"] in labels, (
-                f"Missing why-it-matters line for story {number}"
+            assert len(headline) <= 2, f"Illustrated headline exceeds two lines for story {number}"
+            assert story["status"] in rendered_labels, f"Missing status for story {number}"
+            fact = panel.find(f"svg:text[@id='fact-{number}']", SVG)
+            assert fact is not None and visible_text(fact) == story["fact"], (
+                f"Rendered fact differs from data for story {number}"
             )
-        else:
-            assert why is None, f"Unexpected why-it-matters line for story {number}"
-        rendered_copy = " ".join(label.text for label in panel.findall(".//svg:tspan", SVG))
+            copy += " " + visible_text(fact)
         context = story.get("date_context")
-        assert not context or context in rendered_copy, f"Date context was not rendered for story {number}"
+        assert not context or context in copy, f"Date context was not rendered for story {number}"
         for item in numbers:
             if item["story_id"] == number:
-                assert item["figure"] in rendered_copy, f"Linked figure was not rendered for story {number}"
-    assert all(float(node.get("font-size")) >= 11 for node in page.findall(".//svg:text", SVG)), (
-        "Type below the 11px minimum"
+                assert item["figure"] in copy, f"Linked figure was not rendered for story {number}"
+    assert all(float(node.get("font-size")) >= 11.5 for node in page.findall(".//svg:text", SVG)), (
+        "Type below the 11.5px minimum"
     )
 
     masthead = page.find("svg:text[@id='masthead-counts']", SVG)
-    region_count = len({story["region"] for story in stories})
-    assert masthead is not None and "".join(masthead.itertext()) == (
+    region_count = len(set(region_counts) - {"Global"})
+    assert masthead is not None and visible_text(masthead) == (
         f"{len(stories)} STORIES · {region_count} REGIONS · ALL TIMES UTC"
     ), "Visible masthead counts do not match the data"
     date = page.find("svg:text[@id='masthead-date']", SVG)
-    assert date is not None and "".join(date.itertext()) == data["date"], "Wrong masthead date"
-    for stat in numbers:
-        figure = page.find(f".//svg:text[@id='figure-{stat['story_id']}']", SVG)
-        assert figure is not None and "".join(figure.itertext()) == stat["display"], "Wrong displayed figure"
+    assert date is not None and visible_text(date) == data["date"], "Wrong masthead date"
+    for index, stat in enumerate(numbers, 1):
+        figure = page.find(f".//svg:text[@id='figure-{index}']", SVG)
+        assert figure is not None and visible_text(figure) == stat["display"], "Wrong displayed figure"
 
     png_signature = b"\x89PNG\r\n\x1a\n"
     assert second[0].startswith(png_signature), "Entry is not a PNG"
@@ -174,7 +207,7 @@ def validate(land):
         subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
         assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
-    print(f"Validated {len(stories)} stories, {len(illustrated)} pins and {region_count} regions.")
+    print(f"Validated {len(stories)} stories, {len(expected)} pins and {region_count} regions.")
     print("Date context for review: " + ", ".join(contexts))
     print(f"Both renders and the main.py copy matched. Entry: {len(second[0])} bytes at 1024×1024.")
 

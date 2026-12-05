@@ -1,10 +1,10 @@
 {
   "date": "Saturday 5 December 2026",
   "deck": [
-    "Ukraine barrage",
+    "Kyiv barrage",
     "Gambia votes",
-    "Iran boat claim",
-    "Farasan port hit"
+    "Houthi missiles",
+    "Bitcoin slump"
   ],
   "stories": [
     {
@@ -14,20 +14,16 @@
       "place": "Ukraine",
       "region": "Europe",
       "field": "War",
-      "headline": "Russian barrage hits Kyiv and Kaniv",
+      "headline": "Russian barrage hits Kyiv and Kaniv dam",
       "headline_break": 3,
-      "fact": [
-        "Russia fired 123 drones, 25 cruise missiles and ballistic missiles overnight.",
-        "At least 12 killed across the day. Kaniv dam damaged, road shut, no breach."
-      ],
-      "why": "Kaniv’s only road across the Dnipro closed.",
+      "fact": "Overnight: 123 drones, 25 cruise missiles (all downed) and ballistic missiles (Air Force). At least 12 killed across Ukraine overnight and Saturday (Reuters). Dam road closed.",
       "status": "CONFIRMED",
-      "source": "Reuters · Ukraine officials",
+      "source": "Reuters · Ukrinform",
       "lat": 49.77,
       "lon": 31.48,
       "utc": "09:00–11:00",
       "scene": "dam",
-      "tag": "123 DRONES"
+      "tag": "12 KILLED"
     },
     {
       "id": 2,
@@ -37,13 +33,9 @@
       "region": "Africa",
       "field": "Election",
       "headline": "Gambians vote by marble",
-      "fact": [
-        "Adama Barrow seeks a third term against six rivals.",
-        "1,146,474 registered voters at 1,773 polling stations. Official result due Sunday."
-      ],
-      "why": "Seven candidates in a single-round vote.",
+      "fact": "Polls closed ~17:00 UTC; marble count under way. 1,146,474 registered, 7 candidates. Barrow seeks a third term. Official result due Sunday.",
       "status": "CONFIRMED",
-      "source": "AP · Al Jazeera",
+      "source": "AFP · Al Jazeera",
       "lat": 13.45,
       "lon": -16.58,
       "utc": "08:00–17:00",
@@ -54,43 +46,101 @@
       "id": 3,
       "tier": "lead",
       "date": "2026-12-05",
-      "place": "Iran",
+      "place": "Saudi Arabia",
       "region": "Middle East",
-      "field": "Gulf",
-      "headline": "Iran claims seizure of US drone boat",
-      "headline_break": 4,
-      "fact": [
-        "Iran says the boat rescued the pilot after Friday’s F-16 crash (4 Dec) and claims friendly fire.",
-        "The US says the cause is under investigation."
-      ],
-      "why": "The US has yet to confirm the boat loss.",
-      "status": "CLAIM",
-      "source": "CBS · Al Jazeera",
-      "lat": 26.52,
-      "lon": 57.1,
-      "utc": "14:13",
-      "scene": "droneboat",
-      "tag": "CLAIM",
-      "date_context": "Friday’s F-16 crash"
+      "field": "Yemen",
+      "headline": "Houthi missiles target Riyadh and Farasan",
+      "fact": "Coalition says it destroyed a ballistic missile aimed at Riyadh early Saturday. Another hit Farasan port pier: limited damage, no injuries. Coalition vows “decisive military response”.",
+      "status": "OFFICIAL",
+      "source": "Arab News · SPA",
+      "lat": 16.7,
+      "lon": 42.12,
+      "utc": "04:39",
+      "scene": "intercept",
+      "headline_break": 3,
+      "utc_note": "Arab News report time",
+      "tag": "INTERCEPTED"
     },
     {
       "id": 4,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "Saudi Arabia",
-      "region": "Middle East",
-      "field": "War",
-      "headline": "Houthi missile hits Farasan port",
-      "fact": "Coalition intercepts Riyadh missile, vows decisive response.",
+      "place": "USA",
+      "region": "Americas",
+      "field": "Justice",
+      "headline": "Army set to execute Fort Hood gunman Hasan",
+      "fact": "Firing squad set for 19:00 UTC at Fort Hood; Supreme Court denied a stay.",
       "status": "OFFICIAL",
-      "source": "AP · CNBC",
-      "lat": 16.7,
-      "lon": 42.12,
-      "utc": "11:30",
-      "scene": "port"
+      "source": "Fox · NBC",
+      "scene": "gate",
+      "utc": "19:00",
+      "lat": 31.14,
+      "lon": -97.78
     },
     {
       "id": 5,
+      "tier": "card",
+      "date": "2026-12-05",
+      "place": "Iran",
+      "region": "Middle East",
+      "field": "Gulf",
+      "headline": "Iran claims it seized US drone boat",
+      "fact": "IRGC shows craft on shore; US has not confirmed.",
+      "status": "CLAIM",
+      "source": "Anadolu · AJ",
+      "lat": 26.52,
+      "lon": 57.1,
+      "utc": "14:13",
+      "scene": "droneboat"
+    },
+    {
+      "id": 6,
+      "tier": "card",
+      "date": "2026-12-05",
+      "place": "Ukraine",
+      "region": "Europe",
+      "field": "Energy",
+      "headline": "Round-the-clock power cuts across Ukraine",
+      "fact": "Ukrenergo cuts in most regions; IAEA truce from 03:00 UTC to fix Zaporizhzhia plant line.",
+      "status": "OFFICIAL",
+      "source": "Ukrenergo · IAEA",
+      "scene": "blackout",
+      "utc": "03:00",
+      "lat": 47.51,
+      "lon": 34.59
+    },
+    {
+      "id": 7,
+      "tier": "card",
+      "date": "2026-12-05",
+      "place": "Markets",
+      "region": "Global",
+      "field": "",
+      "headline": "Bitcoin falls to $41,400, lowest since early 2024",
+      "fact": "$41,400 bitcoin low at 13:05 UTC; rebounded near $44,600 by evening.",
+      "status": "CONFIRMED",
+      "source": "Reuters · CoinDesk",
+      "scene": "bitcoin",
+      "utc": "13:05"
+    },
+    {
+      "id": 8,
+      "tier": "card",
+      "date": "2026-12-05",
+      "place": "Qatar",
+      "region": "Middle East",
+      "field": "Diplomacy",
+      "headline": "MI6 chief: over 600,000 Russian troops killed",
+      "fact": "600,000+ Russian troops killed, MI6 estimate. Metreweli at Doha; Lavrov: ‘never’ NATO for Ukraine.",
+      "status": "CONFIRMED",
+      "source": "WaPo/AP · CNN",
+      "lat": 25.29,
+      "lon": 51.53,
+      "utc": "12:45",
+      "scene": "podium"
+    },
+    {
+      "id": 9,
       "tier": "card",
       "date": "2026-12-05",
       "place": "UAE",
@@ -107,15 +157,14 @@
       "scene": "tanker"
     },
     {
-      "id": 6,
+      "id": 10,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Pakistan",
       "region": "Asia",
       "field": "Security",
-      "headline": "Militants seize mine hostages",
-      "headline_break": 2,
-      "fact": "950+ rescued at Reko Diq. The rescue operation continues.",
+      "headline": "950+ rescued at Reko Diq mine",
+      "fact": "Militants hold hostages; rescue operation continues.",
       "status": "CONFIRMED",
       "source": "AJ · ABC AU",
       "lat": 29.14,
@@ -124,23 +173,25 @@
       "scene": "mine"
     },
     {
-      "id": 7,
+      "id": 11,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "Qatar",
-      "region": "Middle East",
-      "field": "Diplomacy",
-      "headline": "MI6’s Metreweli warns on AI",
-      "fact": "‘Potentially catastrophic’ risks. Lavrov rejects NATO for Ukraine.",
+      "place": "China",
+      "region": "Asia",
+      "field": "Disaster",
+      "headline": "Fujian tunnel fire kills 26",
+      "headline_break": 3,
+      "fact": "Fire began late Friday. Xinhua confirmed 26 dead in Fujian tunnel fire Saturday.",
       "status": "OFFICIAL",
-      "source": "GOV.UK · TASS",
-      "lat": 25.29,
-      "lon": 51.53,
-      "utc": "12:45",
-      "scene": "podium"
+      "source": "Xinhua",
+      "lat": 27.32,
+      "lon": 120.22,
+      "utc": "07:08",
+      "date_context": "late Friday",
+      "scene": "tunnel"
     },
     {
-      "id": 8,
+      "id": 12,
       "tier": "card",
       "date": "2026-12-05",
       "place": "DR Congo",
@@ -158,7 +209,7 @@
       "scene": "road"
     },
     {
-      "id": 9,
+      "id": 13,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Gaza",
@@ -176,7 +227,7 @@
       "scene": "tents"
     },
     {
-      "id": 10,
+      "id": 14,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Lebanon",
@@ -192,7 +243,7 @@
       "scene": "flags"
     },
     {
-      "id": 11,
+      "id": 15,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Venezuela",
@@ -208,14 +259,14 @@
       "scene": "convoy"
     },
     {
-      "id": 12,
+      "id": 16,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Italy",
       "region": "Europe",
       "field": "Health",
-      "headline": "Health workers march in Rome",
-      "fact": "60+ groups back protest against Meloni’s 2027 budget.",
+      "headline": "60+ groups back Rome health march",
+      "fact": "Health workers protest Meloni’s 2027 budget.",
       "status": "CONFIRMED",
       "source": "Reuters · Sky",
       "lat": 41.89,
@@ -224,7 +275,7 @@
       "scene": "crosses"
     },
     {
-      "id": 13,
+      "id": 17,
       "tier": "card",
       "date": "2026-12-05",
       "place": "UAE",
@@ -241,14 +292,30 @@
       "scene": "race"
     },
     {
-      "id": 14,
+      "id": 18,
+      "tier": "card",
+      "date": "2026-12-05",
+      "place": "France",
+      "region": "Europe",
+      "field": "Diplomacy",
+      "headline": "France to halve Russian tourist visas",
+      "fact": "In Narva, Barrot says tourist visas for Russians will fall 50% in 2027 from 2025.",
+      "status": "OFFICIAL",
+      "source": "ERR · Particle",
+      "scene": "visas",
+      "utc": null,
+      "utc_note": "Reported 5 Dec",
+      "lat": 59.38,
+      "lon": 28.19
+    },
+    {
+      "id": 19,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Ukraine",
       "region": "Europe",
       "field": "War",
-      "headline": "Drones hit Zaporizhzhia tree gathering",
-      "fact": "Five hurt, including two children.",
+      "headline": "5 hurt at Zaporizhzhia Christmas tree",
       "status": "CONFIRMED",
       "source": "KI · NBC",
       "lat": 47.84,
@@ -256,14 +323,13 @@
       "utc": "10:00"
     },
     {
-      "id": 15,
+      "id": 20,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "USA",
       "region": "Americas",
       "field": "Justice",
-      "headline": "Mangione asks for a 25-year cap",
-      "fact": "Sentencing is set for 18 Dec.",
+      "headline": "Mangione filing seeks 25-year cap",
       "status": "CONFIRMED",
       "source": "Reuters · CBC",
       "lat": 40.71,
@@ -271,122 +337,98 @@
       "utc": "11:53"
     },
     {
-      "id": 16,
+      "id": 21,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "USA",
       "region": "Americas",
       "field": "Politics",
-      "headline": "Trump names Waltz press secretary",
-      "fact": "Announced late Friday ET, 04:30 Saturday UTC.",
+      "headline": "Waltz named press secretary (late Friday ET)",
       "status": "OFFICIAL",
       "source": "NBC · CBS",
       "lat": 38.9,
       "lon": -77.04,
-      "utc": "04:30",
+      "utc": "04:16",
       "date_context": "late Friday ET"
     },
     {
-      "id": 17,
+      "id": 22,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "India",
       "region": "Asia",
       "field": "Aviation",
-      "headline": "SpiceJet suspends scheduled flights",
-      "fact": "5–10 Dec over a cash crunch.",
+      "headline": "SpiceJet suspends flights 5–10 Dec",
       "status": "CONFIRMED",
       "source": "Gulf News · WION",
       "utc": null,
       "utc_note": "Grounding took effect 5 Dec"
     },
     {
-      "id": 18,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "China",
-      "region": "Asia",
-      "field": "Disaster",
-      "headline": "Fujian tunnel fire toll reaches 26",
-      "fact": "The fire began late Friday. Xinhua gave the toll Saturday.",
-      "status": "OFFICIAL",
-      "source": "Xinhua",
-      "lat": 27.32,
-      "lon": 120.22,
-      "utc": "07:08",
-      "date_context": "fire began late Friday"
-    },
-    {
-      "id": 19,
+      "id": 23,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "India",
       "region": "Asia",
       "field": "Health",
-      "headline": "Odisha orders toxic-liquor inquiry",
-      "fact": "Official toll reaches 34. Media report 37.",
+      "headline": "Odisha toxic liquor toll reaches 34",
       "status": "OFFICIAL",
-      "source": "Asianet · DJ",
+      "source": "Asianet",
       "lat": 21.15,
       "lon": 86.49,
       "utc": null,
       "utc_note": "Daytime 5 Dec IST"
     },
     {
-      "id": 20,
+      "id": 24,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Nigeria",
       "region": "Africa",
       "field": "Security",
-      "headline": "Plateau attacks toll rises",
-      "fact": "54–62 reported dead after 3–4 Dec attacks.",
+      "headline": "54–62 reported dead after Plateau attacks",
       "status": "REPORTED",
       "source": "AFP · ThisDay",
       "lat": 9.53,
       "lon": 8.9,
       "utc": null,
-      "utc_note": "Toll updated 5 Dec",
-      "date_context": "after 3–4 Dec attacks"
+      "utc_note": "Toll updated 5 Dec"
     },
     {
-      "id": 21,
+      "id": 25,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Italy",
       "region": "Europe",
       "field": "Politics",
-      "headline": "Meloni addresses Atreju festival",
-      "fact": "Rome, ~17:00 UTC.",
+      "headline": "Meloni speaks at Atreju",
       "status": "CONFIRMED",
       "source": "AGI · Adnkronos",
       "utc": "17:00",
       "utc_note": "Approximate speech time"
     },
     {
-      "id": 22,
+      "id": 26,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "UK",
       "region": "Europe",
       "field": "Sport",
-      "headline": "Chelsea 3–0 Liverpool in Premier League",
-      "fact": "Also: Leeds 2–1 Ipswich, Villa 3–3 Palace.",
+      "headline": "Chelsea 3–0 Liverpool",
       "status": "CONFIRMED",
       "source": "Sky · ESPN",
       "lat": 51.48,
       "lon": -0.19,
-      "utc": "14:30"
+      "utc": "12:30"
     },
     {
-      "id": 23,
+      "id": 27,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "China",
       "region": "Asia",
       "field": "Sport",
-      "headline": "Léon Marchand sets 400m IM world record",
-      "fact": "3:52.23 at Beijing’s short-course worlds.",
+      "headline": "Marchand’s 400m IM world record: 3:52.23",
       "status": "CONFIRMED",
       "source": "Reuters · SW",
       "lat": 39.9,
@@ -394,33 +436,18 @@
       "utc": "11:00–13:00"
     },
     {
-      "id": 24,
+      "id": 28,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Australia",
       "region": "Oceania",
       "field": "Sport",
-      "headline": "Sydney Sixers win WBBL final",
-      "fact": "A one-wicket win seals their third title, a league first.",
+      "headline": "Sydney Sixers win WBBL",
       "status": "CONFIRMED",
       "source": "ABC AU · ESPN",
       "lat": -33.83,
       "lon": 151.21,
       "utc": "06:00–09:00"
-    },
-    {
-      "id": 25,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Ukraine",
-      "region": "Europe",
-      "field": "Energy",
-      "headline": "Round-the-clock power cuts in most regions",
-      "fact": "IAEA-brokered local truce to fix Zaporizhzhia plant’s 330 kV line.",
-      "status": "OFFICIAL",
-      "source": "Ukrenergo · IAEA",
-      "utc": "03:00",
-      "utc_prefix": "Truce from"
     }
   ],
   "numbers": [
@@ -434,6 +461,15 @@
       "story_id": 1
     },
     {
+      "figure": "12 killed",
+      "display": "12",
+      "caption": [
+        "Killed across Ukraine",
+        "overnight and Saturday"
+      ],
+      "story_id": 1
+    },
+    {
       "figure": "1,146,474 registered",
       "display": "1,146,474",
       "caption": [
@@ -443,74 +479,65 @@
       "story_id": 2
     },
     {
-      "figure": "33 crew safe",
-      "display": "33",
+      "figure": "600,000+ Russian troops killed, MI6 estimate",
+      "display": "600,000+",
       "caption": [
-        "Crew safe aboard",
-        "the Desh Viraat"
+        "Russian troops killed,",
+        "MI6 estimate"
       ],
-      "story_id": 5
+      "story_id": 8
     },
     {
-      "figure": "950+ rescued",
-      "display": "950+",
+      "figure": "$41,400 bitcoin low",
+      "display": "$41,400",
       "caption": [
-        "Rescued from",
-        "the Reko Diq mine"
+        "Bitcoin low,",
+        "lowest since early 2024"
       ],
-      "story_id": 6
+      "story_id": 7
     },
     {
-      "figure": "3:52.23",
-      "display": "3:52.23",
+      "figure": "26 dead in Fujian tunnel fire",
+      "display": "26",
       "caption": [
-        "Léon Marchand’s",
-        "400m IM record"
+        "Dead in Fujian",
+        "tunnel fire"
       ],
-      "story_id": 23
-    },
-    {
-      "figure": "4,000+ in flooded camps",
-      "display": "4,000+",
-      "caption": [
-        "People in flooded",
-        "Gaza camps"
-      ],
-      "story_id": 9
+      "story_id": 11
     }
   ],
   "timeline": [
     {
-      "utc": "04:30",
+      "utc": "03:00",
+      "label": "ZNPP truce"
+    },
+    {
+      "utc": "04:16",
       "label": "Waltz named"
     },
     {
-      "utc": "04:56",
-      "label": "Tanker hit"
-    },
-    {
-      "utc": "07:08",
-      "label": "Fujian toll"
+      "utc": "~04:39",
+      "label": "Riyadh intercept report"
     },
     {
       "utc": "08:00",
       "label": "Gambia polls open"
     },
     {
-      "utc": "10:00",
-      "label": "Zaporizhzhia hit"
+      "utc": "13:05",
+      "label": "Bitcoin $41,400"
     },
     {
       "utc": "14:00",
       "label": "Rome march"
     },
     {
-      "utc": "14:13",
-      "label": "Iran boat claim"
+      "utc": "17:00",
+      "label": "Gambia polls close"
     },
     {
-      "utc": "17:00",
-      "label": "Meloni at Atreju"
+      "utc": "19:00",
+      "label": "Fort Hood execution set"
     }
   ],
   "excluded": [
@@ -557,6 +584,13 @@
     {
       "text": "Friday Riyadh blast",
       "true_date": "4 Dec"
+    },
+    {
+      "text": "Kyiv evening strike",
+      "true_date": "4 Dec"
+    },
+    {
+      "text": "Fiji? NO"
     }
   ],
   "note": "To the picture editor: every story above happened or was first reported on Saturday 5 December 2026 (any time zone). Items from other days are listed under ‘Not 5 Dec’. One-sided assertions are tagged CLAIM; nothing scheduled is shown as done."
