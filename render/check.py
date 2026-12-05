@@ -99,8 +99,6 @@ def validate(land):
     assert all(re.fullmatch(TIME, value) for value in times), "Timeline times must be valid HH:MM UTC"
     assert times == sorted(set(times)), "Timeline must be chronological with distinct times"
     for item in data["excluded"]:
-        if item["text"] == "Fiji? NO":
-            continue
         true_date = item.get("true_date", "").strip()
         assert true_date and not ISSUE_DATE.search(true_date), f'Incorrect true date for {item["text"]}'
 

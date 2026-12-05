@@ -143,7 +143,8 @@ def kicker(story):
 
 def story_panel(story, x, y, w, *, lead=False):
     h = 180 if lead else 131
-    scene_h = 55 if lead else 31
+    fact_lines = story.get("fact_lines", 3)
+    scene_h = 55 if lead else 31 - (fact_lines - 3) * 11
     tx = x + 7
     body_w = w - 14
     number = str(story["id"])
@@ -159,7 +160,7 @@ def story_panel(story, x, y, w, *, lead=False):
         text(x + 16, y + 19, number, size=SMALL_TYPE, box=17, bold=True, fill=WHITE, anchor="middle"),
         text(tx, y + scene_h + 14, kicker(story),
              size=12, box=body_w, bold=True, fill=ACCENT),
-        text(tx, y + (90 if lead else 62), headline,
+        text(tx, y + scene_h + (35 if lead else 31), headline,
              size=25 if lead else CARD_TYPE, box=body_w, lines=2,
              step=23 if lead else 17, bold=True, serif=True, element_id=f'headline-{number}'),
     ]
@@ -169,8 +170,8 @@ def story_panel(story, x, y, w, *, lead=False):
         parts.append(text(tx, y + 128, story["fact"], size=12, box=body_w, lines=4, step=12, fill=MUTED,
                           element_id=f"fact-{number}"))
     else:
-        parts.append(text(tx, y + 92, story["fact"], size=SMALL_TYPE, box=body_w, lines=3, step=11.5, fill=MUTED,
-                          element_id=f"fact-{number}"))
+        parts.append(text(tx, y + scene_h + 61, story["fact"], size=SMALL_TYPE, box=body_w,
+                          lines=fact_lines, step=11.5, fill=MUTED, element_id=f"fact-{number}"))
     status = story["status"]
     fill, color = STATUSES[status]
     chip_x = x + w - 6 - chip_width(status, compact=True)
@@ -204,7 +205,7 @@ def timeline_panel(timeline):
 
 def numbers_panel(numbers):
     spacing = (RIGHT - LEFT) / len(numbers)
-    parts = [text(LEFT, 94, "SATURDAY IN NUMBERS", size=SMALL_TYPE, box=175, bold=True, fill=ACCENT),
+    parts = [text(LEFT, 96, "SATURDAY IN NUMBERS", size=SMALL_TYPE, box=175, bold=True, fill=ACCENT),
              line(LEFT, 99, RIGHT, 99)]
     for i, stat in enumerate(numbers):
         x = LEFT + i * spacing
@@ -366,8 +367,7 @@ def briefs_panel(stories):
 
 
 def date_panel(data):
-    items = [f'{item["text"]} ({item["true_date"]})' if "true_date" in item else item["text"]
-             for item in data["excluded"]]
+    items = [f'{item["text"]} ({item["true_date"]})' for item in data["excluded"]]
     excluded = " · ".join(items)
     parts = [
         line(LEFT, 957, RIGHT, 957),
@@ -408,15 +408,15 @@ def render(data, land):
         f'viewBox="0 0 {PAGE} {PAGE}" font-family="FreeSans">',
         f"<defs>{DEFS}</defs>",
         rect(0, 0, PAGE, PAGE, PAPER),
-        rect(0, 0, PAGE, 77, NAVY),
-        rect(0, 77, PAGE, 3, ACCENT),
+        rect(0, 0, PAGE, 85, NAVY),
+        rect(0, 85, PAGE, 2, ACCENT),
         text(LEFT, 14, "THE WORLD IN ONE DAY", size=12, box=300, bold=True, fill=GOLD),
         text(RIGHT, 14, counts, size=SMALL_TYPE, box=420, bold=True, fill="#e2e9f4", anchor="end",
              element_id="masthead-counts"),
-        text(LEFT - 2, 55, data["date"], size=54, box=RIGHT - LEFT, bold=True,
+        text(LEFT - 2, 69, data["date"], size=76, box=RIGHT - LEFT, bold=True,
              serif=True, fill=WHITE, element_id="masthead-date"),
-        text(LEFT, 73, " · ".join(data["deck"]) + " — all dated 5 Dec",
-             size=15, box=RIGHT - LEFT, bold=True, fill="#e2e9f4"),
+        text(RIGHT, 96, " · ".join(data["deck"]) + " — all dated 5 Dec",
+             size=SMALL_TYPE, box=RIGHT - LEFT - 185, bold=True, fill=MUTED, anchor="end"),
         numbers_panel(data["numbers"]),
         timeline_panel(data["timeline"]),
     ]
