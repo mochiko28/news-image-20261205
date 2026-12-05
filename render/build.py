@@ -28,8 +28,8 @@ ACCENT = "#962e35"
 GOLD = "#f2c87b"
 WHITE = "#fffdf7"
 SMALL_TYPE = 11.5
-CARD_TYPE = 17
-BRIEF_TYPE = 13
+CARD_TYPE = 21
+BRIEF_TYPE = 12
 REGIONS = ("Europe", "Africa", "Middle East", "Asia", "Americas", "Oceania", "Global")
 STATUSES = {
     "CONFIRMED": ("#e1eadc", "#2e533c"),
@@ -142,9 +142,8 @@ def kicker(story):
 
 
 def story_panel(story, x, y, w, *, lead=False):
-    h = 180 if lead else 131
-    fact_lines = story.get("fact_lines", 3)
-    scene_h = 55 if lead else 31 - (fact_lines - 3) * 11
+    h = 165 if lead else 138
+    scene_h = 46 if lead else 42
     tx = x + 7
     body_w = w - 14
     number = str(story["id"])
@@ -152,6 +151,8 @@ def story_panel(story, x, y, w, *, lead=False):
     if split := story.get("headline_break"):
         words = headline.split()
         headline = " ".join(words[:split]) + "\n" + " ".join(words[split:])
+    single_line_card = not lead and "\n" not in headline and width(headline, CARD_TYPE, True, True) <= body_w
+    headline_y = 80 if lead else 77 if single_line_card else 74
     parts = [
         f'<g id="story-{number}">',
         rect(x, y, w, h, WHITE, RULE),
@@ -160,18 +161,18 @@ def story_panel(story, x, y, w, *, lead=False):
         text(x + 16, y + 19, number, size=SMALL_TYPE, box=17, bold=True, fill=WHITE, anchor="middle"),
         text(tx, y + scene_h + 14, kicker(story),
              size=12, box=body_w, bold=True, fill=ACCENT),
-        text(tx, y + scene_h + (35 if lead else 31), headline,
+        text(tx, y + headline_y, headline,
              size=25 if lead else CARD_TYPE, box=body_w, lines=2,
-             step=23 if lead else 17, bold=True, serif=True, element_id=f'headline-{number}'),
+             step=22 if lead else 19, bold=True, serif=True, element_id=f'headline-{number}'),
     ]
     if lead:
         tag = story["tag"]
         parts.append(chip(tag, x + w - 7 - chip_width(tag), y + 7, ACCENT, WHITE))
-        parts.append(text(tx, y + 128, story["fact"], size=12, box=body_w, lines=4, step=12, fill=MUTED,
+        parts.append(text(tx, y + 115, story["fact"], size=12, box=body_w, lines=4, step=12, fill=MUTED,
                           element_id=f"fact-{number}"))
     else:
-        parts.append(text(tx, y + scene_h + 61, story["fact"], size=SMALL_TYPE, box=body_w,
-                          lines=fact_lines, step=11.5, fill=MUTED, element_id=f"fact-{number}"))
+        parts.append(text(tx, y + (99 if single_line_card else 107), story["fact"], size=12, box=body_w,
+                          lines=2, step=13, fill=MUTED, element_id=f"fact-{number}"))
     status = story["status"]
     fill, color = STATUSES[status]
     chip_x = x + w - 6 - chip_width(status, compact=True)
@@ -190,14 +191,16 @@ def timeline_panel(timeline):
     spacing = (RIGHT - start - sum(widths)) / len(timeline)
     if spacing < 12:
         raise ValueError("Timeline entries overflow the page.")
-    parts = [rect(LEFT, 153, RIGHT - LEFT, 31, TINT),
-             text(LEFT + 8, 172, "THE DAY IN UTC", size=SMALL_TYPE, box=98, bold=True, fill=ACCENT)]
+    parts = [rect(LEFT, 166, RIGHT - LEFT, 30, TINT),
+             text(LEFT + 8, 184, "THE DAY IN UTC", size=SMALL_TYPE, box=98, bold=True, fill=ACCENT)]
     x = start
-    for item, box in zip(timeline, widths):
+    for index, (item, box) in enumerate(zip(timeline, widths), 1):
         parts.extend([
-            line(x, 158, x, 179),
-            text(x + 7, 166, item["utc"], size=SMALL_TYPE, box=box, bold=True),
-            text(x + 7, 179, item["label"], size=SMALL_TYPE, box=box),
+            f'<g id="timeline-{index}">',
+            line(x, 170, x, 192),
+            text(x + 7, 178, item["utc"], size=SMALL_TYPE, box=box, bold=True),
+            text(x + 7, 191, item["label"], size=SMALL_TYPE, box=box),
+            "</g>",
         ])
         x += box + spacing
     return "".join(parts)
@@ -205,30 +208,32 @@ def timeline_panel(timeline):
 
 def numbers_panel(numbers):
     spacing = (RIGHT - LEFT) / len(numbers)
-    parts = [text(LEFT, 96, "SATURDAY IN NUMBERS", size=SMALL_TYPE, box=175, bold=True, fill=ACCENT),
-             line(LEFT, 99, RIGHT, 99)]
+    parts = [text(LEFT, 111, "SATURDAY IN NUMBERS", size=SMALL_TYPE, box=175, bold=True, fill=ACCENT),
+             line(LEFT, 114, RIGHT, 114)]
     for i, stat in enumerate(numbers):
         x = LEFT + i * spacing
         inset = 0 if i == 0 else 11
         figure = stat["display"]
         number_x = x + inset + width(figure, 28, True, True) + 4
         if i:
-            parts.append(line(x, 103, x, 147))
+            parts.append(line(x, 118, x, 162))
         parts.extend([
-            text(x + inset, 122, figure, size=28, box=spacing - inset - 14,
+            f'<g id="number-{i + 1}">',
+            text(x + inset, 137, figure, size=28, box=spacing - inset - 14,
                  bold=True, serif=True, element_id=f"figure-{i + 1}"),
-            text(number_x, 110, str(stat["story_id"]), size=SMALL_TYPE,
-                 box=x + spacing - 6 - number_x, bold=True, fill=ACCENT),
-            text(x + inset, 135, stat["caption"][0], size=SMALL_TYPE, box=spacing - 16),
-            text(x + inset, 147, stat["caption"][1], size=SMALL_TYPE, box=spacing - 16),
+            text(x + inset, 150, "\n".join(stat["caption"]), size=SMALL_TYPE,
+                 box=spacing - 16, lines=2, step=12),
+            "</g>",
+            text(number_x, 125, str(stat["story_id"]), size=SMALL_TYPE,
+                 box=x + spacing - 6 - number_x, bold=True, fill=ACCENT, element_id=f"number-ref-{i + 1}"),
         ])
     return "".join(parts)
 
 
-LOWER_TOP = 778
+LOWER_TOP = 797
 MAP_WIDTH = 459
 MAP_TOP = LOWER_TOP + 23
-MAP_HEIGHT = 137
+MAP_HEIGHT = 128
 MAP_WEST, MAP_EAST = -110, 145
 MAP_SOUTH, MAP_NORTH = -16, 70
 
@@ -320,10 +325,12 @@ def map_panel(illustrated, stories, land):
         else:
             raise ValueError(f"No room for map pin for story {local[index]['id']}")
 
-    for (ax, ay), (x, y) in zip(anchors, labels):
+    for story, (ax, ay), (x, y) in zip(local, anchors, labels):
         if (ax, ay) != (x, y):
+            parts.append(f'<g id="leader-{story["id"]}">')
             parts.append(line(ax, ay, x, y, NAVY, .9))
             parts.append(f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="1.5" fill="{NAVY}"/>')
+            parts.append("</g>")
     for story, (x, y) in zip(local + global_stories, labels + global_pins):
         number = str(story["id"])
         parts.extend([
@@ -347,7 +354,7 @@ def briefs_panel(stories):
     parts = [rect(x, LOWER_TOP, RIGHT - x, 20, NAVY),
              text(x + 8, LOWER_TOP + 15, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
                   bold=True, fill=WHITE)]
-    row_height = (951 - (LOWER_TOP + 22)) / len(stories)
+    row_height = (964 - (LOWER_TOP + 22)) / len(stories)
     for i, story in enumerate(stories):
         y = LOWER_TOP + 22 + (i + 0.8) * row_height
         label = kicker(story)
@@ -370,10 +377,11 @@ def date_panel(data):
     items = [f'{item["text"]} ({item["true_date"]})' for item in data["excluded"]]
     excluded = " · ".join(items)
     parts = [
-        line(LEFT, 957, RIGHT, 957),
-        text(LEFT, 971, "DATE CHECK — NOT 5 DECEMBER:",
-             size=SMALL_TYPE, box=245, bold=True, fill=MUTED),
-        text(LEFT, 984, excluded, size=SMALL_TYPE, box=RIGHT - LEFT, lines=2, step=12.5, fill=MUTED),
+        line(LEFT, 966, RIGHT, 966),
+        text(LEFT, 979, "DATE CHECK — NOT 5 DECEMBER",
+             size=SMALL_TYPE, box=245, bold=True, element_id="date-check-heading"),
+        text(LEFT, 992, excluded, size=SMALL_TYPE, box=RIGHT - LEFT, lines=2, step=12, element_id="date-check"),
+        '<g id="status-legend">',
     ]
     x = LEFT + 245
     for status, label in (
@@ -383,12 +391,15 @@ def date_panel(data):
         ("CLAIM", "(one side, unverified)"),
     ):
         fill, color = STATUSES[status]
-        parts.append(chip(status, x, 960, fill, color, color if status == "CLAIM" else "none", compact=True))
+        parts.append(chip(status, x, 968, fill, color, color if status == "CLAIM" else "none", compact=True))
         x += chip_width(status, compact=True) + 4
-        parts.append(text(x, 971, label, size=SMALL_TYPE, box=RIGHT - x, fill=MUTED))
+        parts.append(text(x, 979, label, size=SMALL_TYPE, box=RIGHT - x, fill=INK))
         x += width(label, SMALL_TYPE) + 12
-    parts.append(text(LEFT, 1008, data["note"], size=SMALL_TYPE, box=RIGHT - LEFT,
-                      lines=2, step=12, italic=True, fill=MUTED))
+    parts.extend([
+        "</g>",
+        rect(0, 1008, PAGE, 16, NAVY),
+        text(LEFT, 1020, data["note"], size=12, box=RIGHT - LEFT, fill=WHITE, element_id="judge-note"),
+    ])
     return "".join(parts)
 
 
@@ -398,9 +409,9 @@ def render(data, land):
         [story for story in stories if story["tier"] == tier]
         for tier in ("lead", "card", "brief")
     )
-    if not (len(leads) == 3 and len(cards) == 15 and 10 <= len(briefs) <= 12
+    if not (len(leads) == 3 and len(cards) == 12 and 12 <= len(briefs) <= 14
             and len(stories) == len(leads + cards + briefs)):
-        raise ValueError("Layout requires 3 leads, 15 cards and 10–12 briefs.")
+        raise ValueError("Layout requires 3 leads, 12 cards and 12–14 briefs.")
     regions = {story["region"] for story in stories} - {"Global"}
     counts = f"{len(stories)} STORIES · {len(regions)} REGIONS · ALL TIMES UTC"
     parts = [
@@ -408,23 +419,23 @@ def render(data, land):
         f'viewBox="0 0 {PAGE} {PAGE}" font-family="FreeSans">',
         f"<defs>{DEFS}</defs>",
         rect(0, 0, PAGE, PAGE, PAPER),
-        rect(0, 0, PAGE, 85, NAVY),
-        rect(0, 85, PAGE, 2, ACCENT),
+        rect(0, 0, PAGE, 98, NAVY),
+        rect(0, 98, PAGE, 2, ACCENT),
         text(LEFT, 14, "THE WORLD IN ONE DAY", size=12, box=300, bold=True, fill=GOLD),
         text(RIGHT, 14, counts, size=SMALL_TYPE, box=420, bold=True, fill="#e2e9f4", anchor="end",
              element_id="masthead-counts"),
-        text(LEFT - 2, 69, data["date"], size=76, box=RIGHT - LEFT, bold=True,
+        text(LEFT - 2, 64, data["date"], size=71, box=RIGHT - LEFT, bold=True,
              serif=True, fill=WHITE, element_id="masthead-date"),
-        text(RIGHT, 96, " · ".join(data["deck"]) + " — all dated 5 Dec",
-             size=SMALL_TYPE, box=RIGHT - LEFT - 185, bold=True, fill=MUTED, anchor="end"),
+        text(LEFT, 92, " · ".join(data["deck"]) + " — all dated 5 Dec",
+             size=18, box=RIGHT - LEFT, bold=True, fill=WHITE, element_id="masthead-deck"),
         numbers_panel(data["numbers"]),
         timeline_panel(data["timeline"]),
     ]
     for i, story in enumerate(leads):
-        parts.append(story_panel(story, LEFT + 333 * i, 189, 326, lead=True))
+        parts.append(story_panel(story, LEFT + 333 * i, 199, 326, lead=True))
     for i, story in enumerate(cards):
-        row, col = divmod(i, 5)
-        parts.append(story_panel(story, LEFT + 200 * col, 374 + 134 * row, 192))
+        row, col = divmod(i, 4)
+        parts.append(story_panel(story, LEFT + 250 * col, 369 + 142 * row, 242))
     parts.extend([
         map_panel(leads + cards, stories, land),
         briefs_panel(briefs),

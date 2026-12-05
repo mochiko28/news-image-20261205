@@ -101,7 +101,7 @@
       "region": "Europe",
       "field": "Energy",
       "headline": "Round-the-clock power cuts across Ukraine",
-      "fact": "Ukrenergo cuts in most regions; IAEA truce from 03:00 UTC to fix Zaporizhzhia plant line.",
+      "fact": "Cuts in most regions; 03:00 UTC truce to fix Zaporizhzhia plant line.",
       "status": "OFFICIAL",
       "source": "Ukrenergo · IAEA",
       "scene": "blackout",
@@ -131,8 +131,7 @@
       "region": "Middle East",
       "field": "Diplomacy",
       "headline": "MI6 chief: 600,000+ Russian troops killed",
-      "fact": "Metreweli at Doha Forum: 1.6 million casualties in all (as reported by WaPo/AP). Lavrov: ‘never’ NATO for Ukraine.",
-      "fact_lines": 4,
+      "fact": "MI6 at Doha: 1.6 million casualties. Lavrov rules out NATO for Ukraine.",
       "status": "CONFIRMED",
       "source": "WaPo/AP · CNN",
       "lat": 25.29,
@@ -165,6 +164,7 @@
       "region": "Asia",
       "field": "Security",
       "headline": "950+ rescued at Reko Diq mine",
+      "headline_break": 3,
       "fact": "Militants hold hostages; rescue operation continues.",
       "status": "CONFIRMED",
       "source": "AJ · ABC AU",
@@ -175,24 +175,6 @@
     },
     {
       "id": 11,
-      "tier": "card",
-      "date": "2026-12-05",
-      "place": "China",
-      "region": "Asia",
-      "field": "Disaster",
-      "headline": "Fujian tunnel fire kills 26",
-      "headline_break": 3,
-      "fact": "Fire began late Friday. Xinhua confirmed 26 dead in Fujian tunnel fire Saturday.",
-      "status": "OFFICIAL",
-      "source": "Xinhua",
-      "lat": 27.32,
-      "lon": 120.22,
-      "utc": "07:08",
-      "date_context": "late Friday",
-      "scene": "tunnel"
-    },
-    {
-      "id": 12,
       "tier": "card",
       "date": "2026-12-05",
       "place": "DR Congo",
@@ -210,7 +192,7 @@
       "scene": "road"
     },
     {
-      "id": 13,
+      "id": 12,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Gaza",
@@ -228,23 +210,7 @@
       "scene": "tents"
     },
     {
-      "id": 14,
-      "tier": "card",
-      "date": "2026-12-05",
-      "place": "Lebanon",
-      "region": "Middle East",
-      "field": "Protest",
-      "headline": "Qassem vows protests",
-      "fact": "Open-ended protests. Beirut airport road blocked on day 5.",
-      "status": "CONFIRMED",
-      "source": "AJ · Arab News",
-      "lat": 33.86,
-      "lon": 35.49,
-      "utc": "14:19",
-      "scene": "flags"
-    },
-    {
-      "id": 15,
+      "id": 13,
       "tier": "card",
       "date": "2026-12-05",
       "place": "Venezuela",
@@ -260,30 +226,13 @@
       "scene": "convoy"
     },
     {
-      "id": 16,
-      "tier": "card",
-      "date": "2026-12-05",
-      "place": "Italy",
-      "region": "Europe",
-      "field": "Health",
-      "headline": "60+ groups back Rome health march",
-      "fact": "Health workers protest Meloni’s 2027 budget.",
-      "status": "CONFIRMED",
-      "source": "Reuters · Sky",
-      "lat": 41.89,
-      "lon": 12.5,
-      "utc": "14:00",
-      "scene": "crosses"
-    },
-    {
-      "id": 17,
+      "id": 14,
       "tier": "card",
       "date": "2026-12-05",
       "place": "UAE",
       "region": "Middle East",
       "field": "Sport",
       "headline": "Hadjar takes first F1 pole",
-      "headline_break": 3,
       "fact": "1:23.956 in Abu Dhabi, ahead of Antonelli and Russell.",
       "status": "CONFIRMED",
       "source": "F1 · The Race",
@@ -293,24 +242,25 @@
       "scene": "race"
     },
     {
-      "id": 18,
+      "id": 15,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "France",
-      "region": "Europe",
-      "field": "Diplomacy",
-      "headline": "France to halve Russian tourist visas",
-      "fact": "In Narva, Barrot says tourist visas for Russians will fall 50% in 2027 from 2025.",
-      "status": "OFFICIAL",
-      "source": "ERR · Particle",
-      "scene": "visas",
+      "place": "Nigeria",
+      "region": "Africa",
+      "field": "Security",
+      "headline": "54–62 reported dead after Plateau attacks",
+      "fact": "Toll rises to 54–62 (reported)\nAttacks took place 3–4 Dec.",
+      "status": "REPORTED",
+      "source": "AFP · ThisDay",
+      "lat": 9.53,
+      "lon": 8.9,
       "utc": null,
-      "utc_note": "Reported 5 Dec",
-      "lat": 59.38,
-      "lon": 28.19
+      "utc_note": "Toll updated 5 Dec",
+      "date_context": "3–4 Dec",
+      "scene": "plateau"
     },
     {
-      "id": 19,
+      "id": 16,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Ukraine",
@@ -324,7 +274,7 @@
       "utc": "10:00"
     },
     {
-      "id": 20,
+      "id": 17,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "USA",
@@ -338,22 +288,22 @@
       "utc": "11:53"
     },
     {
-      "id": 21,
+      "id": 18,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "USA",
       "region": "Americas",
       "field": "Politics",
-      "headline": "Waltz named press secretary (late Friday ET)",
+      "headline": "Trump names Waltz press secretary (04:16 UTC)",
       "status": "OFFICIAL",
       "source": "NBC · CBS",
       "lat": 38.9,
       "lon": -77.04,
       "utc": "04:16",
-      "date_context": "late Friday ET"
+      "utc_note": "Truth Social post time in UTC"
     },
     {
-      "id": 22,
+      "id": 19,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "India",
@@ -366,7 +316,7 @@
       "utc_note": "Grounding took effect 5 Dec"
     },
     {
-      "id": 23,
+      "id": 20,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "India",
@@ -381,22 +331,50 @@
       "utc_note": "Daytime 5 Dec IST"
     },
     {
-      "id": 24,
+      "id": 21,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "Nigeria",
-      "region": "Africa",
-      "field": "Security",
-      "headline": "54–62 reported dead after Plateau attacks",
-      "status": "REPORTED",
-      "source": "AFP · ThisDay",
-      "lat": 9.53,
-      "lon": 8.9,
-      "utc": null,
-      "utc_note": "Toll updated 5 Dec"
+      "place": "Beirut",
+      "region": "Middle East",
+      "field": "Protest",
+      "headline": "Qassem vows protests",
+      "status": "CONFIRMED",
+      "source": "AJ · Arab News",
+      "lat": 33.86,
+      "lon": 35.49,
+      "utc": "14:19"
     },
     {
-      "id": 25,
+      "id": 22,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Italy",
+      "region": "Europe",
+      "field": "Health",
+      "headline": "60+ groups back Rome health march",
+      "status": "CONFIRMED",
+      "source": "Reuters · Sky",
+      "lat": 41.89,
+      "lon": 12.5,
+      "utc": "14:00"
+    },
+    {
+      "id": 23,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "France",
+      "region": "Europe",
+      "field": "Diplomacy",
+      "headline": "France to halve Russian tourist visas",
+      "status": "OFFICIAL",
+      "source": "ERR · Particle",
+      "utc": null,
+      "utc_note": "Reported 5 Dec",
+      "lat": 59.38,
+      "lon": 28.19
+    },
+    {
+      "id": 24,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Italy",
@@ -409,7 +387,7 @@
       "utc_note": "Approximate speech time"
     },
     {
-      "id": 26,
+      "id": 25,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "UK",
@@ -423,7 +401,7 @@
       "utc": "12:30"
     },
     {
-      "id": 27,
+      "id": 26,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "China",
@@ -437,7 +415,7 @@
       "utc": "11:00–13:00"
     },
     {
-      "id": 28,
+      "id": 27,
       "tier": "brief",
       "date": "2026-12-05",
       "place": "Australia",
@@ -498,27 +476,26 @@
       "story_id": 7
     },
     {
-      "figure": "26 dead in Fujian tunnel fire",
-      "display": "26",
+      "figure": "950+ rescued at Reko Diq mine",
+      "display": "950+",
       "caption": [
-        "Dead in Fujian",
-        "tunnel fire"
+        "Rescued at Reko Diq mine"
       ],
-      "story_id": 11
+      "story_id": 10
     }
   ],
   "timeline": [
     {
       "utc": "03:00",
-      "label": "ZNPP truce"
+      "label": "Nuclear plant repair truce"
     },
     {
       "utc": "04:16",
       "label": "Waltz named"
     },
     {
-      "utc": "~04:39",
-      "label": "Riyadh intercept report"
+      "utc": "04:39",
+      "label": "Riyadh missile downed"
     },
     {
       "utc": "08:00",
@@ -526,7 +503,7 @@
     },
     {
       "utc": "13:05",
-      "label": "Bitcoin $41,400"
+      "label": "Bitcoin hits $41,400"
     },
     {
       "utc": "14:00",
@@ -559,16 +536,16 @@
       "true_date": "4 Dec"
     },
     {
-      "text": "India RBI rate hike",
-      "true_date": "4 Dec"
+      "text": "Kim’s China visit",
+      "true_date": "1–3 or 4 Dec"
     },
     {
       "text": "Mauritania migrant boat sinking",
       "true_date": "~1–2 Dec"
     },
     {
-      "text": "Kim’s China visit",
-      "true_date": "1–3 or 4 Dec"
+      "text": "India RBI rate hike",
+      "true_date": "4 Dec"
     },
     {
       "text": "Migrant boat off Tunisia, 23 dead",
@@ -585,7 +562,11 @@
     {
       "text": "Kyiv evening strike",
       "true_date": "4 Dec"
+    },
+    {
+      "text": "Fujian tunnel fire",
+      "true_date": "began late 4 Dec"
     }
   ],
-  "note": "To the picture editor: every story above happened or was first reported on Saturday 5 December 2026 (any time zone). Items from other days are listed under ‘Not 5 Dec’. One-sided assertions are tagged CLAIM; nothing scheduled is shown as done."
+  "note": "For the picture editor — each story happened or was first reported on 5 Dec 2026 in at least one time zone. CLAIM marks one-sided assertions. Scheduled events are labeled."
 }

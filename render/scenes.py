@@ -56,17 +56,19 @@ SCENES = {
       <path d="M62 33v4" stroke="#fff2d3" stroke-width="1.8" stroke-linecap="round"/>
       <circle cx="62" cy="40" r="3.3" fill="#fff8e4" stroke="#633e3c" stroke-width="1.2"/>
     """),
-    "droneboat": ("#b9d3d9", """
-      <path d="M107 37l58-17 28 9 22-14 25 11v15H107z" fill="#889a9a"/>
-      <path d="M0 38h240v37H0z" fill="#367489"/>
-      <path d="M0 55l78-8 162 2v26H0z" fill="#d5b58a"/>
-      <path d="M1 44h63m120-3h57M0 52l78-5 161 2" stroke="#90b8bb" stroke-width="2" fill="none"/>
-      <path d="M49 60l32-7 68 2 41-1-35 15H73z" fill="#a5876d"/>
-      <path d="M60 54l18-8 80-1 24 7-24 13H84z" fill="#263849"/>
-      <path d="M60 54l18-8 80-1 24 7-28 5H84z" fill="#b5c3c7"/>
-      <path d="M87 46l13-13h32l9 14-32 4z" fill="#81969f"/>
-      <path d="M104 35h21l6 7h-32z" fill="#435d70"/>
-      <path d="M111 35V23h13m4 12v-8" stroke="#263849" stroke-width="2.7" fill="none"/>
+    "droneboat": ("#237d77", """
+      <path d="M64 0c22 31-23 48-4 75h180V0z" fill="#72ad9c"/>
+      <path d="M75 0c22 31-23 48-4 75h169V0z" fill="#eadcc0"/>
+      <path d="M74 0c22 31-23 48-4 75" fill="none" stroke="#f7efda" stroke-width="4"/>
+      <path d="M24 8c18 19 2 32-3 45m22-44c12 15 3 26-6 42M181 9l19-4m-10 55 28-5"
+            fill="none" stroke="#f2faf3" stroke-width="2" opacity=".55"/>
+      <g transform="translate(146 35) rotate(-12)">
+        <path d="M-53-13h79l34 15-34 18h-79z" fill="#ad9579" opacity=".48"/>
+        <path d="M-55-17h75L55 0 20 17h-75l-7-9V-8z" fill="#253c49"/>
+        <path d="M-50-13h70L46 0 20 13h-70l-6-5V-8z" fill="#c1cdcc"/>
+        <path d="M-18-9h27L23 0 9 9h-27z" fill="#536f7a"/>
+        <path d="M-41 0h18m23-8V8m25-8h14" stroke="#253c49" stroke-width="3"/>
+      </g>
     """),
     "intercept": ("#22324e", """
       <path d="M0 48h240v27H0z" fill="#316080"/>
@@ -108,24 +110,15 @@ SCENES = {
       <path d="M152 21h10q12 0 6 9 11 8-4 12h-12m4-21v21m2-26v5m5-5v5m-5 21v5m5-5v5m-7-17h6"
             fill="none" stroke="#583b36" stroke-width="3.2"/>
     """),
-    "tunnel": ("#b4b4a7", """
-      <path d="M0 57l31-19 73-17 46-3 67 26 23 16v15H0z" fill="#8b887b"/>
-      <path d="M67 75V57a51 40 0 0 1 102 0v18z" fill="#c1ad90"/>
-      <path d="M75 75V57a43 34 0 0 1 86 0v18z" fill="#263344"/>
-      <path d="M85 75l27-17h12l27 17z" fill="#686671"/>
-      <path d="M116 74l3-13" stroke="#efdbad" stroke-width="2"/>
-      <path d="M118 58c-11-6-17-14-6-20-22-6-18-18-3-18-14-10-1-21 15-15 15-9 35-4 33 5 20 2 27 18 3 20 12 10 0 18-12 17 4 10-14 15-30 11z"
-            fill="#565761" opacity=".88"/>
-      <path d="M107 58h20" stroke="#dc925e" stroke-width="3"/>
-    """),
-    "visas": ("#a9becd", """
-      <path d="M0 49h240v26H0z" fill="#8096a7"/>
-      <path d="M145 51V28h71v23m-78-23 42-15 43 15z" fill="#536779"/>
-      <path d="M154 48V30m13 18V30m13 18V30m13 18V30m13 18V30" stroke="#bdcbd0" stroke-width="4"/>
-      <path d="M45 20l50-7 8 48-50 7z" fill="#854751" stroke="#592d3c" stroke-width="2"/>
-      <path d="M85 27l47 4-4 35-47-4z" fill="#f1dfba" stroke="#5e6e78" stroke-width="2"/>
-      <circle cx="108" cy="46" r="9" fill="none" stroke="#854751" stroke-width="2"/>
-      <path d="M101 47l4 4 8-9m-57-7 20-3m-19 11 20-3" fill="none" stroke="#d5b582" stroke-width="2.5"/>
+    "plateau": ("#c58774", """
+      <path d="M0 33l27-8 63 1 28-13 52 3 70-11v70H0z" fill="#a26a5f"/>
+      <path d="M0 44l57-9 78 9 105-15v46H0z" fill="#784549"/>
+      <path d="M0 65l61-11 82 11 97-14v24H0z" fill="#513641"/>
+      <path d="M38 59V42l10-10 13 7v-7h12v19H59v8zM96 64V45l14-11 15 12v-9h16v21h-14v6z
+               M159 55V36l11-9 13 8v-9h14v21h-14v8z" fill="#3d303b"/>
+      <path d="M34 44l14-14 13 8 5-7 11 2M92 47l18-15 14 13 8-9 12 2m11 0 15-13 13 8 8-9 10 2"
+            fill="none" stroke="#e5aa84" stroke-width="2.5"/>
+      <path d="M24 62h15m34-3h12m57 6h25m20-9h18m6-2h10" stroke="#c29a86" stroke-width="2"/>
     """),
     "tanker": ("#bfd6d6", """
       <path d="M0 39h240v36H0z" fill="#326e83"/>
@@ -175,35 +168,15 @@ SCENES = {
       <path d="M35 8l-9 14m60-13-9 14m65-14-8 14m67-16-8 14m34-4-8 14"
             stroke="#e4eef0" stroke-width="2.7"/>
     """),
-    "flags": ("#dcbea7", """
-      <path d="M0 49h17V31h27v18h80V32h32v17h52V25h22v24h10v26H0z" fill="#aa8d82"/>
-      <path d="M64 63V11m59 48V7m51 57V15" stroke="#283a4b" stroke-width="3"/>
-      <path d="M64 11l40 5v22l-40-5zm59-4 44 4v22l-44-4zm51 8 41 5v21l-41-5z" fill="#a23b3f"/>
-      <path d="M65 18l38 5v8l-38-5zm59-4 42 4v8l-42-4zm51 8 39 5v7l-39-5z" fill="#f6e9d1"/>
-      <path d="M81 26l4-4 4 5zm60-3 4-5 4 6zm48 7 4-5 4 5z" fill="#386352"/>
-      <use href="#voter" x="35" y="59" fill="#344958"/><use href="#voter" x="66" y="57" fill="#293c50"/>
-      <use href="#voter" x="95" y="61" fill="#68454b"/><use href="#voter" x="128" y="55" fill="#324957"/>
-      <use href="#voter" x="159" y="60" fill="#38475a"/><use href="#voter" x="185" y="57" fill="#6c4651"/>
-      <use href="#voter" x="210" y="61" fill="#314759"/>
-    """),
-    "convoy": ("#c0d2cb", """
-      <path d="M0 47l34-18 35 8 36-12 32 18 43-19 60 24v27H0z" fill="#739181"/>
-      <path d="M30 75l103-40h18l76 40z" fill="#b09b86"/>
-      <use href="#voter" x="48" y="52" fill="#374e52"/><use href="#voter" x="69" y="56" fill="#8c4942"/>
-      <use href="#voter" x="196" y="51" fill="#344c57"/><use href="#voter" x="218" y="55" fill="#784c48"/>
-      <use href="#suv" transform="translate(115 37) scale(.75)" color="#5a6973"/>
-      <use href="#suv" transform="translate(87 49) scale(1.17)" color="#243848"/>
-    """),
-    "crosses": ("#e5c79e", """
-      <path d="M0 48V30h27V21h43v27h84V26h48v22h38v27H0z" fill="#bd987b"/>
-      <path d="M33 27h30m-22 5v12m13-12v12m108-12h31m-25 3v11m16-11v11" stroke="#f3d7a8" stroke-width="2.5"/>
-      <path d="M72 65V12m87 52V17" stroke="#57484c" stroke-width="3"/>
-      <path d="M48 10h48v29H48zm87 6h48v28h-48z" fill="#fff6e5"/>
-      <path d="M62 25h20m-10-9v18m77-4h20m-10-9v18" stroke="#a33e43" stroke-width="4"/>
-      <use href="#voter" x="33" y="59" fill="#3a5362"/><use href="#voter" x="62" y="59" fill="#654955"/>
-      <use href="#voter" x="94" y="58" fill="#496e70"/><use href="#voter" x="122" y="61" fill="#3b4d62"/>
-      <use href="#voter" x="154" y="59" fill="#755351"/><use href="#voter" x="185" y="61" fill="#446369"/>
-      <use href="#voter" x="212" y="56" fill="#334b60"/>
+    "convoy": ("#b6c7a1", """
+      <path d="M0 0h240v30l-55-9-55 12-58-10-72 12z" fill="#65816c"/>
+      <path d="M0 26l49-8 53 13 57-11 81 13v42H0z" fill="#42655c"/>
+      <path d="M0 55c72-2 108-32 240-25v45H0z" fill="#ae9c8c"/>
+      <path d="M0 67c72-2 108-38 240-31" stroke="#e6d5b0" stroke-width="2.5" stroke-dasharray="12 9" fill="none"/>
+      <use href="#voter" transform="translate(32 44) scale(.9)" fill="#65505a"/>
+      <use href="#voter" transform="translate(51 40) scale(.78)" fill="#983d46"/>
+      <use href="#suv" transform="translate(154 27) scale(.84)" color="#635460"/>
+      <use href="#suv" transform="translate(77 38) scale(1.44)" color="#302841"/>
     """),
     "race": ("#b9d1d9", """
       <path d="M17 37l25-15h57l20 15zm105 0 23-18h56l27 18z" fill="#7b909c"/>

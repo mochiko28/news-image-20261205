@@ -22,6 +22,16 @@ DEFAULT_LAND = Path("/work/.tmp/data/ne_110m_land.geojson")
 TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
+TIMELINE = (
+    "03:00 Nuclear plant repair truce",
+    "04:16 Waltz named",
+    "04:39 Riyadh missile downed",
+    "08:00 Gambia polls open",
+    "13:05 Bitcoin hits $41,400",
+    "14:00 Rome march",
+    "17:00 Gambia polls close",
+    "19:00 Fort Hood execution set",
+)
 
 sys.path.insert(0, str(ROOT))
 from main import MAX_BYTES, dimensions
@@ -57,8 +67,10 @@ def validate(land):
         for tier in ("lead", "card", "brief")
     )
     assert [story["id"] for story in leads] == list(range(1, 4)), "Incorrect lead IDs"
-    assert [story["id"] for story in cards] == list(range(4, 19)), "Incorrect card IDs"
-    assert 10 <= len(briefs) <= 12 and len(stories) == len(leads + cards + briefs), "Incorrect story tiers"
+    assert [story["id"] for story in cards] == list(range(4, 16)), "Incorrect card IDs"
+    assert 12 <= len(briefs) <= 14 and len(stories) == len(leads + cards + briefs), "Incorrect story tiers"
+    assert len({story["scene"] for story in cards}) == len(cards), "Card scenes must be distinct"
+    assert not any("Fujian" in story_text(story) for story in stories), "Fujian belongs in the date check"
     expected = Counter(str(story["id"]) for story in leads + cards)
     stories_by_id = {story["id"]: story for story in stories}
     contexts = []
@@ -93,11 +105,8 @@ def validate(land):
         assert item["figure"] and item["figure"] in story_text(stories_by_id[number]), (
             f'Figure {item["figure"]!r} is missing from linked story {number}'
         )
-        assert item["display"] and item["figure"].startswith(item["display"]), "Displayed figure differs from copy"
-    times = [item["utc"].removeprefix("~") for item in data["timeline"]]
-    assert len(times) == 8, "Expected eight timeline entries"
-    assert all(re.fullmatch(TIME, value) for value in times), "Timeline times must be valid HH:MM UTC"
-    assert times == sorted(set(times)), "Timeline must be chronological with distinct times"
+        assert item["display"] == item["figure"].split(maxsplit=1)[0], "Displayed figure differs from copy"
+    assert tuple(f'{item["utc"]} {item["label"]}' for item in data["timeline"]) == TIMELINE, "Wrong timeline copy"
     for item in data["excluded"]:
         true_date = item.get("true_date", "").strip()
         assert true_date and not ISSUE_DATE.search(true_date), f'Incorrect true date for {item["text"]}'
@@ -132,6 +141,14 @@ def validate(land):
         center_a, center_b = ((float(pin.get("cx")), float(pin.get("cy"))) for pin in (a, b))
         radius = sum(float(pin.get("r")) + float(pin.get("stroke-width")) / 2 for pin in (a, b))
         assert math.dist(center_a, center_b) >= radius, "Map pins overlap"
+    for story in cards:
+        if story["region"] == "Middle East" and story["field"] in {"Gulf", "Diplomacy", "Shipping", "Sport"}:
+            number = story["id"]
+            leader = page.find(f"svg:g[@id='leader-{number}']/svg:path", SVG)
+            pin = page.find(f"svg:g[@id='pin-{number}']/svg:circle", SVG)
+            assert leader is not None and leader.get("d").endswith(f'L{pin.get("cx")} {pin.get("cy")}'), (
+                f"Missing leader line to Gulf pin {number}"
+            )
 
     card_boxes = [
         page.find(f'.//svg:g[@id="story-{story["id"]}"]/svg:rect', SVG)
@@ -140,8 +157,8 @@ def validate(land):
     rows = Counter(box.get("y") for box in card_boxes)
     columns = Counter(box.get("x") for box in card_boxes)
     positions = {(box.get("x"), box.get("y")) for box in card_boxes}
-    assert sorted(rows.values()) == [5] * 3 and sorted(columns.values()) == [3] * 5 and len(positions) == 15, (
-        "Cards do not form a three-by-five grid"
+    assert sorted(rows.values()) == [4] * 3 and sorted(columns.values()) == [3] * 4 and len(positions) == 12, (
+        "Cards do not form a three-by-four grid"
     )
 
     for story in stories:
@@ -168,13 +185,19 @@ def validate(land):
             assert len({node[0].get("y") for node in labels}) == 1, f"Brief {number} spans multiple rows"
             assert panel.find("svg:rect", SVG) is None, f"Brief {number} contains a status chip"
         else:
-            assert float(headline.get("font-size")) >= 17, f"Illustrated headline too small for story {number}"
+            assert float(headline.get("font-size")) >= 19, f"Illustrated headline too small for story {number}"
             assert len(headline) <= 2, f"Illustrated headline exceeds two lines for story {number}"
             assert story["status"] in rendered_labels, f"Missing status for story {number}"
             fact = panel.find(f"svg:text[@id='fact-{number}']", SVG)
-            assert fact is not None and visible_text(fact) == story["fact"], (
+            assert fact is not None and visible_text(fact) == " ".join(story["fact"].split()), (
                 f"Rendered fact differs from data for story {number}"
             )
+            if story["tier"] == "card":
+                assert float(fact.get("font-size")) >= 12 and len(fact) <= 2, f"Invalid card fact for story {number}"
+                scene = panel.find("svg:svg", SVG)
+                assert float(scene.get("width")) > 190 and float(scene.get("height")) > 31, (
+                    f"Card scene too small for story {number}"
+                )
             copy += " " + visible_text(fact)
         context = story.get("date_context")
         assert not context or context in copy, f"Date context was not rendered for story {number}"
@@ -192,9 +215,35 @@ def validate(land):
     ), "Visible masthead counts do not match the data"
     date = page.find("svg:text[@id='masthead-date']", SVG)
     assert date is not None and visible_text(date) == data["date"], "Wrong masthead date"
+    deck = page.find("svg:text[@id='masthead-deck']", SVG)
+    assert deck is not None, "Missing masthead deck"
+    deck_copy = "Kyiv barrage · Gambia votes · Houthi missiles · Bitcoin slump — all dated 5 Dec"
+    assert visible_text(deck) == deck_copy, "Wrong masthead deck"
+    assert float(deck.get("font-size")) >= 17 and len(deck) == 1, "Masthead deck is too small or wrapped"
+    for index, label in enumerate(TIMELINE, 1):
+        node = page.find(f"svg:g[@id='timeline-{index}']", SVG)
+        assert node is not None and visible_text(node) == label, f"Wrong rendered timeline entry {index}"
+    date_check = page.find("svg:text[@id='date-check']", SVG)
+    excluded = " · ".join(f'{item["text"]} ({item["true_date"]})' for item in data["excluded"])
+    assert date_check is not None and visible_text(date_check) == excluded, "Wrong date-check copy"
+    assert "Fujian tunnel fire (began late 4 Dec)" in excluded, "Fujian date-check entry is missing"
+    legend = page.findall("svg:g[@id='status-legend']/svg:text", SVG)
+    assert len(legend) == 8 and all(len(node) == 1 for node in legend), "Incomplete or wrapped status legend"
+    assert len({node[0].get("y") for node in legend}) == 1, "Status legend spans multiple rows"
+    note = page.find("svg:text[@id='judge-note']", SVG)
+    assert note is not None and visible_text(note) == data["note"], "Wrong judge note"
+    assert float(note.get("font-size")) >= 12, "Judge note is too small"
     for index, stat in enumerate(numbers, 1):
-        figure = page.find(f".//svg:text[@id='figure-{index}']", SVG)
-        assert figure is not None and visible_text(figure) == stat["display"], "Wrong displayed figure"
+        tile = page.find(f"svg:g[@id='number-{index}']", SVG)
+        assert tile is not None and visible_text(tile) == " ".join([stat["display"], *stat["caption"]]), (
+            f"Numbers tile {index} differs from its verbatim copy"
+        )
+        reference = page.find(f"svg:text[@id='number-ref-{index}']", SVG)
+        assert reference is not None and visible_text(reference) == str(stat["story_id"]), "Wrong figure reference"
+    reko_diq = page.find("svg:g[@id='number-6']", SVG)
+    assert numbers[-1]["story_id"] == 10 and visible_text(reko_diq) == "950+ Rescued at Reko Diq mine", (
+        "Reko Diq tile must link to story 10 and use the required wording"
+    )
 
     png_signature = b"\x89PNG\r\n\x1a\n"
     assert second[0].startswith(png_signature), "Entry is not a PNG"
