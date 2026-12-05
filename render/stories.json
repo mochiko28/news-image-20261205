@@ -275,20 +275,6 @@
       "scene": "road"
     },
     {
-      "id": 17,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "USA",
-      "region": "Americas",
-      "field": "Justice",
-      "headline": "Mangione filing seeks 25-year cap",
-      "status": "CONFIRMED",
-      "source": "Reuters · CBC",
-      "lat": 40.71,
-      "lon": -74.0,
-      "utc": "11:53"
-    },
-    {
       "id": 19,
       "tier": "brief",
       "date": "2026-12-05",
@@ -317,20 +303,6 @@
       "utc_note": "Daytime 5 Dec IST"
     },
     {
-      "id": 22,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Italy",
-      "region": "Europe",
-      "field": "Health",
-      "headline": "60+ groups back Rome health march",
-      "status": "CONFIRMED",
-      "source": "Reuters · Sky",
-      "lat": 41.89,
-      "lon": 12.5,
-      "utc": "14:00"
-    },
-    {
       "id": 23,
       "tier": "brief",
       "date": "2026-12-05",
@@ -346,20 +318,6 @@
       "lon": 28.19
     },
     {
-      "id": 25,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "UK",
-      "region": "Europe",
-      "field": "Sport",
-      "headline": "Chelsea 3–0 Liverpool",
-      "status": "CONFIRMED",
-      "source": "Sky · ESPN",
-      "lat": 51.48,
-      "lon": -0.19,
-      "utc": "12:30"
-    },
-    {
       "id": 26,
       "tier": "number",
       "date": "2026-12-05",
@@ -372,59 +330,6 @@
       "lat": 39.9,
       "lon": 116.41,
       "utc": "11:00–13:00"
-    },
-    {
-      "id": 27,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Australia",
-      "region": "Oceania",
-      "field": "Sport",
-      "headline": "Sydney Sixers win WBBL",
-      "status": "CONFIRMED",
-      "source": "ABC AU · ESPN",
-      "lat": -33.83,
-      "lon": 151.21,
-      "utc": "06:00–09:00"
-    },
-    {
-      "id": 28,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "UK",
-      "region": "Europe",
-      "field": "Sport",
-      "headline": "Man Utd 3–1 Coventry after 95-min protest delay",
-      "status": "CONFIRMED",
-      "source": "VAVEL",
-      "utc": null,
-      "utc_note": "Full time reported 5 Dec"
-    },
-    {
-      "id": 29,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Spain",
-      "region": "Europe",
-      "field": "Sport",
-      "headline": "Villarreal 3–1 Real Sociedad",
-      "status": "CONFIRMED",
-      "source": "ESPN · EFE",
-      "utc": null,
-      "utc_note": "Full time reported 5 Dec"
-    },
-    {
-      "id": 30,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Italy",
-      "region": "Europe",
-      "field": "Sport",
-      "headline": "Inter draw 4–4 at Frosinone from 4–1 down",
-      "status": "CONFIRMED",
-      "source": "ESPN · Virgilio",
-      "utc": null,
-      "utc_note": "Full time reported 5 Dec"
     },
     {
       "id": 31,
@@ -467,19 +372,6 @@
       "utc_note": "Approximate RNZ report time"
     },
     {
-      "id": 34,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "India",
-      "region": "Asia",
-      "field": "Politics",
-      "headline": "AAP wins ~45 of 52 Punjab civic wards",
-      "status": "CONFIRMED",
-      "source": "Business Standard",
-      "utc": "10:12",
-      "utc_note": "Approximate report time"
-    },
-    {
       "id": 35,
       "tier": "brief",
       "date": "2026-12-05",
@@ -504,20 +396,6 @@
       "source": "Reuters",
       "utc": null,
       "utc_note": "Announced 5 Dec"
-    },
-    {
-      "id": 37,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "",
-      "region": "Global",
-      "field": "Tech",
-      "headline": "Anthropic and OpenAI say AI-found cryptography flaws pose no immediate threat",
-      "fact": "The companies said the flaws do not affect NIST post-quantum standards.",
-      "status": "CONFIRMED",
-      "source": "Axios · BI",
-      "utc": null,
-      "utc_note": "Joint statement issued 5 Dec"
     },
     {
       "id": 40,
@@ -548,19 +426,6 @@
       "utc": "14:19"
     },
     {
-      "id": 43,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "East Pacific Rise",
-      "region": "Oceania",
-      "field": "Geophysics",
-      "headline": "M6.1 quake on East Pacific Rise",
-      "fact": "The quake struck 10 km deep. USGS issued a green alert.",
-      "status": "OFFICIAL",
-      "source": "USGS",
-      "utc": "05:49"
-    },
-    {
       "id": 44,
       "tier": "brief",
       "date": "2026-12-05",
@@ -587,33 +452,6 @@
       "source": "Anadolu · AP",
       "utc": "16:15",
       "utc_note": "Approximate meeting time per CBS"
-    },
-    {
-      "id": 52,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "France",
-      "region": "Europe",
-      "field": "Protest",
-      "headline": "Vannes police use water cannon at banquet protest",
-      "status": "CONFIRMED",
-      "source": "franceinfo · France 3",
-      "utc": "10:00–16:00",
-      "utc_note": "Approximate protest window"
-    },
-    {
-      "id": 53,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Germany",
-      "region": "Europe",
-      "field": "Politics",
-      "headline": "German Greens re-elect co-leaders",
-      "fact": "Brantner and Banaszak were re-elected at the party congress in Berlin.",
-      "status": "CONFIRMED",
-      "source": "Handelsblatt · Der Standard",
-      "utc": null,
-      "utc_note": "Congress vote on 5 Dec"
     }
   ],
   "timeline": [
