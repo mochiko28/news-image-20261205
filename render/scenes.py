@@ -1,175 +1,173 @@
-"""Vector illustrations for the thirteen stories on the front page."""
-
-SKIES = {
-    "cold": ("#748b96", "#e4d3b8"),
-    "dust": ("#c28e66", "#f4db9e"),
-    "sea": ("#82aab4", "#e3d1aa"),
-    "hall": ("#3b4056", "#a46b76"),
-    "rain": ("#586f80", "#a5b9bd"),
-}
+"""Flat vector scenes for the illustrated stories."""
 
 DEFS = """
-<circle id="head" r="4"/>
-<path id="walker" d="M0 1q5 0 6 11l-4 1 4 11H2l-4-8-4 8h-4l5-12h-4Q-6 2 0 1Z"/>
-<path id="ripples" d="M11 53h27m9 0h15m29 0h23m46 0h60M4 61h33m9 0h48m12 0h15m35 0h31m13 0h32M24 70h40m12 0h23m21 0h80m11 0h20"/>
+<g id="voter">
+  <circle cy="-15" r="5"/>
+  <path d="M-5-8h10l4 15H5v12H1L0 8l-2 11h-4l1-12h-4z"/>
+</g>
 <g id="drum">
-  <path d="M-15 0h30v24q0 4-15 4t-15-4z" fill="currentColor"/>
-  <path d="M-14 19q14 5 28 0m-28-14q14 5 28 0" fill="none" stroke="#342e2c" opacity=".45"/>
-  <ellipse rx="15" ry="4" fill="#f4dfb9"/><path d="M-5 0h10" stroke="#433633" stroke-width="2"/>
+  <path d="M-19 0h38v24c0 8-38 8-38 0z" fill="currentColor"/>
+  <path d="M-19 18c3 5 35 5 38 0v6c0 8-38 8-38 0z" fill="#1c293a" opacity=".24"/>
+  <ellipse rx="19" ry="6" fill="#f6dfb1"/>
+  <ellipse rx="7" ry="2" fill="#243143"/>
 </g>
+<path id="drone" d="M-14-4h10v2h-4l3 3h10l3-3H4v-2h10v2h-3L7 3H4v3h-8V3h-3l-4-5h-3z"/>
 <g id="suv">
-  <path d="M0 8l7-3 8-9h23l10 10 9 2v11H0z" fill="#373d3e"/>
-  <path d="M15 0h22l7 7H9z" fill="#a8b6ab"/><path d="M28-1v9" stroke="#373d3e" stroke-width="2"/>
-  <path d="M1 10h7m40 1h7" stroke="#fae0a0" stroke-width="2"/>
-  <circle cx="11" cy="19" r="5" fill="#222627"/><circle cx="46" cy="19" r="5" fill="#222627"/>
+  <path d="M0 10l10-4 9-9h28l11 8 12 3v13H0z" fill="currentColor"/>
+  <path d="M20 0h25l8 7H13z" fill="#b9d3db"/>
+  <path d="M33-1v9M2 13h7m51 0h8" fill="none" stroke="#f5e6bd" stroke-width="2.5"/>
+  <circle cx="14" cy="21" r="6" fill="#152234"/><circle cx="55" cy="21" r="6" fill="#152234"/>
 </g>
-""" + "".join(
-    f'<linearGradient id="sky-{name}" x2="0" y2="1" gradientUnits="objectBoundingBox">'
-    f'<stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
-    for name, (top, bottom) in SKIES.items()
-)
-
-
-def person(x, y, color, scale=1):
-    return (f'<g transform="translate({x} {y}) scale({scale})" fill="{color}">'
-            '<use href="#head" y="-4"/><use href="#walker"/></g>')
-
-
-def crowd(people):
-    return "".join(person(*figure) for figure in people)
-
+"""
 
 SCENES = {
-    "dam": ("cold", """
-      <path d="M0 48q37-11 71 0t80-4 89 4v28H0Z" fill="#4c666c"/>
-      <path d="M0 42h13V30h12v13h12V23h14v20h8V33h15v10h9V30h10v13h9v-8h15v14H0z" fill="#3d494b"/>
-      <path d="M42 31h5m-5 5h5m16 2h6m17 0h4M17 34h4" stroke="#e5b779" stroke-width="1.4"/>
-      <path d="M104 43l96 8 31-6-6 13-26 8-95-11z" fill="#ccc1a3"/>
-      <path d="M104 43l96 8 31-6m-127 8l96 9 26-7" fill="none" stroke="#333e3e" stroke-width="2"/>
-      <path d="M120 46v8m15-7v8m15-7v9m15-7v8m15-6v8m15-7v8" stroke="#736f61" stroke-width="4"/>
-      <use href="#ripples" stroke="#e2cc9d" opacity=".48"/>
-      <path d="M12 9l38 9m54 3l54 10m29-21l44 15" stroke="#e5c296" stroke-width="1.4" opacity=".7"/>
-      <path d="M45 14l17 3-5 2-8 1zm72-6l15 3-4 2-8 1zm28 19l27 6-3 2-21-3z" fill="#412e2d"/>
+    "dam": ("#223453", """
+      <path d="M0 42l44-9 23 9 53-9 40 10 54-7 26 4v35H0z" fill="#334f6c"/>
+      <path d="M0 52h34V41h13v11h9V31h15v21h6V42h12v10h7V37h13v15h15v23H0z" fill="#15243a"/>
+      <path d="M58 38h10m-10 6h10m30 1h8m-67 1h5" stroke="#f2c87b" stroke-width="2"/>
+      <path d="M111 51l49-5 80-11v40H107z" fill="#3b7189"/>
+      <path d="M164 48h23m9 0h27m-43 9h24m8 0h28m-31 10h22" stroke="#82abb9" stroke-width="2"/>
+      <path d="M75 63l27-14 88 13-12 13H75z" fill="#a6b7bd"/>
+      <path d="M75 63l27-10 82 13-6 9H75z" fill="#657e90"/>
+      <path d="M119 56l-7 19m31-15-6 15m26-12-5 12" stroke="#334f6c" stroke-width="4"/>
+      <path d="M102 49l88 13-6 4-82-13-27 10" fill="none" stroke="#d4ddd6" stroke-width="2.5"/>
+      <path d="M42 5l53 16-12-1zM126 5l59 20-11-1z" fill="#f2c87b"/>
+      <path d="M88 18l9 3m81 2l9 3" stroke="#f08c67" stroke-width="2.5" stroke-linecap="round"/>
+      <g fill="#c5d9e4">
+        <use href="#drone" x="34" y="26"/><use href="#drone" x="111" y="30"/>
+        <use href="#drone" x="151" y="34"/>
+      </g>
     """),
-    "marbles": ("dust", """
-      <circle cx="171" cy="30" r="18" fill="#f8dfa1"/>
-      <path d="M0 49q56-12 102-1t138-4v32H0z" fill="#a78861"/>
-      <path d="M0 27l65-12 48 17H0z" fill="#8e4538"/><path d="M8 31v40m87-40v34" stroke="#654c3e" stroke-width="3"/>
-    """ + crowd([(111, 35, "#5e5246", .9), (128, 33, "#79463d", 1),
-                   (147, 37, "#454e49", .9), (165, 34, "#87544d", 1),
-                   (186, 36, "#58404c", .9), (207, 32, "#4f6154", 1.05),
-                   (226, 38, "#735347", .9)]) + """
-      <path d="M0 58h116v17H0z" fill="#6c5242"/>
-      <use href="#drum" x="28" y="48" color="#a8423e"/><use href="#drum" x="62" y="48" color="#53695b"/>
-      <use href="#drum" x="96" y="48" color="#3f626e"/>
-      <path d="M37 29l17 7 8-1 3 4-11 4-21-7z" fill="#553b35"/>
-      <circle cx="63" cy="43" r="2.5" fill="#f9f0d8" stroke="#6c5242"/>
+    "marbles": ("#edcf91", """
+      <path d="M0 48l63-10 59 7 64-8 54 4v34H0z" fill="#c79e65"/>
+      <path d="M0 27l54-14 68 13v6H0z" fill="#9a493e"/>
+      <path d="M12 57V29m95 20V28" stroke="#85574a" stroke-width="4"/>
+      <path d="M118 62h122v13H118z" fill="#b88b59"/>
+      <use href="#voter" x="133" y="44" fill="#30434a"/>
+      <use href="#voter" x="158" y="45" fill="#863e43"/>
+      <use href="#voter" x="184" y="43" fill="#496253"/>
+      <use href="#voter" x="209" y="46" fill="#6b4844"/>
+      <use href="#voter" x="231" y="44" fill="#344755"/>
+      <path d="M0 58h124l10 17H0z" fill="#825c49"/>
+      <use href="#drum" x="23" y="46" color="#a83940"/>
+      <use href="#drum" x="62" y="46" color="#2c6758"/>
+      <use href="#drum" x="101" y="46" color="#346184"/>
+      <path d="M38 24l20 6 9-2 3 3-7 4-9 1-23-7z" fill="#67403c"/>
+      <path d="M62 33v4" stroke="#fff2d3" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="62" cy="40" r="3.3" fill="#fff8e4" stroke="#633e3c" stroke-width="1.2"/>
     """),
-    "droneboat": ("sea", """
-      <path d="M0 38l63-17 40 15 53 8H0z" fill="#a58c69"/>
-      <path d="M0 42h240v34H0z" fill="#3b6f79"/><use href="#ripples" stroke="#add2cb" opacity=".55"/>
-      <path d="M133 67l44-14 63-20v43H98z" fill="#aa8562"/>
-      <path d="M133 67l44-14 63-20" fill="none" stroke="#e5d9b0" stroke-width="2"/>
-      <path d="M81 51l44-3 22 7-14 9h-44z" fill="#292f35"/>
-      <path d="M102 47l9-7h19l5 8-10 4z" fill="#786e62"/>
-      <path d="M113 40v-7h9m5 8v-9" fill="none" stroke="#292f35" stroke-width="2"/>
-      <path d="M38 14l16 5 18 1-7 3-14 1-8 6-6-1 4-6-17-1-3-4 15 1z" fill="#34424c"/>
-      <path d="M17 20H6m8 3H2" stroke="#f2d9ac" opacity=".8"/>
+    "droneboat": ("#b9d3d9", """
+      <path d="M125 35l40-15 28 9 22-14 25 11v14H125z" fill="#889a9a"/>
+      <path d="M0 36h240v39H0z" fill="#367489"/>
+      <path d="M0 45h47m124 1h57M3 55h59m125 0h44M0 66h94m57 3h87" stroke="#72a7b4" stroke-width="2"/>
+      <path d="M49 60l32-7 68 2 41-1-35 15H73z" fill="#aed1d6"/>
+      <path d="M60 54l18-8 80-1 24 7-24 13H84z" fill="#263849"/>
+      <path d="M60 54l18-8 80-1 24 7-28 5H84z" fill="#b5c3c7"/>
+      <path d="M87 46l13-13h32l9 14-32 4z" fill="#81969f"/>
+      <path d="M104 35h21l6 7h-32z" fill="#435d70"/>
+      <path d="M111 35V23h13m4 12v-8" stroke="#263849" stroke-width="2.7" fill="none"/>
+      <path d="M9 23h22" stroke="#476477" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="M33 21l13-2-5-8h7l11 7 19 1 9 3-9 3-20 1-14 7-6-1 7-8H33z" fill="#25384c"/>
     """),
-    "port": ("dust", """
-      <path d="M0 47h240v29H0z" fill="#486d76"/><use href="#ripples" stroke="#cbd4b8" opacity=".5"/>
-      <path d="M0 43l75-5 45 12h95v9H87L0 52z" fill="#514e49"/>
-      <path d="M14 40V22h29v18m-27-17l18-9 13 9M58 43V31h18m1 0v12m-16-5h15M152 48V21l33-12m-33 12l29 3v12" fill="none" stroke="#514e49" stroke-width="3"/>
-      <path d="M214 9l-83 36" stroke="#f9edca" stroke-width="5" opacity=".8"/>
-      <path d="M161 28l-17 5-12 9 16-4z" fill="#9c3733"/>
-      <path d="M123 48l-5-12 9 5 5-13 2 13 12 4-12 3-3 8-5-7z" fill="#e6a354"/>
+    "port": ("#e5c58d", """
+      <path d="M0 46h240v29H0z" fill="#3c7282"/>
+      <path d="M0 48h110l25 10h59v10h-65l-31-10H0z" fill="#384651"/>
+      <path d="M58 50V19l49 3-25 15H58m45-13v13m-20 1v13M27 50V34h25v16"
+            fill="none" stroke="#384651" stroke-width="4.5"/>
+      <path d="M229 10l-78 31 12-2z" fill="#fff3ce"/>
+      <path d="M167 34l-22 9 3-6 16-6z" fill="#9f3c3b"/>
+      <path d="M136 57l-12-14 12 3 5-12 4 12 14 4-13 5-5 7z" fill="#eeac60"/>
+      <path d="M163 71h45m-194-7h64" stroke="#77a3ab" stroke-width="2"/>
     """),
-    "tanker": ("sea", """
-      <path d="M0 40h240v36H0z" fill="#3d6b76"/><use href="#ripples" stroke="#b3d2c7" opacity=".55"/>
-      <path d="M101 42c0-10-12-14-17-12-6-6 2-11 8-13-6-6 2-13 12-12 14-5 30 0 22 7 16 3 11 12-1 16l-13 14z" fill="#555353" opacity=".83"/>
-      <path d="M41 48h155l-17 16H67z" fill="#963a33"/><path d="M41 48h155l-9 8H54z" fill="#323b3f"/>
-      <path d="M56 30h24v18H56z" fill="#f0dfbc"/><path d="M56 34h24m-16-5v-8h5" stroke="#323b3f" stroke-width="2"/>
-      <path d="M89 44h90m-79-4v9m18-9v9m18-9v9m18-9v9m18-9v9" stroke="#d4b28b" stroke-width="2"/>
-      <path d="M97 46l5-10 4 7 6-4 3 7z" fill="#ffb66f"/>
+    "tanker": ("#bfd6d6", """
+      <path d="M0 39h240v36H0z" fill="#326e83"/>
+      <path d="M90 42c-16-7-16-16 0-18-4-10 8-16 19-12 8-12 30-9 35 2 20-1 24 14 6 20l-20 8z" fill="#546470"/>
+      <path d="M21 47h195l-22 19H51z" fill="#a6423e"/>
+      <path d="M21 47h195l-10 8H35z" fill="#243448"/>
+      <path d="M40 29h35v18H40z" fill="#fff0d0"/>
+      <path d="M42 34h30m-17-5v-9h8m28 22h93" stroke="#394b58" stroke-width="3.5" fill="none"/>
+      <path d="M86 62h-46m142 8h52m-204 0h56" stroke="#8cb7bc" stroke-width="2"/>
     """),
-    "mine": ("dust", """
-      <path d="M0 49l42-34 15 11 30-20 25 22 31-14 48 26 30-12 19 17v31H0z" fill="#a66e56"/>
-      <path d="M0 55l57-29 13 20 39-28 54 30 36-13 41 18v23H0z" fill="#7d6756"/>
-      <path d="M0 62l60-11 63 5 54-5 63 11v14H0z" fill="#bd986d"/>
-      <path d="M97 64l11-47h26l11 47m-43-23h38m-32-24l32 24-43 23m37-47l-32 24 43 23m-24-48v48" fill="none" stroke="#303737" stroke-width="3"/>
-      <circle cx="121" cy="19" r="7" fill="#b99a77" stroke="#303737" stroke-width="3"/>
-      <path d="M161 54h33l12 10h-53zm-129 1h38v11H32z" fill="#5c5047"/>
+    "mine": ("#edc184", """
+      <path d="M0 50l42-27 28 16 35-27 39 26 35-25 61 41v21H0z" fill="#a76852"/>
+      <path d="M0 64l58-17 65 11 52-13 65 14v16H0z" fill="#c99160"/>
+      <path d="M82 71l22-54h27l26 54m-67-14h60m-52-18h43m-38-22 39 22-51 19m40-41-33 22 51 19"
+            fill="none" stroke="#263c45" stroke-width="4"/>
+      <circle cx="118" cy="17" r="9" fill="#e1b876" stroke="#263c45" stroke-width="4"/>
+      <path d="M26 57h38v14H26zm146 4 15-9h25l13 9v10h-53z" fill="#674f47"/>
     """),
-    "podium": ("hall", """
-      <path d="M12 0h22v76H12zm43 0h12v76H55zm117 0h12v76h-12zm35 0h23v76h-23z" fill="#ca9d99" opacity=".26"/>
-      <ellipse cx="119" cy="73" rx="94" ry="13" fill="#543943"/>
-      <path d="M98 47q2-15 22-15t23 15z" fill="#292b3b"/><circle cx="120" cy="24" r="9" fill="#d0a187"/>
-      <path d="M86 47h68l-8 29H94z" fill="#722f43"/><path d="M93 49h53" stroke="#e9c5a2" stroke-width="3"/>
-      <path d="M108 46l-10-15h-10m43 15 10-15h11" stroke="#262735" stroke-width="2.3" fill="none"/>
-      <path d="M114 58h13v9h-13z" fill="#e7c19d"/>
+    "podium": ("#485473", """
+      <path d="M32 0h37v75H32zm140 0h36v75h-36z" fill="#697896"/>
+      <path d="M0 65h240v10H0z" fill="#29344f"/>
+      <path d="M86 47c3-11 13-17 34-17s32 6 35 17z" fill="#19293d"/>
+      <circle cx="120" cy="20" r="12" fill="#e0ad8b"/>
+      <path d="M111 36l9 8 9-8" fill="#f3e0c7"/>
+      <path d="M79 45h82l-9 30H88z" fill="#813a4b"/>
+      <path d="M79 46h82" stroke="#e7bc90" stroke-width="3"/>
+      <path d="M102 45l-10-13H78m60 13 10-13h14" stroke="#19293d" stroke-width="3" fill="none"/>
+      <path d="M112 56h16v10h-16z" fill="#d6a876"/>
     """),
-    "road": ("dust", """
-      <path d="M0 38q22-17 56 0 48-17 102 2 49-17 82-2v38H0z" fill="#788372"/>
-      <path d="M0 75l106-39h17l72 40z" fill="#c2a37a"/>
-      <path d="M0 49l37-4 25 4m109-4 37-5 32 8" fill="none" stroke="#d2be9b" opacity=".5"/>
-    """ + crowd([(120, 37, "#544f49", .55), (108, 39, "#624341", .65),
-                   (100, 43, "#5f574c", .75), (84, 46, "#7e4542", .95),
-                   (129, 45, "#42545b", .94), (63, 49, "#394c4a", 1.1),
-                   (149, 51, "#713f3e", 1.05)]) + """
-      <path d="M52 44h10v16H51zm93-10h12v8h-12z" fill="#d7c29a"/>
+    "road": ("#e9c78e", """
+      <path d="M0 39q21-17 51-4 40-24 93 3 52-22 96 4v33H0z" fill="#758671"/>
+      <path d="M0 56l75-11 85 3 80 10v17H0z" fill="#536f65"/>
+      <path d="M35 75l75-35h15l87 35z" fill="#d7ae7e"/>
+      <use href="#voter" transform="translate(114 46) scale(.68)" fill="#36494b"/>
+      <use href="#voter" transform="translate(98 53) scale(.95)" fill="#86463f"/>
+      <use href="#voter" transform="translate(135 57) scale(1.04)" fill="#344b61"/>
+      <use href="#voter" transform="translate(71 53) scale(1.15)" fill="#303d48"/>
+      <path d="M63 44h9v15H61zM134 46h8v9h-8z" fill="#edce98"/>
     """),
-    "tents": ("rain", """
-      <path d="M0 40h240v36H0z" fill="#567583"/>
-      <path d="M18 49l25-24 24 24zm41 5 31-30 29 30zm73-2 30-23 29 23zm45 5 23-24 25 24z" fill="#ceae85"/>
-      <path d="M43 25l8 24h16zm47-1 8 30h21zm72 5 8 23h21zm38 4 6 24h19z" fill="#8b6c59"/>
-      <path d="M74 54l11-17 5 17zm70-2 12-13 5 13z" fill="#4b4e50"/>
-      <use href="#ripples" stroke="#d1dbcd" opacity=".66"/>
-      <path d="M24 11l-4 8m33-6-4 8m62-9-4 8m29-5-4 8m41-8-4 8m44-11-4 8m19-1-4 8" stroke="#e6e1d5" opacity=".74"/>
+    "tents": ("#8eaebc", """
+      <path d="M0 42h240v33H0z" fill="#3d6f88"/>
+      <path d="M13 54l37-29 34 29zm53 4 44-37 43 37zm75-4 41-32 40 32z" fill="#e4c89f"/>
+      <path d="M50 25l15 29h19zm60-4 18 37h25zm72 1 15 32h25z" fill="#a47f68"/>
+      <path d="M97 58l11-21 9 21zm72-4 12-18 8 18z" fill="#665764"/>
+      <path d="M0 60h240v15H0z" fill="#4d8297"/>
+      <path d="M9 65h34m16 0h80m28 0h55m-181 5h61m46 0h43" stroke="#a9c5c8" stroke-width="2"/>
+      <path d="M35 8l-9 14m60-13-9 14m65-14-8 14m67-16-8 14m34-4-8 14"
+            stroke="#e4eef0" stroke-width="2.7"/>
     """),
-    "flags": ("cold", """
-      <path d="M0 45h22V25h33v20h9V32h33v13h21V23h26v22h16V29h23v16h16V21h25v24h16v31H0z" fill="#776f6a"/>
-      <path d="M31 31h13m-13 6h13m83-8h10m73 0h10m-10 8h10" stroke="#e2c8a4" opacity=".65"/>
-      <path d="M47 56V13m62 43V16m65 45V12" stroke="#392e30" stroke-width="2"/>
-      <path d="M48 13l31 5v16l-31-5zm62 3 29 4v15l-29-4zm65-4 33 4v17l-33-5z" fill="#a63d3e"/>
-      <path d="M49 19l29 5v5l-29-5zm62 2 27 4v5l-27-4zm65-3 31 4v5l-31-4z" fill="#f3e6cd"/>
-    """ + crowd([(x, y, c, s) for x, y, c, s in [
-        (23, 48, "#3c4546", 1), (45, 52, "#38383e", 1), (68, 48, "#514445", 1.1),
-        (89, 55, "#3c4546", 1), (109, 48, "#3f373e", 1.1), (133, 53, "#49393e", 1),
-        (153, 45, "#364349", 1.2), (176, 54, "#41454b", 1), (193, 49, "#55444c", 1),
-        (213, 53, "#3c4546", 1)] ])),
-    "convoy": ("sea", """
-      <path d="M0 43l37-23 23 18 32-13 42 19 52-27 54 28v31H0z" fill="#718478"/>
-      <path d="M61 76l82-34h24l52 34z" fill="#a38b76"/>
-      <path d="M115 68l45-23" stroke="#dec3a0" stroke-width="1.8" stroke-dasharray="6 5"/>
-    """ + crowd([(30, 41, "#62453d", .85), (47, 44, "#424a45", .88),
-                   (62, 38, "#8a5247", .96), (81, 45, "#454344", .87),
-                   (188, 42, "#734e45", .9), (205, 41, "#42464a", .9),
-                   (222, 45, "#805347", .9)]) + """
-      <use href="#suv" transform="translate(140 42) scale(.58)"/>
-      <use href="#suv" transform="translate(96 52) scale(1.03)"/>
+    "flags": ("#dcbea7", """
+      <path d="M0 49h17V31h27v18h80V32h32v17h52V25h22v24h10v26H0z" fill="#aa8d82"/>
+      <path d="M64 63V11m59 48V7m51 57V15" stroke="#283a4b" stroke-width="3"/>
+      <path d="M64 11l40 5v22l-40-5zm59-4 44 4v22l-44-4zm51 8 41 5v21l-41-5z" fill="#a23b3f"/>
+      <path d="M65 18l38 5v8l-38-5zm59-4 42 4v8l-42-4zm51 8 39 5v7l-39-5z" fill="#f6e9d1"/>
+      <path d="M81 26l4-4 4 5zm60-3 4-5 4 6zm48 7 4-5 4 5z" fill="#386352"/>
+      <use href="#voter" x="35" y="59" fill="#344958"/><use href="#voter" x="66" y="57" fill="#293c50"/>
+      <use href="#voter" x="95" y="61" fill="#68454b"/><use href="#voter" x="128" y="55" fill="#324957"/>
+      <use href="#voter" x="159" y="60" fill="#38475a"/><use href="#voter" x="185" y="57" fill="#6c4651"/>
+      <use href="#voter" x="210" y="61" fill="#314759"/>
     """),
-    "crosses": ("dust", """
-      <path d="M0 48V34h33V21h37v13h30v14h61V20h49v28h30v28H0z" fill="#a28670"/>
-      <path d="M37 26h28m-23 6v14m10-14v14m10-14v14m106-13h34m-28 2v12m11-12v12m11-12v12" stroke="#dfc1a0" stroke-width="2"/>
-      <path d="M62 60V13m89 48V18" stroke="#4d4545" stroke-width="2"/>
-      <path d="M48 13h27v21H48zm89 5h27v21h-27z" fill="#faf0d8"/>
-      <path d="M56 24h11m-5.5-6v12m83-1h11m-5.5-6v12" stroke="#a34142" stroke-width="3"/>
-    """ + crowd([(22, 51, "#64534a", .95), (45, 49, "#4c5a58", 1.1),
-                   (66, 48, "#665749", 1), (90, 47, "#506161", 1.1),
-                   (113, 51, "#756462", 1), (137, 48, "#456267", 1.12),
-                   (159, 54, "#71534d", 1), (181, 47, "#546368", 1),
-                   (202, 50, "#65464d", 1), (222, 52, "#4f6261", 1)])),
-    "race": ("sea", """
-      <path d="M0 31h240v17H0z" fill="#b69c80"/>
-      <path d="M23 30l20-14h50l23 14zM122 30l22-11h48l21 11z" fill="#6a7277"/>
-      <path d="M0 46l240-10v40H0z" fill="#51565a"/>
-      <path d="M0 66l240-16" stroke="#e0d5b8" stroke-width="5"/>
-      <path d="M0 66l240-16" stroke="#ab4948" stroke-dasharray="13 10" stroke-width="5"/>
-      <path d="M54 34h20v6H57zm9 7h8v11h-7zm4 11 20-4 16-8 12-14h15l6 11 14 4 29 1 8 6-24 5-19 6H67z" fill="#25384d"/>
-      <path d="M74 52l45-11 20 1 40 1-25 5-32 4-34 4z" fill="#a53638"/>
-      <path d="M112 37l8-8 9 1 4 5z" fill="#e4ad65"/>
-      <circle cx="80" cy="55" r="9" fill="#272729"/><circle cx="160" cy="52" r="8" fill="#272729"/>
-      <path d="M81 52l-2 6m82-9-2 6" stroke="#99968c" stroke-width="2"/>
+    "convoy": ("#c0d2cb", """
+      <path d="M0 47l34-18 35 8 36-12 32 18 43-19 60 24v27H0z" fill="#739181"/>
+      <path d="M30 75l103-40h18l76 40z" fill="#b09b86"/>
+      <use href="#voter" x="48" y="52" fill="#374e52"/><use href="#voter" x="69" y="56" fill="#8c4942"/>
+      <use href="#voter" x="196" y="51" fill="#344c57"/><use href="#voter" x="218" y="55" fill="#784c48"/>
+      <use href="#suv" transform="translate(115 37) scale(.75)" color="#5a6973"/>
+      <use href="#suv" transform="translate(87 49) scale(1.17)" color="#243848"/>
+    """),
+    "crosses": ("#e5c79e", """
+      <path d="M0 48V30h27V21h43v27h84V26h48v22h38v27H0z" fill="#bd987b"/>
+      <path d="M33 27h30m-22 5v12m13-12v12m108-12h31m-25 3v11m16-11v11" stroke="#f3d7a8" stroke-width="2.5"/>
+      <path d="M72 65V12m87 52V17" stroke="#57484c" stroke-width="3"/>
+      <path d="M48 10h48v29H48zm87 6h48v28h-48z" fill="#fff6e5"/>
+      <path d="M62 25h20m-10-9v18m77-4h20m-10-9v18" stroke="#a33e43" stroke-width="4"/>
+      <use href="#voter" x="33" y="59" fill="#3a5362"/><use href="#voter" x="62" y="59" fill="#654955"/>
+      <use href="#voter" x="94" y="58" fill="#496e70"/><use href="#voter" x="122" y="61" fill="#3b4d62"/>
+      <use href="#voter" x="154" y="59" fill="#755351"/><use href="#voter" x="185" y="61" fill="#446369"/>
+      <use href="#voter" x="212" y="56" fill="#334b60"/>
+    """),
+    "race": ("#b9d1d9", """
+      <path d="M17 37l25-15h57l20 15zm105 0 23-18h56l27 18z" fill="#7b909c"/>
+      <path d="M0 47l240-11v39H0z" fill="#4c5967"/>
+      <path d="M0 74l240-18" stroke="#f1e4c7" stroke-width="8"/>
+      <path d="M0 74l240-18" stroke="#b44143" stroke-width="8" stroke-dasharray="16 13"/>
+      <path d="M44 38h27v9H48zm12 8h12v10H54zm10 9 32-6 20-12 10-14h15l9 14 16 6 40 1 9 8-26 5-14 6H61z"
+            fill="#172a43"/>
+      <path d="M70 55l55-16 31 2 50 3-24 6-45 5-69 5z" fill="#a63a40"/>
+      <path d="M120 35l10-10h10l6 9z" fill="#edb36e"/>
+      <circle cx="85" cy="58" r="12" fill="#1c2330"/><circle cx="177" cy="55" r="11" fill="#1c2330"/>
+      <circle cx="85" cy="58" r="4" fill="#7d8c99"/><circle cx="177" cy="55" r="4" fill="#7d8c99"/>
     """),
 }
 
@@ -178,6 +176,6 @@ def illustration(name, x, y, width, height):
     sky, artwork = SCENES[name]
     return (
         f'<svg x="{x}" y="{y}" width="{width}" height="{height}" '
-        f'viewBox="0 0 240 76" preserveAspectRatio="none">'
-        f'<rect width="240" height="76" fill="url(#sky-{sky})"/>{artwork}</svg>'
+        f'viewBox="0 0 240 75" preserveAspectRatio="none">'
+        f'<rect width="240" height="75" fill="{sky}"/>{artwork}</svg>'
     )

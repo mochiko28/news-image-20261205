@@ -2,11 +2,15 @@
 
 import argparse
 import json
+import math
+import os
 import re
 import subprocess
 import sys
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent
@@ -103,6 +107,11 @@ def validate(land):
             assert any(label.text == number for label in node.findall(".//svg:tspan", SVG)), (
                 f"Missing visible number in {node.get('id')}"
             )
+    pin_circles = [page.find(f".//svg:g[@id='pin-{number}']/svg:circle", SVG) for number in expected]
+    for a, b in combinations(pin_circles, 2):
+        center_a, center_b = ((float(pin.get("cx")), float(pin.get("cy"))) for pin in (a, b))
+        radius = sum(float(pin.get("r")) + float(pin.get("stroke-width")) / 2 for pin in (a, b))
+        assert math.dist(center_a, center_b) >= radius, "Map pins overlap"
 
     for story in stories:
         number = story["id"]
@@ -112,6 +121,26 @@ def validate(land):
         )
         prefix = "brief" if story["tier"] == "brief" else "story"
         panel = page.find(f".//svg:g[@id='{prefix}-{number}']", SVG)
+        labels = {" ".join(node.itertext()): node for node in panel.findall("svg:text", SVG)}
+        assert story["source"] in labels, f"Missing source for story {number}"
+        if story["tier"] == "brief":
+            kicker = panel.find("svg:text", SVG)
+            assert "".join(kicker.itertext()) == f'{story["place"]} · {story["field"]}'.upper(), (
+                f"Incorrect brief kicker for story {number}"
+            )
+            status = labels[story["status"]]
+            assert status.find("svg:tspan", SVG).get("y") == headline.find("svg:tspan", SVG).get("y"), (
+                f"Status is off the headline row for story {number}"
+            )
+        else:
+            assert float(headline.get("font-size")) >= 17, f"Illustrated headline too small for story {number}"
+        why = labels.get("WHY IT MATTERS:")
+        if story["tier"] == "lead" and story.get("why"):
+            assert why is not None and why.get("font-weight") == "bold" and story["why"] in labels, (
+                f"Missing why-it-matters line for story {number}"
+            )
+        else:
+            assert why is None, f"Unexpected why-it-matters line for story {number}"
         rendered_copy = " ".join(label.text for label in panel.findall(".//svg:tspan", SVG))
         context = story.get("date_context")
         assert not context or context in rendered_copy, f"Date context was not rendered for story {number}"
@@ -125,19 +154,26 @@ def validate(land):
     masthead = page.find("svg:text[@id='masthead-counts']", SVG)
     region_count = len({story["region"] for story in stories})
     assert masthead is not None and "".join(masthead.itertext()) == (
-        f"{len(stories)} stories · {region_count} regions · all times UTC"
+        f"{len(stories)} STORIES · {region_count} REGIONS · ALL TIMES UTC"
     ), "Visible masthead counts do not match the data"
     date = page.find("svg:text[@id='masthead-date']", SVG)
-    assert date is not None and "".join(date.itertext()) == data["date"].upper(), "Wrong masthead date"
+    assert date is not None and "".join(date.itertext()) == data["date"], "Wrong masthead date"
+    for stat in numbers:
+        figure = page.find(f".//svg:text[@id='figure-{stat['story_id']}']", SVG)
+        assert figure is not None and "".join(figure.itertext()) == stat["display"], "Wrong displayed figure"
 
     png_signature = b"\x89PNG\r\n\x1a\n"
     assert second[0].startswith(png_signature), "Entry is not a PNG"
     assert len(second[0]) <= MAX_BYTES and dimensions(entry) == (1024, 1024), "Invalid entry size"
     preview = HERE / "out/preview300.png"
     assert second[2].startswith(png_signature) and dimensions(preview) == (300, 300), "Invalid preview"
+    with TemporaryDirectory() as directory:
+        subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
+                       env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
+        assert (Path(directory) / entry.name).read_bytes() == second[0], "main.py changed the entry bytes"
     print(f"Validated {len(stories)} stories, {len(illustrated)} pins and {region_count} regions.")
     print("Date context for review: " + ", ".join(contexts))
-    print(f"Both renders matched byte for byte. Entry: {len(second[0])} bytes at 1024×1024.")
+    print(f"Both renders and the main.py copy matched. Entry: {len(second[0])} bytes at 1024×1024.")
 
 
 if __name__ == "__main__":
