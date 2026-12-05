@@ -22,10 +22,10 @@ LEFT = 12
 RIGHT = PAGE - LEFT
 GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
-LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 238, 137
-CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 400, 244, 152, 85, 6
-BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 715, 16.625, 3
-TIMELINE_TOP, FOOTER_TOP = 924, 974
+LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 228, 127
+CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 390, 244, 178, 79, 5
+BRIEF_TOP, BRIEF_STEP, BRIEF_COLUMNS = 752, 16.625, 3
+TIMELINE_TOP, FOOTER_TOP = 960, 993
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
 MIN_TYPE = 13
@@ -56,36 +56,36 @@ LEAD_COPY = {
 }
 CARD_COPY = {
     4: ("Fort Hood gunman\nNidal Hasan executed", "FIRST SINCE 1961"),
-    5: ("Fujian tunnel fire\nkills 26", "TOLL CONFIRMED SAT"),
-    6: ("China water-cannons\nPhilippine ship", "AT SEA"),
-    7: ("Bitcoin falls\nto $41,400", "NEW LOW"),
+    5: ("Fujian tunnel fire\nkills 26", "26 DEAD"),
+    11: ("Guayaquil floods after\n12+ hours of rain", "83.9 M AT DAM"),
+    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "$41,400 LOW"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "8 HOSTAGES KILLED"),
-    8: ("MI6 chief: 600,000+\nRussian troops killed", "DOHA FORUM"),
+    8: ("MI6 chief: 600,000+\nRussian troops killed", "600,000+ EST."),
     12: ("Floods swamp\nGaza tent camps", "12 CAMPS"),
     15: ("Families flee\nUvira fighting", "3 DAYS"),
 }
 CARD_FACTS = {
-    4: "US Army carried out sentence",
-    5: "Truck fire in Jikeng tunnel",
-    6: "Targeted BRP Teresa Magbanua",
+    4: "Army firing squad in Texas",
+    5: "Jikeng toll confirmed Saturday",
+    11: "Daule River towns on alert",
     7: "Lowest since early 2024",
-    10: "7 attackers dead; BLF claimed attack",
+    10: "BLF claimed the attack",
     8: "Blaise Metreweli gives estimate",
-    12: "Winter rains inundate shelters",
+    12: "Camps house displaced families",
     15: "Burundi reports border crossings",
 }
-KICKER_OVERRIDES = {6: "PHILIPPINES · MARITIME", 7: "GLOBAL · MARKETS"}
+KICKER_OVERRIDES = {7: "GLOBAL · MARKETS", 15: "DR CONGO · REFUGEES"}
 NUMBERS = (
     (1, "123", "Drones · Ukraine"),
     (15, "30,000+", "To Burundi · DR Congo"),
     (12, "4,000+", "In flooded Gaza camps"),
     (2, "1,146,474", "Registered in Gambia"),
-    (8, "1.6m", "Casualties · MI6 est."),
+    (2, "1,773", "Gambia polling stations"),
     (10, "7", "Reko Diq raiders dead"),
 )
 BRIEF_COPY = {
     9: ("Indian tanker Desh Viraat", "\nhit by projectile off Fujairah"),
-    11: ("Guayaquil floods", "after 12+ hours of rain"),
+    6: ("China water-cannons", "Philippine ship"),
     13: ("Machado’s convoy", "pelted"),
     14: ("Hadjar", "takes first F1 pole"),
     16: ("Zaporizhzhia", "Christmas tree: 5 hurt"),
@@ -293,28 +293,35 @@ def story_panel(story, x, y, w, h):
     status = story["status"]
     chip_size = 14 if lead else 13
     status_w = math.ceil(width(status, chip_size, True)) + 12
-    status_y = y + h - 23 if lead else bottom - KICKER_HEIGHT - 22
+    status_h = 20 if lead else 14
+    status_y = y + h - status_h - 3 if lead else y + h - status_h - 1
     badge_y = bottom - KICKER_HEIGHT - badge_h - 2 if lead and story_id != 1 else y + 6
     badge_w = math.ceil(width(badge, badge_size, True)) + 14
     box = w - 20
     # Set the first baseline from the ink top so every headline clears the artwork.
     lines = headline.splitlines()
     first = lines[0]
-    baseline = bottom + HEADLINE_CLEARANCE + .3 - text_metrics(first, headline_size, True, True).top
+    kicker_top = bottom - KICKER_HEIGHT if lead else bottom
+    headline_top = kicker_top + KICKER_HEIGHT + HEADLINE_CLEARANCE + .3
+    baseline = headline_top - text_metrics(first, headline_size, True, True).top
     parts = [
-        f'<g id="story-{story_id}">', rect(x, y, w, h, CARD),
+        f'<g id="story-{story_id}">', rect(x, y, w, h, CARD if lead else WHITE),
         illustration(story["scene"], x, y, w, scene_h, story_id),
-        marker(display_number, x + 21, y + 21, 15, 18, PAPER, NAVY, element_id=f"card-number-{display_number}"),
         chip(badge, x + w - badge_w - 6, badge_y, badge_w, badge_h,
              badge_size, NAVY, WHITE,
              element_id=f"badge-{story_id}"),
-        chip(status, x + w - status_w - 8, status_y, status_w, 20, chip_size, *STATUSES[status],
+        chip(status, x + w - status_w - 8, status_y, status_w, status_h, chip_size, *STATUSES[status],
              element_id=f"status-{story_id}"),
-        f'<g id="kicker-{story_id}">', rect(x, bottom - KICKER_HEIGHT, w, KICKER_HEIGHT, "#29343e"),
-        text(x + 10, bottom - 4, story_kicker(story), size=15, box=box, bold=True, fill=GOLD),
+        f'<g id="kicker-{story_id}">',
+        rect(x, kicker_top, w, KICKER_HEIGHT, "#29343e" if lead else "#eee3d1"),
+        text(x + (10 if lead else 30), kicker_top + 14, story_kicker(story), size=15,
+             box=box if lead else w - 38, bold=True, fill=GOLD if lead else NAVY),
         '</g>',
+        (marker(display_number, x + 21, y + 21, 15, 18, PAPER, NAVY, element_id=f"card-number-{display_number}")
+         if lead else marker(display_number, x + 16, kicker_top + 9, 8.5, 13, NAVY, WHITE,
+                             element_id=f"card-number-{display_number}")),
         text(x + 10, baseline, headline, size=headline_size, box=box, lines=2, step=headline_step,
-             bold=True, serif=True, fill=WHITE, element_id=f"headline-{story_id}"),
+             bold=True, serif=True, fill=WHITE if lead else NAVY, element_id=f"headline-{story_id}"),
     ]
     if lead:
         parts.extend([
@@ -323,9 +330,12 @@ def story_panel(story, x, y, w, h):
                  fill="#d8dedf", element_id=f"source-{story_id}"),
         ])
     else:
-        fact_y = baseline + (len(lines) - 1) * headline_step + 18.25
-        parts.append(text(x + 10, fact_y, fact, size=14 if story_id == 10 else 15, box=w - 16,
-                          fill="#d8dedf", element_id=f"fact-{story_id}"))
+        fact_y = baseline + (len(lines) - 1) * headline_step + 17.9
+        parts.extend([
+            text(x + 10, fact_y, fact, size=15, box=box, fill=NAVY, element_id=f"fact-{story_id}"),
+            text(x + 10, y + h - 4, story["source"], size=13, box=box - status_w - 4,
+                 fill=MUTED, element_id=f"source-{story_id}"),
+        ])
     parts.append("</g>")
     return "".join(parts)
 
@@ -379,19 +389,19 @@ def brief_panel(stories):
 
 
 def timeline_panel(timeline):
-    parts = ['<g id="timeline">', rect(LEFT, TIMELINE_TOP, RIGHT - LEFT, 49, "#eee3d1"),
-             text(LEFT + 8, TIMELINE_TOP + 14, "THE DAY IN UTC", size=15, box=150, bold=True, fill=ACCENT)]
+    parts = ['<g id="timeline">', rect(LEFT, TIMELINE_TOP, RIGHT - LEFT, FOOTER_TOP - TIMELINE_TOP, "#eee3d1"),
+             text(LEFT + 8, TIMELINE_TOP + 13, "THE DAY\nIN UTC", size=15, box=82, lines=2, bold=True, fill=ACCENT)]
     for index, (item, story_id) in enumerate(zip(timeline, TIMELINE_STORIES, strict=True)):
         row, col = divmod(index, 4)
-        x = LEFT + 8 + 250 * col
-        y = TIMELINE_TOP + 28 + row * 17
+        x = LEFT + 95 + 225 * col
+        y = TIMELINE_TOP + 12.2 + row * 16.4
         parts.append(f'<g id="timeline-{index + 1}">')
         if story_id is not None:
             parts.append(marker(STORY_NUMBERS[story_id], x + 9, y - 5, 8.5, 15, NAVY, WHITE))
         offset = 21 if story_id is not None else 0
         parts.extend([
             text(x + offset, y, item["utc"], size=15, box=41, bold=True, fill=ACCENT),
-            text(x + offset + 46, y, item["label"], size=14, box=200 - offset, fill=MUTED),
+            text(x + offset + 44, y, item["label"], size=14, box=176 - offset, fill=MUTED),
             "</g>",
         ])
     parts.append("</g>")
@@ -402,12 +412,11 @@ def footer_panel(data):
     excluded = " · ".join(f'{item["text"]} ({item["true_date"]})' for item in data["excluded"])
     copy = f"Happened or first reported Sat 5 Dec worldwide. Excluded · {excluded}"
     return "".join([
-        '<g id="footer">', line(LEFT, FOOTER_TOP, RIGHT, FOOTER_TOP, ACCENT),
-        text(LEFT, 987, data["outcomes"], size=14, box=RIGHT - LEFT, bold=True, element_id="outcomes"),
-        text(LEFT, 1003, "DATE CHECK", size=14, box=105, bold=True, fill=MUTED,
+        '<g id="footer">', line(LEFT, FOOTER_TOP, RIGHT, FOOTER_TOP, ACCENT, 1),
+        text(LEFT, 1004.9, "DATE CHECK", size=14, box=105, bold=True, fill=MUTED,
              element_id="date-check-heading"),
-        text(LEFT + 108, 1003, copy, size=14, box=RIGHT - LEFT - 108, fill=MUTED, element_id="date-check"),
-        text(LEFT, 1019, SOURCES, size=14, box=RIGHT - LEFT, fill=MUTED, element_id="sources"),
+        text(LEFT + 108, 1004.9, copy, size=14, box=RIGHT - LEFT - 108, fill=MUTED, element_id="date-check"),
+        text(LEFT, 1021, SOURCES, size=14, box=RIGHT - LEFT, fill=MUTED, element_id="sources"),
         "</g>",
     ])
 
@@ -417,7 +426,6 @@ def lint_copy(data):
               for story in data["stories"] for field in ("headline", "fact", "why_it_matters") if field in story]
     fields.extend(("masthead deck", value) for value in data["deck"])
     fields.extend(("timeline", item["label"]) for item in data["timeline"])
-    fields.append(("outcomes", data["outcomes"]))
     hits = [f"{label}: {match[0]!r}" for label, value in fields for match in PREVIEW.finditer(value)]
     if hits:
         raise ValueError("Preview wording: " + ", ".join(hits))

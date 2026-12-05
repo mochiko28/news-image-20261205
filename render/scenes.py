@@ -286,8 +286,10 @@ def bitcoin():
     """
     subject = f"""
       {gradient("metal", "#fff4b2", "#e9ac43", "#d18034", "#f3c969", axis='x2=".68" y2="1"')}
-      <path d="m129 15 19 5 16 13 13-4 19 15 13 1 21 17-1-12 12 18-22-3 10-4"
-            fill="#f1665e" stroke="#862f46" stroke-width="2" stroke-linejoin="round"/>
+      <path d="m130 24 18 7 16 13 13-4 19 25" fill="none" stroke="#f1665e" stroke-width="4"
+            stroke-linejoin="round"/>
+      <path d="m196 65 15-12 8 2 12-15m-10 4 10-4-2 11" fill="none" stroke="#81d2ac" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round"/>
       <ellipse cx="92" cy="36" rx="37" ry="31" fill="#7d4627" stroke="#2c2935" stroke-width="2"/>
       <path d="M57 44q11 30 58 14m-55-8q10 18 33 16" fill="none" stroke="#cf8438" stroke-width="2"/>
       <circle cx="88" cy="33" r="31" fill="url(#@metal)" stroke="#f5d16b" stroke-width="2.4"/>
@@ -306,33 +308,28 @@ def bitcoin():
 
 def podium():
     stage = """
-      <path d="M0 0H244V68H0Z" fill="#202f53"/>
-      <path d="M9 0h14v61H9Zm23 0h6v61h-6Zm181 0h5v61h-5Zm13 0h12v61h-12Z" fill="#394b72"/>
-      <path d="M30 2h181v51H30Z" fill="#141f3a" stroke="#837a9e" stroke-width="2"/>
-      <path d="M35 6h171v42H35Z" fill="#4b5489"/>
-      <path d="m38 8 27 36m-14-38 27 38m29-38 25 38m-14-38 25 38m-11-38 26 38m-13-38 25 38m-11-38 25 38"
-            stroke="#7780b3" stroke-width="2.5" stroke-opacity=".53"/>
-      <path d="M0 61h244v24H0Z" fill="#222b43"/>
-      <path d="M0 67h244m-244 5h244" stroke="#73708d" stroke-width="1.5"/>
+      <path d="M0 0H244V68H0Z" fill="#222c4a"/>
+      <path d="M4 0h6v64H4ZM147 0h8v64h-8ZM224 0h8v64h-8Z" fill="#464873"/>
+      <path d="M0 65h244v14H0Z" fill="#342e49"/>
+      <path d="M0 69h244m-244 6h244" stroke="#a18a9b" stroke-width="1.5"/>
     """
     subject = f"""
-      {gradient("wood", "#a27680", "#364668", "#202b49", axis='x2=".8" y2="1"')}
-      <path d="M158 20v45m33-44v44" stroke="#dabc98" stroke-width="1.7"/>
-      <path d="M159 21q12 4 22-1v22q-11 5-22 0Z" fill="#852954"/>
-      <path d="M159 21q4 3 8 2l-1 2 2 2-2 2 2 2-2 2 2 2-2 2 2 2-2 2 2 3q-4 0-9-2Z" fill="#fff0da"/>
-      <path d="M192 23q12 4 22-1v22q-11 5-22 0Z" fill="#344e8d"/>
-      <path d="m192 24 22 18m0-19-22 19m0-10q11 4 22 0m-11-10v23"
-            stroke="#e7d7d3" stroke-width="2.4" fill="none"/>
-      <path d="M192 32q11 4 22 0m-11-10v23" stroke="#a45062" stroke-width="1.4"/>
-      <path d="M55 66l9-32h57l13 32Z" fill="url(#@wood)" stroke="#222a45" stroke-width="2"/>
-      <path d="m62 34 14-10h34l16 10-9 7H64Z" fill="#ba93a4"/>
-      <path d="M64 41h53l-6 25H61Z" fill="#52658b"/>
-      <path d="m117 41 9-7 8 32h-23Z" fill="#283756"/>
-      <path d="M74 42h31l-2 7H73Z" fill="#172b47"/>
-      <path d="M81 31V18l-8-7m29 20V18l9-8" fill="none" stroke="#232640" stroke-width="2.3"/>
-      <path d="m70 10 5 3m34 0 5-4" stroke="#ece8ec" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M78 55h18m-18 4h13" stroke="#f2d2b3" stroke-width="1.8"/>
-      <path d="m88 48 3 3-3 3-3-3Z" fill="#e5c2b0"/>
+      {gradient("screen", "#1e3764", "#405c91", "#8076ad", axis='x2="1" y2="1"')}
+      <path d="M13 19h136v44H13Z" fill="#172439" stroke="#b3a2c2" stroke-width="2"/>
+      <path d="M17 23h128v36H17Z" fill="url(#@screen)"/>
+      <path d="M24 53q28-31 59-16t54 8M22 47q27-23 56-17t59 8M61 53h68m-45 3h34"
+            fill="none" stroke="#b0bbec" stroke-opacity=".55" stroke-width="1.4"/>
+      <path d="M8 4h118v21H8Z" fill="#802847" stroke="#b96a81"/>
+      <text font-size="15" font-weight="bold" fill="#fff2de"><tspan x="17" y="20">DOHA FORUM</tspan></text>
+      <path d="M157 54q4-15 15-17h13q13 4 15 17Z" fill="#6b344f" stroke="#211f3c" stroke-width="1.5"/>
+      <path d="m174 35 4 6 6-5 3 7-8 9-9-10Z" fill="#edd5c5"/>
+      <ellipse cx="180" cy="29" rx="8" ry="10" fill="#e5b8a0"/>
+      <path d="M171 29q-2-11 8-12 9 0 10 10l-5-5-7 2-3 7-2 5Z" fill="#524047"/>
+      <path d="m151 50 12-6h38l9 6-4 6h-51Z" fill="#dbc3a7"/>
+      <path d="M153 52h54l-4 22h-46Z" fill="#364466" stroke="#222a45" stroke-width="1.5"/>
+      <path d="M164 49V39l-9-6m42 16V38l9-5" fill="none" stroke="#1a223b" stroke-width="2.2"/>
+      <path d="m152 32 5 3m47 0 5-3" stroke="#ece8ec" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="m180 58 4 4-4 4-4-4Z" fill="#edd5c5"/>
     """
     return Scene(("#252d53", "#50547b"), stage, subject)
 
@@ -371,6 +368,26 @@ def mine():
       </g>
     """
     return Scene(("#ab796e", "#f0c994"), hills, subject)
+
+
+def guayaquil():
+    background = """
+      <path d="M0 41V23h24v10h19V18h20v20h21V28h32v13h43V23h27v17h20V27h38v52H0Z" fill="#637e95"/>
+      <path d="M0 54q63-12 121-4 63-5 123-1v30H0Z" fill="#456f86"/>
+    """
+    subject = """
+      <path d="M27 60V39l25-15 31 14v24z" fill="#c09c82"/>
+      <path d="m20 39 30-21 38 20-12 6-25-14-24 16z" fill="#845c68"/>
+      <path d="M87 65V34l37-23 41 21v32z" fill="#eac499"/>
+      <path d="m124 14 41 18v32h-35Z" fill="#ac8e89"/>
+      <path d="m79 35 44-28 51 26-12 6-38-22-37 26Z" fill="#704d66"/>
+      <path d="M38 43h10v19H38zm22-1h12v20H60zm39-5h12v21H99zm38-1h15v18h-15zm-22 10h12v18h-12z" fill="#53627b"/>
+      <path d="M0 58q44-10 76-2l31 5 78-11 59 4v25H0Z" fill="#6b9aac"/>
+      <path d="m0 71 91-8-18 9-73 4zm99 0 37-5 51 2-53 11-37-2zm77-11 46-7 22 5-14 5z" fill="#a8bcc1"/>
+      <path d="m19 18-8 14m42-12-9 17m49-24-8 15m76-16-8 14m57-9-9 17m35-11-8 15"
+            stroke="#bfced0" stroke-width="2" opacity=".8"/>
+    """
+    return Scene(("#3b5477", "#b6b5a7"), background, subject)
 
 
 def tent(color, light, dark):
@@ -425,36 +442,31 @@ def traveler(jacket, trousers, bundle):
 
 def road():
     background = """
-      <path d="M0 32 35 15l24 6 30-13 31 8 31 1 42-10 51 13v65H0Z" fill="#839479"/>
-      <path d="M0 44 28 26l37 4 28-7 48 12 103-14v64H0Z" fill="#627e70"/>
-      <path d="M140 36q49-6 104-8v34l-86-10Z" fill="#78a9a5"/>
-      <path d="M165 40h28m5 5h37m-35 6h42" stroke="#cad7b1" stroke-width="1.2" fill="none"/>
-      <path d="M0 85 57 58l88-10 46-11 16 6-45 17-36 25Z" fill="#cfac7c"/>
-      <path d="M36 82 86 64l75-13-54 16-51 17Zm133-29 27-13 6 2-24 11Z" fill="#e6c595"/>
-      <path d="M0 58l15-9 41-4-21 16-35 7Z" fill="#536e5a"/>
-      <path d="m211 55 33 6v24H172Z" fill="#547769"/>
+      <path d="M0 32 32 15l29 6 24-13 32 13 39 1 35-12 53 13v56H0Z" fill="#758c76"/>
+      <path d="M0 41 28 26l36 3 29-7 52 14 99-13v56H0Z" fill="#527465"/>
+      <path d="M128 37q64-9 116-7v38l-98-11Z" fill="#74a6ad"/>
+      <path d="M162 37h30m-49 5h53m3 10h45m-64 5h58" stroke="#d0dfca" stroke-width="1.6" fill="none"/>
+      <path d="M0 76q56-26 103-25t74-8l26 2-50 18-55 16H0Z" fill="#dab586"/>
+      <path d="M32 79q51-14 82-18l47-11m-6 11 32-12" stroke="#f0cc9a" stroke-width="2.3" fill="none"/>
+      <path d="M244 63q-23-8-56-9l-33 9-34 16h123Z" fill="#446754"/>
     """
     people = "".join(place(x, y, s, traveler(*colors)) for x, y, s, colors in (
-        (163, 32, .32, ("#58667c", "#354c56", "#ad865f")), (142, 27, .44, ("#815a61", "#3f4f59", "#d4ab78")),
-        (119, 24, .56, ("#526f78", "#354654", "#b8865b")), (88, 17, .72, ("#ae6350", "#50566a", "#8d9a72")),
-        (56, 2, 1.02, ("#47726f", "#3e4d60", "#b78254"))))
+        (150, 25, .36, ("#756386", "#314a52", "#d7a06e")), (125, 24, .46, ("#926657", "#3f4f59", "#dfbc84")),
+        (97, 20, .59, ("#426278", "#354654", "#cd935e")), (63, 17, .74, ("#9d4c49", "#50566a", "#9b9c71")),
+        (22, 6, 1.05, ("#437d78", "#3e4d60", "#bd884c"))))
     subject = f"""
-      <path d="M168 53V30h5v23m46-2V29h5v22M165 31h62v-6h-62Z" fill="#44595a"/>
-      <path d="m166 25 10-10h42l11 10Z" fill="#8f655d"/>
-      <path d="M175 21h44m-7-4h-31" stroke="#cd9e77" fill="none"/>
-      <path d="M200 50V31h18v19Z" fill="#7d8270"/>
-      <path d="M203 34h12v9h-12Z" fill="#e5d9a8"/>
-      <path d="M170 46l27-4" stroke="#efdfb1" stroke-width="3"/>
-      <path d="M170 46l27-4" stroke="#a7594d" stroke-width="3" stroke-dasharray="4 4"/>
+      <path d="M172 49l-9 7m45-7-17 7" stroke="#614c3c" stroke-width="2.4"/>
+      <path d="M179 41v23m49-23v23" stroke="#594333" stroke-width="3"/>
+      <path d="M166 31h67l9 10-9 10h-67Z" fill="#365a58" stroke="#eee0b0" stroke-width="1.5"/>
+      <text font-size="15" font-weight="bold" fill="#fff4d6"><tspan x="172" y="46">BURUNDI</tspan></text>
       {people}
-      <path d="M40 66h29m7-3h20m-75 4h11" stroke="#f1d29c" stroke-opacity=".57" fill="none"/>
     """
     return Scene(("#82a89b", "#efd5a0"), background, subject)
 
 
 SCENES = {
     draw.__name__: draw() for draw in
-    (dam, marbles, intercept, gate, tunnel, water_cannon, bitcoin, mine, podium, tents, road)
+    (dam, marbles, intercept, gate, tunnel, water_cannon, bitcoin, mine, podium, guayaquil, tents, road)
 }
 
 

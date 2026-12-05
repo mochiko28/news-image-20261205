@@ -17,7 +17,7 @@ from build import (
     BRIEF_COLUMNS, BRIEF_COPY, BRIEF_STEP, BRIEF_TOP, CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP,
     CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NUMBERS_TOP, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES, TIMELINE_TOP,
+    MUTED, NAVY, NUMBERS_TOP, PAGE, PREVIEW, REGION_TAGS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES, TIMELINE_TOP,
     brief_columns, lint_copy, story_kicker, text_metrics,
 )
 
@@ -28,21 +28,18 @@ TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 LEAD_IDS = (1, 2, 3)
-CARD_IDS = (4, 5, 6, 7, 10, 8, 12, 15)
+CARD_IDS = (4, 5, 11, 7, 10, 8, 12, 15)
 TIMELINE = (
-    "03:00 Zaporizhzhia plant repair truce",
+    "03:00 Zaporizhzhia repair truce",
     "04:39 Riyadh missile downed",
     "07:08 Fujian toll confirmed",
     "08:00 Gambia polls open",
-    "13:05 Bitcoin falls to $41,400",
+    "13:05 Bitcoin hits a low",
     "14:00 Rome march",
     "17:00 Gambia polls close",
     "19:17 Hasan executed",
 )
-DECK = "Russian barrage hits Ukraine · Gambians vote by marble · Nidal Hasan executed · Bitcoin slides"
-OUTCOMES = (
-    "Hasan executed · Reko Diq siege ends · Gambia count under way · Bitcoin rebounds near $44,600"
-)
+DECK = "Russian barrage hits Ukraine · Gambians vote by marble · Nidal Hasan executed · Bitcoin slides, then rebounds"
 FIGURE = re.compile(r"(?<![\w,.])(?:[~€$])?\d+(?:[,.–:]\d+)*(?:[a-zA-Z%+]+)?(?!\w)")
 CALENDAR_DATE = re.compile(r"\b(?:\d+–)?\d+ Dec(?:ember)?(?: \d{4})?\b", re.IGNORECASE)
 OUTPUTS = (ROOT / "entry.png", *(HERE / "out" / name for name in ("page.svg", "preview300.png", "preview512.png")))
@@ -92,7 +89,7 @@ def visible_text(node):
 
 
 def figures(node):
-    return FIGURE.findall(CALENDAR_DATE.sub("", visible_text(node)))
+    return [value.removeprefix("~") for value in FIGURE.findall(CALENDAR_DATE.sub("", visible_text(node)))]
 
 
 def validate_figures(page):
@@ -117,11 +114,14 @@ def validate_figures(page):
 
 def text_boxes(panel):
     """Measure each line or mixed-weight span with room for its cap height."""
+    scene_origins = {label: (float(scene.get("x")), float(scene.get("y")))
+                     for scene in panel.findall(".//svg:svg", SVG) for label in scene.findall(".//svg:text", SVG)}
     for label in panel.findall(".//svg:text", SVG):
         assert label.get("transform") is None, "Text must use full-size fonts"
+        offset_x, offset_y = scene_origins.get(label, (0, 0))
         for span in label.findall("svg:tspan", SVG):
             copy = visible_text(span)
-            x, y = float(span.get("x")), float(span.get("y"))
+            x, y = float(span.get("x")) + offset_x, float(span.get("y")) + offset_y
             size = float(span.get("font-size", label.get("font-size")))
             metrics = text_metrics(copy, size, bold=span.get("font-weight", label.get("font-weight")) == "bold",
                                    serif=label.get("font-family") == "FreeSerif")
@@ -155,7 +155,7 @@ def validate_data(data):
     assert not {18, 21} & set(ids), "An excluded brief remains in the issue"
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
-    assert " · ".join(data["deck"]) == DECK and data["outcomes"] == OUTCOMES, "Wrong masthead or outcomes data"
+    assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"
     for story in stories:
         number, utc = story["id"], story["utc"]
         has_location = "lat" in story or "lon" in story
@@ -197,6 +197,7 @@ def validate_data(data):
     for field in ("scene", "badge"):
         assert len({story[field] for story in illustrated}) == 11, f"Duplicate illustrated-story {field}"
     assert len({story["region"] for story in illustrated}) >= 5
+    assert sum(story["region"] == "Americas" for story in illustrated) >= 2
     assert len({story["field"] for story in illustrated}) >= 6
     lint_copy(data)
     return indexed
@@ -225,8 +226,9 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     assert rect_bounds(clip[0]) == Bounds(0, w, 0, scene_h), f"Wrong scene clip for {number}"
     paint = by_id(scene, f"{scene_id}-paint")
     clipped = scene.find(f'svg:g[@clip-path="url(#{scene_id}-clip)"]', SVG)
-    assert clipped.find(f'svg:g[@filter="url(#{scene_id}-paint)"]', SVG) is not None, f"Missing clipped paint for {number}"
-    assert scene.find(".//svg:text", SVG) is None, f"Filter would affect text for story {number}"
+    painted = clipped.find(f'svg:g[@filter="url(#{scene_id}-paint)"]', SVG)
+    assert painted is not None, f"Missing clipped paint for {number}"
+    assert painted.find(".//svg:text", SVG) is None, f"Filter would affect text for story {number}"
     noise = paint.find("svg:feTurbulence", SVG)
     assert noise.get("type") == "fractalNoise" and float(noise.get("baseFrequency")) <= .04
     assert int(noise.get("seed")) == number
@@ -251,37 +253,50 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     fact = by_id(panel, f"fact-{number}")
     assert visible_text(fact) == (copy[1] if lead else CARD_FACTS[number]) and len(fact) == 1
     fact_size = float(fact.get("font-size"))
-    assert fact_size >= (16 if lead else 14)
+    assert fact_size >= (16 if lead else 15)
     assert float(fact[0].get("y")) > float(headline[-1].get("y")), f"Story {number} fact must sit below its headline"
-    if lead:
-        source = by_id(panel, f"source-{number}")
-        assert visible_text(source) == story["source"] and float(source.get("font-size")) >= 14 and len(source) == 1
+    if not lead:
+        assert fact.get("fill") == NAVY
+    source = by_id(panel, f"source-{number}")
+    assert visible_text(source) == story["source"] and float(source.get("font-size")) >= (14 if lead else MIN_TYPE)
+    assert len(source) == 1
+    text_area = Bounds(x, x + w, scene_box.bottom, y + h)
+    kicker = by_id(panel, f"kicker-{number}")
+    band, kicker_label = validate_chip(kicker, story_kicker(story), 15, scene_box if lead else text_area)
+    assert visible_text(kicker_label).isupper() and len(kicker_label) == 1
+    kicker_top = scene_box.bottom - KICKER_HEIGHT if lead else scene_box.bottom
+    assert band == Bounds(x, x + w, kicker_top, kicker_top + KICKER_HEIGHT)
     obstacles = [
-        validate_chip(by_id(panel, f"card-number-{display_number}"), str(display_number), 18, scene_box),
+        validate_chip(by_id(panel, f"card-number-{display_number}"), str(display_number), 18 if lead else MIN_TYPE,
+                      scene_box if lead else band),
         validate_chip(by_id(panel, f"badge-{number}"), badge, 17 if lead else 15, scene_box),
         validate_chip(by_id(panel, f"status-{number}"), story["status"], 14 if lead else MIN_TYPE,
-                      panel_box if lead else scene_box),
+                      text_area),
     ]
     for (a, _), (b, _) in combinations(obstacles, 2):
         assert not a.overlaps(b), f"Story {number} chips overlap"
     badge_box, status_box = obstacles[1][0], obstacles[2][0]
+    assert not band.overlaps(badge_box) and not band.overlaps(status_box), f"Story {number} kicker overlaps a chip"
     assert max(badge_box.vertical_gap(status_box), badge_box.horizontal_gap(status_box)) >= 2, (
         f"Story {number} figure badge and status chip need 2px clearance"
     )
-    on_scene = {label for _, label in (obstacles[:2] if lead else obstacles)}
-    kicker = by_id(panel, f"kicker-{number}")
-    band, label = validate_chip(kicker, story_kicker(story), 14, scene_box)
-    assert visible_text(label).isupper() and len(label) == 1
-    assert band == Bounds(x, x + w, scene_box.bottom - KICKER_HEIGHT, scene_box.bottom)
-    assert not any(band.overlaps(obstacle) for obstacle, _ in obstacles), f"Story {number} kicker overlaps a chip"
-    on_scene.add(label)
+    source_box = next(box for label, _, box in text_boxes(panel) if label is source)
+    assert source_box.horizontal_gap(status_box) >= 2 and source_box.vertical_gap(status_box) < 0, (
+        f"Story {number} source must sit alongside its status"
+    )
+    on_scene = set(scene.findall(".//svg:text", SVG))
+    on_scene.add(obstacles[1][1])
+    if lead:
+        on_scene.update((obstacles[0][1], kicker_label))
     boxes = list(text_boxes(panel))
     for label, text, box in boxes:
         assert panel_box.contains(box), f"Story {number} text {text!r} outside its card"
-        assert label in on_scene or not box.overlaps(scene_box), f"Story {number} scene intersects {text!r}"
+        assert scene_box.contains(box) if label in on_scene else not box.overlaps(scene_box), (
+            f"Story {number} art boundary intersects {text!r}"
+        )
         for obstacle, own_label in obstacles:
             assert label is own_label or not box.overlaps(obstacle), f"Story {number} chip intersects {text!r}"
-    clearance = min(box.top - scene_box.bottom for label, _, box in boxes if label is headline)
+    clearance = min(box.top - max(scene_box.bottom, band.bottom) for label, _, box in boxes if label is headline)
     assert clearance >= HEADLINE_CLEARANCE, f"Story {number} headline clearance is {clearance:.2f}px"
     return clearance
 
@@ -352,9 +367,7 @@ def validate_issue_copy(page, data):
         else:
             display_number = (LEAD_IDS + CARD_IDS).index(story_id) + 1
             assert marker is not None and visible_text(marker) == str(display_number)
-    outcomes = by_id(page, "outcomes")
-    assert len(outcomes) == 1 and visible_text(outcomes) == OUTCOMES and outcomes.get("font-weight") == "bold"
-    assert float(outcomes.get("font-size")) >= 14
+    assert page.find(".//*[@id='outcomes']") is None
     assert visible_text(by_id(page, "date-check-heading")) == "DATE CHECK"
     date_check = visible_text(by_id(page, "date-check"))
     assert date_check.startswith(data["date_check"])

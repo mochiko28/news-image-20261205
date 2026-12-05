@@ -4,7 +4,7 @@
     "Russian barrage hits Ukraine",
     "Gambians vote by marble",
     "Nidal Hasan executed",
-    "Bitcoin slides"
+    "Bitcoin slides, then rebounds"
   ],
   "stories": [
     {
@@ -35,7 +35,7 @@
       "field": "Election",
       "headline": "Gambians vote by marble",
       "headline_break": 2,
-      "fact": "Polls closed ~17:00 UTC; marble count under way. 1,146,474 registered, 7 candidates. The official result timetable lists Sunday.",
+      "fact": "Polls closed ~17:00 UTC; marble count under way. 1,146,474 registered, 1,773 polling stations, 7 candidates. The official result timetable lists Sunday.",
       "why_it_matters": "Barrow seeks a third term.",
       "status": "CONFIRMED",
       "source": "AFP · Al Jazeera",
@@ -76,7 +76,7 @@
       "fact": "US military’s first since 1961, by firing squad at 19:17 UTC. Supreme Court denied final stay.",
       "badge": "FIRST SINCE 1961",
       "status": "CONFIRMED",
-      "source": "US Army via FOX 7 Austin",
+      "source": "US Army via FOX 7",
       "scene": "gate",
       "utc": "19:17",
       "lat": 31.14,
@@ -91,7 +91,7 @@
       "field": "Transport",
       "headline": "Fujian tunnel fire kills 26",
       "fact": "Truck fire in Jikeng tunnel, Fuding, started Fri 4 Dec. Xinhua confirmed 26 dead Saturday. Driver held.",
-      "badge": "TOLL CONFIRMED SAT",
+      "badge": "26 DEAD",
       "status": "OFFICIAL",
       "source": "Xinhua · Reuters",
       "lat": 27.3,
@@ -103,7 +103,7 @@
     },
     {
       "id": 6,
-      "tier": "card",
+      "tier": "brief",
       "date": "2026-12-05",
       "place": "Luzon Strait",
       "region": "Asia",
@@ -127,9 +127,9 @@
       "place": "Markets",
       "region": "Global",
       "field": "",
-      "headline": "Bitcoin falls to $41,400",
-      "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. Back near $44,600 by evening (CoinDesk).",
-      "badge": "NEW LOW",
+      "headline": "Bitcoin hits $41,400, rebounds to ~$44,600",
+      "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. CoinDesk reported the rebound near $44,600 at 17:56 UTC.",
+      "badge": "$41,400 LOW",
       "status": "CONFIRMED",
       "source": "Reuters · CoinDesk",
       "scene": "bitcoin",
@@ -144,7 +144,7 @@
       "field": "Diplomacy",
       "headline": "MI6 chief: 600,000+ Russian troops killed",
       "fact": "MI6: 600,000+ dead, 1.6m casualties.",
-      "badge": "DOHA FORUM",
+      "badge": "600,000+ EST.",
       "status": "CONFIRMED",
       "source": "WaPo/AP · CNN",
       "lat": 25.29,
@@ -189,7 +189,7 @@
     },
     {
       "id": 11,
-      "tier": "brief",
+      "tier": "card",
       "date": "2026-12-05",
       "place": "Ecuador",
       "region": "Americas",
@@ -201,7 +201,7 @@
       "utc_note": "Daytime 5 Dec",
       "fact": "Daule-Peripa dam at 83.9 of 85 m. Daule River towns on maximum watch.",
       "scene": "guayaquil",
-      "badge": "dam near full",
+      "badge": "83.9 M AT DAM",
       "lat": -2.17,
       "lon": -79.92
     },
@@ -642,7 +642,7 @@
   "timeline": [
     {
       "utc": "03:00",
-      "label": "Zaporizhzhia plant repair truce"
+      "label": "Zaporizhzhia repair truce"
     },
     {
       "utc": "04:39",
@@ -658,7 +658,7 @@
     },
     {
       "utc": "13:05",
-      "label": "Bitcoin falls to $41,400"
+      "label": "Bitcoin hits a low"
     },
     {
       "utc": "14:00",
@@ -687,6 +687,5 @@
       "true_date": "4 Dec"
     }
   ],
-  "date_check": "Happened or first reported Sat 5 Dec worldwide.",
-  "outcomes": "Hasan executed · Reko Diq siege ends · Gambia count under way · Bitcoin rebounds near $44,600"
+  "date_check": "Happened or first reported Sat 5 Dec worldwide."
 }
