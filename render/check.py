@@ -27,6 +27,7 @@ EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
 ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
 LEAD_IDS = (1, 2, 3)
 CARD_IDS = (4, 5, 6, 7, 10, 11, 12, 15)
+CRISP_SCENES = {"gate", "mine", "guayaquil", "tents", "road"}
 TIMELINE = (
     "03:00 Nuclear plant truce",
     "04:39 Riyadh missile downed",
@@ -174,7 +175,7 @@ def validate_chip(chip, copy, size, boundary):
     return bounds, label
 
 
-def validate_story_panel(panel, story, expected_panel, lead):
+def validate_story_panel(panel, story, display_number, expected_panel, lead):
     number = story["id"]
     w, h, scene_h = (LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE) if lead else (CARD_WIDTH, CARD_HEIGHT, CARD_SCENE)
     x, y = expected_panel
@@ -192,10 +193,18 @@ def validate_story_panel(panel, story, expected_panel, lead):
     assert scene.find(".//svg:text", SVG) is None, f"Filter would affect text for story {number}"
     noise = paint.find("svg:feTurbulence", SVG)
     assert noise.get("type") == "fractalNoise" and float(noise.get("baseFrequency")) <= .04
-    assert int(noise.get("seed")) == number and float(paint.find("svg:feDisplacementMap", SVG).get("scale")) == 6
+    assert int(noise.get("seed")) == number
+    assert 0 < float(paint.find("svg:feDisplacementMap", SVG).get("scale")) <= 3
     for primitive in ("feGaussianBlur", "feDiffuseLighting", "feComponentTransfer"):
         assert paint.find(f"svg:{primitive}", SVG) is not None, f"Scene {number} misses {primitive}"
-    assert all(channel.get("type") == "discrete" for channel in paint.find("svg:feComponentTransfer", SVG))
+    channels = paint.find("svg:feComponentTransfer", SVG)
+    assert len(channels) == 3 and all(
+        channel.get("type") == "discrete" and 10 <= len(channel.get("tableValues").split()) <= 12
+        for channel in channels
+    ), f"Wrong posterization for scene {number}"
+    if story["scene"] in CRISP_SCENES:
+        subjects = clipped.find('svg:g[@class="scene-subjects"]', SVG)
+        assert subjects is not None and len(subjects) and subjects.get("filter") is None
 
     headline = by_id(panel, f"headline-{number}")
     copy = LEAD_COPY[number] if lead else CARD_COPY[number]
@@ -211,7 +220,7 @@ def validate_story_panel(panel, story, expected_panel, lead):
         source = by_id(panel, f"source-{number}")
         assert visible_text(source) == story["source"] and float(source.get("font-size")) >= 14 and len(source) == 1
     obstacles = [
-        validate_chip(by_id(panel, f"card-number-{number}"), str(number), 18, scene_box),
+        validate_chip(by_id(panel, f"card-number-{display_number}"), str(display_number), 18, scene_box),
         validate_chip(by_id(panel, f"badge-{number}"), badge, 17, scene_box),
         validate_chip(by_id(panel, f"status-{number}"), story["status"], 14 if lead else MIN_TYPE,
                       panel_box if lead else scene_box),
@@ -269,16 +278,17 @@ def validate_issue_copy(page, data):
     assert visible_text(deck) == DECK and len(deck) == 1 and float(deck.get("font-size")) >= 18
     timeline = by_id(page, "timeline")
     assert visible_text(timeline.find("svg:text", SVG)) == "THE DAY IN UTC"
-    for index, (copy, number) in enumerate(zip(TIMELINE, TIMELINE_STORIES, strict=True), 1):
+    for index, (copy, story_id) in enumerate(zip(TIMELINE, TIMELINE_STORIES, strict=True), 1):
         node = by_id(timeline, f"timeline-{index}")
         labels = node.findall("svg:text", SVG)
         assert " ".join(map(visible_text, labels)) == copy, f"Wrong timeline event {index}"
         assert all(float(label.get("font-size")) >= 14.5 for label in labels)
         marker = node.find('svg:g[@class="timeline-number"]', SVG)
-        if number is None:
+        if story_id is None:
             assert marker is None
         else:
-            assert marker is not None and visible_text(marker) == str(number)
+            display_number = (LEAD_IDS + CARD_IDS).index(story_id) + 1
+            assert marker is not None and visible_text(marker) == str(display_number)
     outcomes = by_id(page, "outcomes")
     assert len(outcomes) == 1 and visible_text(outcomes) == OUTCOMES and outcomes.get("font-weight") == "bold"
     assert float(outcomes.get("font-size")) >= 14
@@ -326,8 +336,10 @@ def validate():
         for index, number in enumerate(ids):
             row, col = divmod(index, columns)
             position = LEFT + (w + GUTTER) * col, top + (h + GUTTER) * row
-            clearances.append(validate_story_panel(by_id(page, f"story-{number}"), stories[number], position,
-                                                   lead=ids is LEAD_IDS))
+            lead = ids is LEAD_IDS
+            display_number = index + 1 if lead else len(LEAD_IDS) + index + 1
+            clearances.append(validate_story_panel(by_id(page, f"story-{number}"), stories[number], display_number,
+                                                   position, lead))
     validate_briefs(page, stories)
     validate_issue_copy(page, data)
     validate_text_spacing(list(text_boxes(page)))

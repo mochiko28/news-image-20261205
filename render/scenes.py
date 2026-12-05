@@ -1,7 +1,7 @@
 """Paint the eleven editorial illustrations in their final pixel coordinates."""
 
-# The sky colors run from the top of the frame to the horizon. The silhouettes
-# are drawn twice so the warm rim follows each foreground contour.
+# The sky colors run from the top of the frame to the horizon. The foreground
+# path gets a warm rim. Some scenes also place crisp subjects over the paint.
 SCENES = {
     "dam": (
         ("#253764", "#517da2", "#d4a890"), (210, 49), "#98bbd0", "#202b44",
@@ -69,21 +69,31 @@ SCENES = {
         """,
     ),
     "gate": (
-        ("#526e6c", "#a1a170", "#ddd092"), (144, 30), "#c3bb8b", "#242f3a",
-        "M-8 71 46 64 87 83l46 4 46-11 34-6 39 2v24H-8Z",
+        ("#a6c0ba", "#d0d8bd", "#f2dfaf"), (115, 25), "#c6b990", "#77776a",
+        "M-8 78 24 71 63 77l87 7 98-9v20H-8Z",
         """
-        <path d="M0 48Q30 21 68 34q37-17 63-8 34-5 54 7l59-8v63H0Z" fill="#7c8762"/>
-        <path d="M0 58q63-12 117-10 55-3 127 4v36H0Z" fill="#949069"/>
-        <path d="m0 71 103-23h39l87 40H16Z" fill="#afa483"/>
-        <path d="M43 65V38h17v27m22 10V29h18v46m60 2V29h18v48m18-11V38h14v28" fill="#424e5a"/>
-        <path d="m72 29 24-17h63l24 17-9 11H81Z" fill="#39464e"/>
-        <path d="m72 29 24-17h63l-5 7H97L84 29Z" fill="#d4bb89"/>
-        <path d="M87 40h7v31h-7zm77 0h6v29h-6z" fill="#b5aa82"/>
-        <path d="m101 58 61 10" stroke="#efddba" stroke-width="7"/><path d="m103 58 57 10" stroke="#a45147" stroke-width="6" stroke-dasharray="10 9"/>
-        <path d="M188 12v44" stroke="#474852" stroke-width="4"/>
-        <path d="M189 14q17-8 38-5v22q-21-5-38 6Z" fill="#decda8"/>
-        <path d="M189 16q17-8 38-5m-38 13q17-8 38-5m-38 13q17-8 38-5" fill="none" stroke="#a45147" stroke-width="4"/>
-        <path d="M189 13q8-3 14-3v14l-14 5z" fill="#465977"/>
+        <path d="M0 46Q37 32 78 45T161 44q34-10 83-7v43H0Z" fill="#a8ad8e"/>
+        <path d="M0 63q68-9 121-11 62-2 123 9v27H0Z" fill="#929174"/>
+        <path d="M108 88l43-35h40l49 35Z" fill="#c9b89a"/>
+        """,
+        """
+        <path d="M0 51h42m-42 17h42m-39 8V43m25 33V43m196 7h20m-20 18h20m-5-25v31"
+              fill="none" stroke="#455658" stroke-width="4"/>
+        <path d="M43 81l7-39h10l-6 39Zm45 0-5-39h11l8 39Z" fill="#253537"/>
+        <path d="M53 75l34-26m-31 1 37 25" fill="none" stroke="#344746" stroke-width="5"/>
+        <path d="M44 24h55v25H44Z" fill="#26383a"/>
+        <path d="M50 30h12v12H50Zm17 0h12v12H67Zm17 0h10v12H84Z" fill="#c5d5c5"/>
+        <path d="M35 27 59 9h25l24 18Z" fill="#233234"/>
+        <path d="M44 22 60 11h24l10 7H60Z" fill="#657a71"/>
+        <path d="M104 81V39h13v42m94 0V39h13v42M101 35h126v13H101Z" fill="#27393b"/>
+        <path d="M118 40h93" fill="none" stroke="#b0b083" stroke-width="3"/>
+        <path d="M111 62h83" fill="none" stroke="#f9e5b6" stroke-width="8"/>
+        <path d="M118 62h75" fill="none" stroke="#a1433d" stroke-width="8" stroke-dasharray="10 9"/>
+        <path d="M110 8v34" fill="none" stroke="#28393e" stroke-width="4"/>
+        <path d="M112 9q11-4 22-1t23 0v24q-12 4-23 1t-22 1Z" fill="#f9e5c5"/>
+        <path d="M112 11q11-4 22-1t23 0m-45 10q11-4 22-1t23 0m-45 11q11-4 22-1t23 0"
+              fill="none" stroke="#ac4945" stroke-width="4"/>
+        <path d="M112 9q9-3 19-2v14q-10-1-19 2Z" fill="#2b4765"/>
         """,
     ),
     "tunnel": (
@@ -142,79 +152,132 @@ SCENES = {
         """,
     ),
     "mine": (
-        ("#9b6456", "#cf8e60", "#edbd7d"), (159, 34), "#c8a080", "#4f3944",
-        "M-8 78 28 72 56 77 90 74l42 6 36-4 28 4 54-5v22H-8Z",
+        ("#e3b88e", "#f2ca99", "#f3d7ae"), (124, 28), "#c89c70", "#94705d",
+        "M-8 76 32 73 67 79l44-2 54 5 84-8v20H-8Z",
         """
-        <path d="M0 52 42 23l23 15L107 8l46 33 26-9 27 15 38-9v50H0Z" fill="#a97362"/>
-        <path d="M0 59 57 46l23 2 29-18 49 24 50-7 36 9v32H0Z" fill="#bc8d65"/>
-        <path d="m0 62 48-7 59 4 53 1 84-8v10l-89 12-30-9L0 75Z" fill="#e1ac74"/>
-        <path d="M59 75V60l23-10 28 11v14zm123 0V58l21-7 20 8v16Z" fill="#795763"/>
-        <path d="M59 60l23-10 28 11-29-3zm123-2 21-7 20 8-21-1Z" fill="#e2b48b"/>
-        <path d="m110 76 24-61h28l24 61m-67-21h57m-50-21h42m-34-19 34 19-49 21 64 20m-22-59-33 18 48 21-68 20" fill="none" stroke="#4f4a54" stroke-width="6" stroke-linejoin="round"/>
-        <path d="m111 72 23-57h30m-38 19h42m-49 21h57" fill="none" stroke="#e1bb92" stroke-width="3"/>
-        <circle cx="148" cy="15" r="10" fill="#5f4c51"/><circle cx="146" cy="13" r="6" fill="#d0a37a"/>
+        <path d="M0 45 35 32l32 5 30-12 42 13 34-14 34 11 37-5v51H0Z" fill="#bd977e"/>
+        <path d="M0 48h44v6h32v8h94l17-13h35v-7h22v46H0Z" fill="#c39973"/>
+        <path d="M0 72q44-10 86-3 63 6 158-13v32H0Z" fill="#d9ab7b"/>
+        """,
+        """
+        <path d="M58 74h97v8H58Z" fill="#614839"/>
+        <path d="m67 77 19-57h26l28 57m-65-24h53m-47-15h39m-44 13 45 23m-40-1 43-22"
+              fill="none" stroke="#382e30" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M79 15h43v13H79Z" fill="#382e30"/>
+        <circle cx="101" cy="15" r="12" fill="#382e30"/>
+        <circle cx="101" cy="15" r="5" fill="#e6b982"/>
+        <path d="M102 29v44" fill="none" stroke="#654a3c" stroke-width="4"/>
+        <path d="M3 48h37l-4 13h-24Z" fill="#654137"/>
+        <path d="M4 49h34l-3 8H10Zm34 7h13l10 10v8H12V62h24Z" fill="#d29a49"/>
+        <path d="M43 59h7l5 7H42Z" fill="#443e38"/>
+        <path d="M10 72h51" stroke="#4b3935" stroke-width="5"/>
+        <circle cx="20" cy="75" r="7" fill="#382e30"/><circle cx="49" cy="75" r="7" fill="#382e30"/>
+        <path d="M147 51h8l12-15h38l12 12 9 4v11h-79Z" fill="#354740"/>
+        <path d="M170 39h14v10h-21Zm19 0h14l9 10h-23Z" fill="#abc1b7"/>
+        <path d="M173 32h19v5h-19Z" fill="#456b7f"/>
+        <path d="M148 54h75" stroke="#aeb090" stroke-width="4"/>
+        <circle cx="160" cy="63" r="7" fill="#382e30"/><circle cx="212" cy="63" r="7" fill="#382e30"/>
         """,
     ),
     "guayaquil": (
-        ("#3b5477", "#708eaa", "#b6b5a7"), (112, 35), "#b0b5b6", "#2e455e",
-        "M-8 81 30 76 55 82l35-3 33 6 49-8 41 4 39-4v20H-8Z",
+        ("#9cabbc", "#b5c6cb", "#d4dbcd"), (119, 32), "#9db8be", "#518199",
+        "M-8 78 30 77l56 5 41-4 43 3 44-5 38 2v17H-8Z",
         """
-        <path d="M0 41V23h24v10h19V18h20v20h21V28h32v13h43V23h27v17h20V27h38v61H0Z" fill="#637e95"/>
-        <path d="M0 54q63-12 121-4 63-5 123-1v39H0Z" fill="#5d879c"/>
-        <path d="M27 60V39l25-15 31 14v24z" fill="#c09c82"/>
-        <path d="m20 39 30-21 38 20-12 6-25-14-24 16z" fill="#845c68"/>
-        <path d="M87 65V34l37-23 41 21v32z" fill="#eac499"/>
-        <path d="m124 14 41 18v32h-35Z" fill="#ac8e89"/>
-        <path d="m79 35 44-28 51 26-12 6-38-22-37 26Z" fill="#704d66"/>
-        <path d="M99 37h12v21H99zm38-1h15v18h-15zm-22 10h12v18h-12z" fill="#53627b"/>
-        <path d="M0 58q44-10 76-2l31 5 78-11 59 4v34H0Z" fill="#6b9aac"/>
-        <path d="m0 71 91-8-18 9-73 4zm99 0 37-5 51 2-53 13-37-2zm77-11 46-7 22 5-14 5z" fill="#a8bcc1"/>
-        <path d="m19 18-8 14m42-12-9 17m49-24-8 15m76-16-8 14m57-9-9 17m35-11-8 15" stroke="#bfced0" stroke-width="3" opacity=".7"/>
+        <path d="M0 45V27h28v8h13v-5h25v8h24v-9h27v13h38V30h18v13h71v45H0Z" fill="#8b9fa9"/>
+        <path d="M0 50q54-6 119-4 53-5 125 2v40H0Z" fill="#6a98aa"/>
+        """,
+        """
+        <path d="M93 52l31-9 32 1 65 44H29Z" fill="#79a6b7"/>
+        <path d="m92 58 38-13h12l-21 15-17 8-21 20H42Zm70-8 19 5 55 33h-56Z" fill="#a1bec5"/>
+        <path d="M87 49V35l20-11 24 10v14Z" fill="#546677"/>
+        <path d="m82 36 24-15 29 13-6 5-22-11-20 12Z" fill="#424e60"/>
+        <path d="M149 37v14l24 7 2-20-15-11Z" fill="#67777f"/>
+        <path d="M12 61V34l45-18 40 20v27L68 70Z" fill="#b88167"/>
+        <path d="M57 21l40 15v28l-40 5Z" fill="#d9ae85"/>
+        <path d="M5 35 55 11l47 23-7 8-38-20-44 20Z" fill="#39465a"/>
+        <path d="M24 43h17v14H24Zm39-4h19v14H63Zm-9 17h14v13H54Z" fill="#36485a"/>
+        <path d="M162 58V42l33-19 37 18v27l-30 1Z" fill="#947a79"/>
+        <path d="M193 29l39 12v27l-39-5Z" fill="#bba18c"/>
+        <path d="M155 43l39-24 46 22-10 6-35-17-33 19Z" fill="#3b4d61"/>
+        <path d="M172 44h13v12h-13Zm29-1h16v12h-16Z" fill="#43566a"/>
+        <path d="M10 62q43 8 87 0l-21 13-59-5Zm158-5q35 8 76 9v10l-53-6Z" fill="#618b9f"/>
+        <path d="M5 72q39 8 91-1m-70 11 49-3m21-17 47-4m-18-7 30 1m24 18 55 5"
+              fill="none" stroke="#c5dce0" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M42 65q11-4 22 0m43-10q9-4 19-1m-19 15q14-4 26-1"
+              fill="none" stroke="#dce4df" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="m45 6-8 14m60-15-10 17m38-15-10 18m39-17-10 18m24-9-10 17m-17-1-10 17"
+              stroke="#617d92" stroke-width="3.5" opacity=".83"/>
+        <path d="m18 37-9 15m42-16-8 16m61-23-9 16m83-11-9 14m53-2-9 16m25-21-9 16"
+              stroke="#e4edef" stroke-width="3.5" opacity=".85"/>
         """,
     ),
     "tents": (
-        ("#735463", "#ab8184", "#d8aa91"), (103, 40), "#cba295", "#483c56",
-        "M-8 76q35 1 59-3l40 8 35-3 40 5 37-8 49 1v23H-8Z",
+        ("#a4a9b8", "#c4bdc0", "#e4cbbb"), (102, 26), "#9b9eb3", "#536982",
+        "M-8 79Q28 76 64 80l45 4 33-5 42 1 29-4 39 2v19H-8Z",
         """
-        <path d="M0 40 35 30 72 40 158 32l38 4 48-5v57H0Z" fill="#9d7f84"/>
-        <path d="M0 49q45-9 104-2 71-7 140-6v47H0Z" fill="#867b95"/>
-        <path d="m0 52 24-19 32 17-16 10zm166-4 22-20 24 16-4 10zm45 12 18-18 15 10v10z" fill="#c09a8e"/>
-        <path d="m54 61 48-49 43 8 39 41-56 8Z" fill="#dcb998"/>
-        <path d="m102 12 43 8 39 41-56 8Z" fill="#a18381"/>
-        <path d="m54 61 48-49 26 57" fill="none" stroke="#f5d7ad" stroke-width="5"/>
-        <path d="m84 65 18-35 15 37zm57-35 25 21-9 3-23-22z" fill="#665970"/>
-        <path d="M0 66q52-12 96-5l36 4q58-11 112-6v29H0Z" fill="#887b97"/>
-        <path d="m5 73 61-8 33 3-20 5-68 6zm94 5 48-11 47 1-51 11zm88-17 57-6v6l-38 6Z" fill="#c0a6ae"/>
-        <path d="m39 10-7 14m32-4-7 14m79-27-8 16m45-12-8 16m56-9-10 18" stroke="#dbc1b5" stroke-width="3" opacity=".7"/>
+        <path d="M0 43 36 36l44 6 39-7 29 6 44-7 52 5v49H0Z" fill="#9a91a1"/>
+        <path d="M0 51Q68 46 125 49q66-7 119-4v43H0Z" fill="#648299"/>
+        <path d="M7 66q34-10 80-5m49 6q53-11 104-6M9 81l37-4m108 6 82-7"
+              fill="none" stroke="#a9b6c3" stroke-width="4"/>
+        """,
+        """
+        <path d="M138 55l24-30 32 3 27 28-52 7Z" fill="#4b4f62"/>
+        <path d="m145 54 18-23 29 2 21 22-45 4Z" fill="#be987f"/>
+        <path d="m145 54 18-23 5 28Z" fill="#e1be96"/>
+        <path d="m152 56 9-17 5 18Z" fill="#594d5c"/>
+        <path d="M13 65 59 13l48 7 43 44-52 8Z" fill="#3c455e"/>
+        <path d="M21 63 62 19l42 6 38 39-45 4Z" fill="#b58e78"/>
+        <path d="M21 63 62 19l35 49Z" fill="#f3d5a5"/>
+        <path d="M40 65 62 33l21 35Z" fill="#403c50"/>
+        <path d="M62 33v34" stroke="#c4987e" stroke-width="3"/>
+        <path d="M62 19 97 68" stroke="#f8e4bd" stroke-width="4"/>
+        <path d="M18 68q30 5 72 2l-17 12-36-3Zm82 1 39-5-13 12-32 5Z" fill="#8d8a9e"/>
+        <path d="M7 67q36-2 63 3t64-3m-113 9q26 4 54 2m-38 7 32-2m72-24 64-3m-94 21 30-5"
+              fill="none" stroke="#b9ccd2" stroke-width="3" stroke-linecap="round"/>
         """,
     ),
     "road": (
-        ("#4d7166", "#83a57a", "#ded29a"), (164, 27), "#b6bd8e", "#273d42",
-        "M-8 80 39 77l43 5 47-8 35 5 56-11 30 4v25H-8Z",
+        ("#a9c5b5", "#c7d6af", "#efe0ae"), (137, 28), "#b0a981", "#897d62",
+        "M-8 80 36 81l41 4 61-3 46-5 67 1v19H-8Z",
         """
-        <path d="M0 44q22-29 56-20 44-19 79 10 24 4 58-16 28-12 51 8v62H0Z" fill="#6a8769"/>
-        <path d="M0 61 60 48l49 1 65-17 70 10v46H0Z" fill="#638f84"/>
-        <path d="m0 70 155-34 89-4v9L67 88H0Z" fill="#535c5c"/>
-        <path d="m0 67 154-33 90-4v6L52 84H0Z" fill="#b1a17e"/>
-        <path d="M0 63 150 32l94-4M41 55V45m38 2V37m39 2V29m35 3V22m34 5v-8" fill="none" stroke="#516e63" stroke-width="3"/>
-        <path d="M142 35q-6-8-1-15 10-8 16 3l-2 10 10 9-2 17 9 9-7 4-13-11-7 10-8-4 7-18-8 10-6-6 7-11Z" fill="#475a59"/>
-        <path d="m162 36-14-2-5 11 16 7 7-7Z" fill="#c3a675"/>
-        <path d="M96 30q-9-14 1-23 13-6 19 6l-3 14 12 11 2 19 13 17-9 5-15-16-7 14-13 2 7-24-12 10-8-8 10-17Z" fill="#33484d"/>
-        <path d="m94 35-17-2-7 22 17 7 12-10Z" fill="#c38a5d"/>
-        <path d="M78 37l14 4m-19 9 15 7" fill="none" stroke="#efd39a" stroke-width="4"/>
-        <path d="m103 10 8 5m-7 24 9-3m5 9 8 7" stroke="#b8c29a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M0 45q30-10 57-6 34-11 60-5 36 6 69-9 28-9 58 1v62H0Z" fill="#a6b797"/>
+        <path d="M0 53 53 46l52 5 62-12 77-4v53H0Z" fill="#789d87"/>
+        <path d="M1 88q69-26 139-36l78-13 26 11Q148 63 111 88Z" fill="#d3bd91"/>
+        <path d="m11 84 91-24 61-10-48 11-71 27Z" fill="#e0cda6"/>
+        """,
+        """
+        <path d="M180 57V37h7v20m41 0V37h7v20m-58-15h61v-7h-61Z" fill="#384e4b"/>
+        <path d="m176 36 11-9h40l11 9Z" fill="#344844"/>
+        <path d="M205 57V40h21v17Z" fill="#53655a"/>
+        <path d="M210 43h12v7h-12Z" fill="#d8d8b0"/>
+        <path d="M182 51h22" stroke="#f5e4b4" stroke-width="4"/>
+        <path d="M184 51h20" stroke="#a85640" stroke-width="4" stroke-dasharray="5 5"/>
+        <path d="M164 39q-3-5 2-8 6-2 8 4l-2 5 4 5-1 6 7 6-4 3-7-6-6 6-4-2 5-10-4-3Z" fill="#384c49"/>
+        <path d="M160 40l-6 2 1 10 8-1 4-6Z" fill="#b77d50"/>
+        <path d="M136 35q-5-5-1-10 7-5 12 2l-1 8 5 8-2 9 10 7-4 5-13-8-8 11-6-4 8-15-6-6Z" fill="#3e4c4c"/>
+        <path d="M130 35l-9 2-3 13 12 3 7-10Z" fill="#b68e54"/>
+        <path d="M106 31q-5-5-4-12 3-7 12-5 8 4 5 12l-3 6 6 7 3 14-4 5 10 11-6 6-14-12-6 14-8-2 5-23-5-12Z"
+              fill="#46545b"/>
+        <path d="M106 35l10-1 7 12-8 9-13-6Z" fill="#80594b"/>
+        <path d="M102 34l-12 1-7 16 12 6 12-9Z" fill="#ca9c5e"/>
+        <path d="M68 28q-7-6-5-13 4-10 15-7 8 4 6 13l-5 8 8 8 6 13-4 7-8-10 1 12 12 15-7 7-17-17-11 17-10-2 12-26-7-12Z"
+              fill="#283d42"/>
+        <path d="m70 32 10-1 7 11-10 12-14-7Z" fill="#587a75"/>
+        <path d="M62 30q-10-4-17 1l-9 18q1 8 11 11l16-2 10-14Z" fill="#bf8150" stroke="#594c3f" stroke-width="3"/>
+        <path d="m47 32-7 19m19-16-8 22" fill="none" stroke="#efd299" stroke-width="4"/>
         """,
     ),
 }
 
 
 def illustration(name, x, y, w, h, seed):
-    sky, glow, rim, shadow, foreground, artwork = SCENES[name]
+    sky, glow, rim, shadow, foreground, artwork, *subjects = SCENES[name]
     # Local IDs are unique even when all scenes share one SVG document.
     prefix = f"scene-{name}"
     artwork = artwork.replace("#scene-glow", f"#{prefix}-glow")
     gx, gy = glow
-    levels = "0 .11 .22 .33 .44 .56 .67 .78 .89 1"
+    focal_layer = f'<g class="scene-subjects">{subjects[0]}</g>' if subjects else ""
+    levels = "0 .09 .18 .27 .36 .45 .55 .64 .73 .82 .91 1"
     return f'''<svg id="{prefix}" x="{x}" y="{y}" width="{w}" height="{h}" overflow="hidden">
   <defs>
     <clipPath id="{prefix}-clip"><rect x="0" y="0" width="{w}" height="{h}"/></clipPath>
@@ -230,9 +293,9 @@ def illustration(name, x, y, w, h, seed):
     <filter id="{prefix}-paint" filterUnits="userSpaceOnUse" x="-6" y="-6" width="{w + 12}" height="{h + 12}"
             color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".034" numOctaves="3" seed="{seed}" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" result="warp"/>
-      <feGaussianBlur in="warp" stdDeviation=".65" result="brush"/>
-      <feDiffuseLighting in="noise" surfaceScale="1.55" diffuseConstant="1.06" lighting-color="#fff" result="relief">
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G" result="warp"/>
+      <feGaussianBlur in="warp" stdDeviation=".45" result="brush"/>
+      <feDiffuseLighting in="noise" surfaceScale="1.15" diffuseConstant="1.06" lighting-color="#fff" result="relief">
         <feDistantLight azimuth="225" elevation="58"/>
       </feDiffuseLighting>
       <feComposite in="brush" in2="relief" operator="arithmetic" k1=".78" k2=".36" result="lit"/>
@@ -251,5 +314,6 @@ def illustration(name, x, y, w, h, seed):
       <path d="{foreground}" fill="{shadow}"/>
     </g>
     <rect width="{w}" height="{h}" fill="url(#{prefix}-vignette)"/>
+    {focal_layer}
   </g>
 </svg>'''

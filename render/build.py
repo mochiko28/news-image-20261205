@@ -100,6 +100,7 @@ BRIEF_COPY = {
     44: ("IRGC claims", "US drone boat seizure"),
 }
 TIMELINE_STORIES = (None, 3, 5, 2, 7, None, 2, 4)
+STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
 SOURCES = "Sources: Reuters, AP, AFP, Al Jazeera, Xinhua, Ukrinform, SPA, Philstar, CoinDesk, RFI, El Universo and others"
 
 
@@ -234,16 +235,17 @@ def marker(number, cx, cy, radius, size, fill, ink, *, element_id=None):
 
 
 def story_panel(story, x, y, w, h):
-    number = story["id"]
-    lead = number in LEAD_COPY
+    story_id = story["id"]
+    display_number = STORY_NUMBERS[story_id]
+    lead = story_id in LEAD_COPY
     scene_h = LEAD_SCENE if lead else CARD_SCENE
     bottom = y + scene_h
     if lead:
-        headline, fact, badge = LEAD_COPY[number]
+        headline, fact, badge = LEAD_COPY[story_id]
         badge_size, badge_h = 18, 25
         headline_size, headline_step = 30, 31
     else:
-        headline, badge = CARD_COPY[number]
+        headline, badge = CARD_COPY[story_id]
         badge_size, badge_h = 17, 22
         headline_size, headline_step = 22, 23.25
     status = story["status"]
@@ -256,25 +258,25 @@ def story_panel(story, x, y, w, h):
     first = headline.splitlines()[0]
     baseline = bottom + HEADLINE_CLEARANCE + .3 - text_metrics(first, headline_size, True, True).top
     parts = [
-        f'<g id="story-{number}">', rect(x, y, w, h, CARD),
-        illustration(story["scene"], x, y, w, scene_h, number),
-        marker(number, x + 21, y + 21, 15, 18, PAPER, NAVY, element_id=f"card-number-{number}"),
+        f'<g id="story-{story_id}">', rect(x, y, w, h, CARD),
+        illustration(story["scene"], x, y, w, scene_h, story_id),
+        marker(display_number, x + 21, y + 21, 15, 18, PAPER, NAVY, element_id=f"card-number-{display_number}"),
         chip(badge, x + w - badge_w - 6, bottom - badge_h - 5, badge_w, badge_h, badge_size, NAVY, WHITE,
-             element_id=f"badge-{number}"),
+             element_id=f"badge-{story_id}"),
         chip(status, x + w - status_w - 8, status_y, status_w, 20, chip_size, *STATUSES[status],
-             element_id=f"status-{number}"),
+             element_id=f"status-{story_id}"),
         text(x + 10, baseline, headline, size=headline_size, box=box, lines=2, step=headline_step,
-             bold=True, serif=True, fill=WHITE, element_id=f"headline-{number}"),
+             bold=True, serif=True, fill=WHITE, element_id=f"headline-{story_id}"),
     ]
     if lead:
         parts.extend([
-            text(x + 10, bottom + 80, fact, size=17, box=box, fill=WHITE, element_id=f"fact-{number}"),
+            text(x + 10, bottom + 80, fact, size=17, box=box, fill=WHITE, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 11, story["source"], size=14, box=box - status_w - 8,
-                 fill="#d8dedf", element_id=f"source-{number}"),
+                 fill="#d8dedf", element_id=f"source-{story_id}"),
         ])
-    elif number in CARD_FACTS:
-        parts.append(text(x + 10, bottom + 45, CARD_FACTS[number], size=15, box=box,
-                          fill="#d8dedf", element_id=f"fact-{number}"))
+    elif story_id in CARD_FACTS:
+        parts.append(text(x + 10, bottom + 45, CARD_FACTS[story_id], size=15, box=box,
+                          fill="#d8dedf", element_id=f"fact-{story_id}"))
     parts.append("</g>")
     return "".join(parts)
 
@@ -312,13 +314,13 @@ def brief_panel(briefs):
 def timeline_panel(timeline):
     parts = ['<g id="timeline">', rect(LEFT, TIMELINE_TOP, RIGHT - LEFT, 49, "#eee3d1"),
              text(LEFT + 8, TIMELINE_TOP + 14, "THE DAY IN UTC", size=15, box=150, bold=True, fill=ACCENT)]
-    for index, (item, number) in enumerate(zip(timeline, TIMELINE_STORIES, strict=True)):
+    for index, (item, story_id) in enumerate(zip(timeline, TIMELINE_STORIES, strict=True)):
         row, col = divmod(index, 4)
         x = LEFT + 8 + 250 * col
         y = TIMELINE_TOP + 28 + row * 17
         parts.append(f'<g id="timeline-{index + 1}">')
-        if number is not None:
-            parts.append(marker(number, x + 9, y - 5, 8.5, 15, NAVY, WHITE))
+        if story_id is not None:
+            parts.append(marker(STORY_NUMBERS[story_id], x + 9, y - 5, 8.5, 15, NAVY, WHITE))
         parts.extend([
             text(x + 21, y, item["utc"], size=15, box=41, bold=True, fill=ACCENT),
             text(x + 67, y, item["label"], size=15, box=171),
