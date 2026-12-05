@@ -1,10 +1,10 @@
 {
   "date": "Saturday 5 December 2026",
   "deck": [
-    "Barrage kills 12 across Ukraine",
+    "12 dead across Ukraine",
     "Gambians vote by marble",
     "Fort Hood gunman executed",
-    "Bitcoin hits $41,400"
+    "Bitcoin falls to $41,400"
   ],
   "stories": [
     {
@@ -16,7 +16,7 @@
       "field": "War",
       "headline": "Russian barrage hits Kyiv and Kaniv dam",
       "headline_break": 3,
-      "fact": "Overnight: 123 drones, 25 cruise missiles (all downed) and ballistic missiles (Air Force). At least 12 killed across Ukraine overnight and Saturday (Reuters).",
+      "fact": "At least 12 dead across Ukraine overnight and Saturday (Reuters). Air Force: 123 drones, 25 cruise missiles (all downed) and ballistic missiles overnight.",
       "why_it_matters": "The dam road was closed.",
       "status": "CONFIRMED",
       "source": "Reuters · Ukrinform",
@@ -24,7 +24,7 @@
       "lon": 31.48,
       "utc": "09:00–11:00",
       "scene": "dam",
-      "badge": "12 killed"
+      "badge": "12 dead across Ukraine"
     },
     {
       "id": 2,
@@ -34,6 +34,7 @@
       "region": "Africa",
       "field": "Election",
       "headline": "Gambians vote by marble",
+      "headline_break": 2,
       "fact": "Polls closed ~17:00 UTC; marble count under way. 1,146,474 registered, 7 candidates. The official result timetable lists Sunday.",
       "why_it_matters": "Barrow seeks a third term.",
       "status": "CONFIRMED",
@@ -52,7 +53,7 @@
       "region": "Middle East",
       "field": "Yemen",
       "headline": "Houthi missiles target Riyadh and Farasan",
-      "fact": "Coalition: 1 missile downed early Saturday. The ballistic missile targeted Riyadh. Another hit Farasan port pier: limited damage, 0 injuries. Coalition vows “decisive military response”.",
+      "fact": "Coalition: 1 missile downed en route to Riyadh. Another hit Farasan’s port pier: limited damage, 0 injuries. Coalition vows “decisive military response”.",
       "why_it_matters": "The strikes reached a port.",
       "status": "OFFICIAL",
       "source": "Arab News · SPA",
@@ -71,8 +72,8 @@
       "place": "USA",
       "region": "Americas",
       "field": "Justice",
-      "headline": "Fort Hood gunman Hasan executed",
-      "fact": "The US military’s first since 1961. Firing squad. Supreme Court denied final stay. Pronounced dead at 19:17 UTC.",
+      "headline": "Fort Hood gunman executed",
+      "fact": "US military’s first since 1961. Firing squad. Final stay denied by Supreme Court. Death at 19:17 UTC.",
       "badge": "first since 1961",
       "status": "CONFIRMED",
       "source": "US Army via FOX 7 Austin",
@@ -89,7 +90,7 @@
       "region": "Middle East",
       "field": "Gulf",
       "headline": "Iran claims it seized US drone boat",
-      "fact": "IRGC claim: it seized a US drone boat and showed it on shore. US has not confirmed the seizure.",
+      "fact": "IRGC claim: seized US drone boat shown ashore. US has not confirmed the seizure.",
       "badge": "IRGC claim",
       "status": "CLAIM",
       "source": "Anadolu · AJ",
@@ -102,18 +103,20 @@
       "id": 6,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "Ukraine",
-      "region": "Europe",
-      "field": "Energy",
-      "headline": "Round-the-clock power cuts across Ukraine",
-      "fact": "Nationwide cuts affect most regions. 03:00 UTC truce to fix Zaporizhzhia plant line.",
-      "badge": "Nationwide",
-      "status": "OFFICIAL",
-      "source": "Ukrenergo · IAEA",
-      "scene": "blackout",
-      "utc": "03:00",
-      "lat": 47.51,
-      "lon": 34.59
+      "place": "Luzon Strait",
+      "region": "Asia",
+      "field": "Maritime",
+      "headline": "China water-cannons Philippine ship",
+      "status": "CONFIRMED",
+      "source": "Reuters · Philstar",
+      "utc": null,
+      "utc_note": "Daytime 5 Dec in Manila",
+      "fact": "Water cannon hit BRP Teresa Magbanua as it tailed research ship Tansuo-2.",
+      "scene": "water_cannon",
+      "badge": "Water cannon",
+      "lat": 19.72,
+      "lon": 119.54,
+      "location_note": "Approximate, about 100 nmi northwest of Ilocos Norte"
     },
     {
       "id": 7,
@@ -122,8 +125,8 @@
       "place": "Markets",
       "region": "Global",
       "field": "",
-      "headline": "Bitcoin falls to $41,400, lowest since early 2024",
-      "fact": "$41,400 at 13:05 UTC (Reuters); back near $44,600 by evening (CoinDesk).",
+      "headline": "Bitcoin falls to $41,400",
+      "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. Back near $44,600 by evening (CoinDesk).",
       "badge": "$41,400",
       "status": "CONFIRMED",
       "source": "Reuters · CoinDesk",
@@ -155,7 +158,6 @@
       "region": "Middle East",
       "field": "Shipping",
       "headline": "Projectile hits Desh Viraat",
-      "headline_break": 2,
       "fact": "18 nm off Fujairah. All 33 crew safe. UKMTO logged 3 incidents.",
       "badge": "33 crew safe",
       "status": "CONFIRMED",
@@ -173,8 +175,8 @@
       "region": "Asia",
       "field": "Security",
       "headline": "Reko Diq siege ended",
-      "fact": "Ended Sat night. BLF claimed it. Dead: 3 foreign workers (1 Australian, 2 South Africans), 5 Pakistani hostages, 1 soldier. 7 attackers dead. 950+ rescued earlier.",
-      "badge": "7 attackers dead",
+      "fact": "Siege over Sat night. BLF claimed it. Dead: 3 foreign workers (1 Australian, 2 South Africans), 5 Pakistani hostages, 1 soldier, 7 attackers. 950+ rescued.",
+      "badge": "Siege over",
       "status": "CONFIRMED",
       "source": "Al Jazeera · ABC AU",
       "lat": 29.14,
@@ -187,20 +189,19 @@
       "id": 11,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "DR Congo",
-      "region": "Africa",
-      "field": "Displacement",
-      "headline": "30,000+ flee Uvira fighting",
-      "headline_break": 2,
-      "fact": "30,000+ flee to Burundi in three days, its foreign minister said.",
-      "badge": "30,000+ flee",
-      "status": "OFFICIAL",
-      "source": "RFI · Mediacongo",
-      "lat": -3.4,
-      "lon": 29.14,
-      "utc": "00:00",
-      "utc_note": "Afreeque listing",
-      "scene": "road"
+      "place": "Ecuador",
+      "region": "Americas",
+      "field": "Weather",
+      "headline": "Guayaquil floods after 12+ hours of rain",
+      "status": "CONFIRMED",
+      "source": "El Universo",
+      "utc": null,
+      "utc_note": "Daytime 5 Dec",
+      "fact": "Daule-Peripa dam 83.9 of 85 m. Daule River towns on maximum watch.",
+      "scene": "guayaquil",
+      "badge": "dam 83.9 of 85 m",
+      "lat": -2.17,
+      "lon": -79.92
     },
     {
       "id": 12,
@@ -245,8 +246,8 @@
       "region": "Middle East",
       "field": "Sport",
       "headline": "Hadjar takes first F1 pole",
-      "fact": "1:23.956 in Abu Dhabi, ahead of Antonelli and Russell.",
-      "badge": "1:23.956",
+      "fact": "Hadjar’s first F1 pole: 1:23.956 in Abu Dhabi, ahead of Antonelli and Russell.",
+      "badge": "first F1 pole",
       "status": "CONFIRMED",
       "source": "F1 · The Race",
       "lat": 24.47,
@@ -258,18 +259,19 @@
       "id": 15,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "Lebanon",
-      "region": "Middle East",
-      "field": "Protest",
-      "headline": "Qassem vows protests",
-      "fact": "Hezbollah vows “indefinite” protests.\nBeirut airport road blocked on day 5.",
-      "badge": "day 5",
-      "status": "CONFIRMED",
-      "source": "AJ · Arab News",
-      "lat": 33.86,
-      "lon": 35.49,
-      "utc": "14:19",
-      "scene": "beirut_protest"
+      "place": "DR Congo",
+      "region": "Africa",
+      "field": "Displacement",
+      "headline": "30,000+ flee Uvira fighting",
+      "fact": "30,000+ flee to Burundi in three days, its foreign minister said.",
+      "badge": "30,000+ flee",
+      "status": "OFFICIAL",
+      "source": "RFI · Mediacongo",
+      "lat": -3.4,
+      "lon": 29.14,
+      "utc": "00:00",
+      "utc_note": "Afreeque listing",
+      "scene": "road"
     },
     {
       "id": 16,
@@ -484,14 +486,15 @@
       "id": 31,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "Luzon Strait",
-      "region": "Asia",
-      "field": "Security",
-      "headline": "China water-cannons BRP Teresa Magbanua",
-      "status": "CONFIRMED",
-      "source": "Reuters",
-      "utc": null,
-      "utc_note": "Daytime 5 Dec in Manila"
+      "place": "Ukraine",
+      "region": "Europe",
+      "field": "Energy",
+      "headline": "Round-the-clock power cuts in Ukraine",
+      "status": "OFFICIAL",
+      "source": "Ukrenergo · IAEA",
+      "utc": "03:00",
+      "lat": 47.51,
+      "lon": 34.59
     },
     {
       "id": 32,
@@ -614,14 +617,15 @@
       "id": 41,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "Ecuador",
-      "region": "Americas",
-      "field": "Weather",
-      "headline": "Guayaquil floods after 12+ hours of rain",
+      "place": "Lebanon",
+      "region": "Middle East",
+      "field": "Protest",
+      "headline": "Qassem vows protests in Beirut",
       "status": "CONFIRMED",
-      "source": "El Universo",
-      "utc": null,
-      "utc_note": "Daytime 5 Dec"
+      "source": "AJ · Arab News",
+      "lat": 33.9,
+      "lon": 35.5,
+      "utc": "14:19"
     },
     {
       "id": 42,
@@ -649,61 +653,6 @@
       "utc": "05:49"
     }
   ],
-  "numbers": [
-    {
-      "figure": "123 drones",
-      "display": "123",
-      "caption": [
-        "Drones in Russia’s",
-        "overnight barrage"
-      ],
-      "story_id": 1
-    },
-    {
-      "figure": "12 killed",
-      "display": "12",
-      "caption": [
-        "Killed across Ukraine",
-        "overnight and Saturday"
-      ],
-      "story_id": 1
-    },
-    {
-      "figure": "1,146,474 registered",
-      "display": "1,146,474",
-      "caption": [
-        "Registered to vote",
-        "in The Gambia"
-      ],
-      "story_id": 2
-    },
-    {
-      "figure": "600,000+ Russian troops killed",
-      "display": "600,000+",
-      "caption": [
-        "Russian troops killed,",
-        "MI6 estimate"
-      ],
-      "story_id": 8
-    },
-    {
-      "figure": "$41,400",
-      "display": "$41,400",
-      "caption": [
-        "Bitcoin low,",
-        "lowest since early 2024"
-      ],
-      "story_id": 7
-    },
-    {
-      "figure": "950+ rescued",
-      "display": "950+",
-      "caption": [
-        "Rescued at Reko Diq mine"
-      ],
-      "story_id": 10
-    }
-  ],
   "timeline": [
     {
       "utc": "03:00",
@@ -723,7 +672,7 @@
     },
     {
       "utc": "13:05",
-      "label": "Bitcoin hits $41,400"
+      "label": "Bitcoin falls to $41,400"
     },
     {
       "utc": "14:00",
@@ -752,5 +701,6 @@
       "true_date": "4 Dec"
     }
   ],
-  "date_check": "Every item here happened or was first reported on Sat 5 Dec (any time zone). Not counted:"
+  "date_check": "Every item here happened or was first reported on Sat 5 Dec (any time zone). Not counted:",
+  "outcomes": "Outcomes, not previews: Hasan executed 19:17 UTC · Reko Diq siege over · Gambia count under way · Bitcoin $41,400 at 13:05 UTC."
 }
