@@ -34,7 +34,7 @@ CARD_TYPE = 20.5
 BADGE_TYPE = 18
 LEAD_TOP = 199
 LEAD_HEIGHT = 183
-CARD_HEIGHTS = (158, 138, 124)
+CARD_HEIGHTS = (141, 135, 106)
 DATE_TOP = 988
 PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
                      re.IGNORECASE)
@@ -158,7 +158,7 @@ def kicker(story):
 
 def story_panel(story, x, y, w, h):
     lead = story["tier"] == "lead"
-    scene_h = 48 if lead else 39
+    scene_h = 48 if lead else 32
     tx = x + 7
     body_w = w - 14
     number = str(story["id"])
@@ -168,7 +168,7 @@ def story_panel(story, x, y, w, h):
         headline = " ".join(words[:split]) + "\n" + " ".join(words[split:])
     headline_size = 25 if lead else CARD_TYPE
     headline_rows = wrap(headline, headline_size, body_w, bold=True, serif=True)
-    headline_y = 79 if lead else 68
+    headline_y = 79 if lead else 61
     headline_step = 21 if lead else 19
     fact_y = 113 if lead else headline_y + (len(headline_rows) - 1) * headline_step + 13
     fact_bottom = h - (32 if lead else 19)
@@ -261,11 +261,11 @@ def numbers_panel(numbers):
 
 
 LOWER_TOP = LEAD_TOP + LEAD_HEIGHT + 5 + sum(CARD_HEIGHTS) + 13
-MAP_WIDTH = 360
+MAP_WIDTH = 286
 MAP_TOP = LOWER_TOP + 23
 MAP_HEIGHT = DATE_TOP - MAP_TOP - 29
-MAP_WEST, MAP_EAST = -110, 145
-MAP_SOUTH, MAP_NORTH = -16, 70
+MAP_WEST, MAP_EAST = -125, 160
+MAP_SOUTH, MAP_NORTH = -56, 75
 
 
 def project(lon, lat):
@@ -313,8 +313,8 @@ def map_panel(illustrated, stories, land):
     right = LEFT + MAP_WIDTH
     bottom = MAP_TOP + MAP_HEIGHT
     parts = [
-        rect(LEFT, LOWER_TOP, MAP_WIDTH, 20, NAVY),
-        text(LEFT + 8, LOWER_TOP + 15, "WHERE IT HAPPENED", size=15, box=MAP_WIDTH - 16,
+        rect(LEFT, LOWER_TOP, MAP_WIDTH, 18, NAVY),
+        text(LEFT + 8, LOWER_TOP + 14, "WHERE IT HAPPENED", size=15, box=MAP_WIDTH - 16,
              bold=True, fill=WHITE),
         f'<clipPath id="map-clip">{rect(LEFT, MAP_TOP, MAP_WIDTH, MAP_HEIGHT, WHITE)}</clipPath>',
         '<g clip-path="url(#map-clip)">',
@@ -383,48 +383,33 @@ def briefs_panel(stories):
     x = LEFT + MAP_WIDTH + 10
     gutter = 12
     column = (RIGHT - x - gutter) / 2
-    first_y = LOWER_TOP + 33
-    parts = ['<g id="briefs">', rect(x, LOWER_TOP, RIGHT - x, 20, NAVY),
-             text(x + 8, LOWER_TOP + 15, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
+    first_y = LOWER_TOP + 31
+    split = (len(stories) + 1) // 2
+    step = min(15, (DATE_TOP - 6 - first_y) / max(1, split - 1))
+    if step < 13:
+        raise ValueError(f"Briefs need {split} rows in one column, which exceeds the available space.")
+    parts = ['<g id="briefs">', rect(x, LOWER_TOP, RIGHT - x, 18, NAVY),
+             text(x + 8, LOWER_TOP + 14, "ALSO ON SATURDAY 5 DECEMBER", size=15, box=RIGHT - x - 16,
                   bold=True, fill=WHITE),
              line(x + column + gutter / 2, LOWER_TOP + 24, x + column + gutter / 2, DATE_TOP - 5)]
-    layouts = []
-    totals = [0]
-    for story in stories:
-        headline = wrap(story["headline"], SMALL_TYPE, column)
-        fact = wrap(story.get("fact", ""), SMALL_TYPE, column)
-        last = (fact or headline)[-1]
-        source_row = len(headline) + len(fact) - 1
-        if width(last, SMALL_TYPE) + 6 + width(story["source"], CREDIT_TYPE) > column:
-            source_row += 1
-        layouts.append((story, headline, fact, source_row))
-        totals.append(totals[-1] + source_row + 1)
-
-    # Balance line counts while preserving the reading order down each column.
-    split = min(range(len(totals)), key=lambda i: abs(totals[-1] - 2 * totals[i]))
-    tallest = max(totals[split], totals[-1] - totals[split])
-    step = min(14.5, (DATE_TOP - 8 - first_y) / max(1, tallest - 1))
-    if step < 13:
-        raise ValueError(f"Briefs need {tallest} lines in one column, which exceeds the available space.")
-    for index, items in enumerate((layouts[:split], layouts[split:])):
+    for index, items in enumerate((stories[:split], stories[split:])):
         cx = x + index * (column + gutter)
-        y = first_y
         parts.append(f'<g id="brief-column-{index + 1}">')
-        for story, headline, fact, source_row in items:
+        for row, story in enumerate(items):
+            y = first_y + row * step
             number = story["id"]
-            last_y = y + source_row * step
+            if "fact" in story:
+                raise ValueError(f"Brief {number} must include all copy in its headline.")
+            source_w = width(story["source"], CREDIT_TYPE)
             parts.extend([
                 f'<g id="brief-{number}">',
-                text(cx, y, "\n".join(headline), size=SMALL_TYPE, box=column, lines=len(headline), step=step,
+                text(cx, y, story["headline"], size=SMALL_TYPE, box=column - source_w - 7, bold=True,
                      element_id=f"headline-{number}"),
-                text(cx, y + len(headline) * step, "\n".join(fact), size=SMALL_TYPE, box=column,
-                     lines=len(fact), step=step, fill=MUTED, element_id=f"fact-{number}") if fact else "",
-                text(cx + column, last_y, story["source"], size=CREDIT_TYPE, box=column,
+                text(cx + column, y, story["source"], size=CREDIT_TYPE, box=column,
                      fill=MUTED, anchor="end", credit=True, element_id=f"source-{number}"),
-                line(cx, last_y + 3, cx + column, last_y + 3, thickness=.45),
+                line(cx, y + 3, cx + column, y + 3, thickness=.45),
                 "</g>",
             ])
-            y = last_y + step
         parts.append("</g>")
     parts.append("</g>")
     return "".join(parts)
@@ -476,6 +461,7 @@ def render(data, land):
     if not (len(leads) == 3 and len(cards) == 12 and briefs
             and len(stories) == len(leads + cards + briefs)):
         raise ValueError("Layout requires 3 leads, 12 cards and a briefs list.")
+    briefs.sort(key=lambda story: story["field"] == "Sport")
     regions = {story["region"] for story in stories} - {"Global"}
     counts = f"{len(stories)} STORIES · {len(regions)} REGIONS · ALL TIMES UTC"
     parts = [
@@ -490,7 +476,7 @@ def render(data, land):
              element_id="masthead-counts"),
         text(LEFT - 2, 64, data["date"], size=71, box=RIGHT - LEFT, bold=True,
              serif=True, fill=WHITE, element_id="masthead-date"),
-        text(LEFT, 92, " · ".join(data["deck"]) + " — all dated 5 Dec",
+        text(LEFT, 92, " · ".join(data["deck"]),
              size=18, box=RIGHT - LEFT, bold=True, fill=WHITE, element_id="masthead-deck"),
         numbers_panel(data["numbers"]),
         timeline_panel(data["timeline"]),

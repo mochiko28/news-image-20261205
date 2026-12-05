@@ -106,6 +106,8 @@ def validate(land):
     assert [story["id"] for story in leads] == list(range(1, 4)), "Incorrect lead IDs"
     assert [story["id"] for story in cards] == list(range(4, 16)), "Incorrect card IDs"
     assert briefs and len(stories) == len(leads + cards + briefs), "Incorrect story tiers"
+    badges = [story["badge"].upper() for story in leads + cards]
+    assert len(set(badges)) == len(badges), "Duplicate illustrated-story badges"
     lint_copy(data)
     assert len({story["scene"] for story in cards}) == len(cards), "Card scenes must be distinct"
     assert not any("Fujian" in story_text(story) for story in stories), "Fujian belongs in the date check"
@@ -202,9 +204,10 @@ def validate(land):
 
     brief_columns = page.findall("svg:g[@id='briefs']/svg:g", SVG)
     assert len(brief_columns) == 2, "Expected two brief columns"
+    briefs.sort(key=lambda story: story["field"] == "Sport")
     assert [node.get("id") for column in brief_columns for node in column] == [
         f'brief-{story["id"]}' for story in briefs
-    ], "Brief reading order differs from data"
+    ], "Brief reading order differs from data with sport grouped last"
 
     for story in stories:
         number = story["id"]
@@ -228,6 +231,13 @@ def validate(land):
             assert fact is None, f"Unexpected fact for story {number}"
         if story["tier"] == "brief":
             assert panel.find("svg:rect", SVG) is None, f"Brief {number} contains a status chip"
+            assert panel.findall("svg:text", SVG) == [headline, source], f"Brief {number} has extra text"
+            assert len(headline) == 1 and headline.get("font-weight") == "bold", (
+                f"Brief {number} must have a bold single-line headline"
+            )
+            assert source.get("text-anchor") == "end" and source[0].get("y") == headline[0].get("y"), (
+                f"Brief {number} must have a right-aligned source on the headline baseline"
+            )
         else:
             validate_story_panel(story, panel, headline, fact)
         context = story.get("date_context")
@@ -257,7 +267,7 @@ def validate(land):
     assert date is not None and visible_text(date) == data["date"], "Wrong masthead date"
     deck = page.find("svg:text[@id='masthead-deck']", SVG)
     assert deck is not None, "Missing masthead deck"
-    deck_copy = "Kyiv barrage · Gambia votes · Houthi missiles · Bitcoin slump — all dated 5 Dec"
+    deck_copy = "Barrage kills 12 across Ukraine · Gambians vote by marble · Fort Hood gunman executed · Bitcoin hits $41,400"
     assert visible_text(deck) == deck_copy, "Wrong masthead deck"
     assert float(deck.get("font-size")) >= 17 and len(deck) == 1, "Masthead deck is too small or wrapped"
     for index, label in enumerate(TIMELINE, 1):
@@ -297,7 +307,7 @@ def validate(land):
     print(f"Validated {len(stories)} stories, {len(expected)} pins and {region_count} regions.")
     if contexts:
         print("Date context for review: " + ", ".join(contexts))
-    print(f'Preview lint passed. Minimum type: {min(sizes["body"]):g}px body, {min(sizes["source"]):g}px credits.')
+    print(f'Preview lint found 0 hits. Minimum type is {min(sizes["body"]):g}px body and {min(sizes["source"]):g}px credits.')
     print(f"Both renders and the main.py copy matched. Entry: {len(second[0])} bytes at 1024×1024.")
 
 
