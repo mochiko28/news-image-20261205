@@ -13,6 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
+from indexed_png import indexed_png
 from scenes import illustration
 
 HERE = Path(__file__).resolve().parent
@@ -56,18 +57,18 @@ LEAD_COPY = {
     3: ("Houthi missile hits\nFarasan port pier", "Riyadh missile downed"),
 }
 CARD_COPY = {
-    4: ("Fort Hood gunman\nNidal Hasan executed", "FIRST SINCE 1961"),
-    5: ("Fujian tunnel fire\nkills 26", "DRIVER DETAINED"),
+    4: ("Fort Hood gunman\nNidal Hasan executed", "FIRING SQUAD"),
+    5: ("Fujian tunnel fire:\n26 deaths confirmed", "DRIVER DETAINED"),
     11: ("Guayaquil floods after\n12+ hours of rain", "DAM 83.9 OF 85 M"),
-    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "LOWEST SINCE EARLY 2024"),
+    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "WEEKLY MOVE ~−25%"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "7 ATTACKERS KILLED"),
     8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
     9: ("Indian tanker Desh\nViraat hit off Fujairah", "33 CREW SAFE"),
     15: ("Families flee\nUvira fighting", "30,000+ INTO BURUNDI"),
 }
 CARD_FACTS = {
-    4: "Army firing squad in Texas",
-    5: "Jikeng toll confirmed Saturday",
+    4: "Supreme Court denied final stay",
+    5: "Xinhua confirms Jikeng toll",
     11: "Daule River towns on alert",
     7: "Rebound reported at 17:56 UTC",
     10: "Barrick suspends operations",
@@ -89,7 +90,7 @@ BRIEF_COPY = {
     13: ("Machado’s convoy", "pelted"),
     14: ("Hadjar", "takes first F1 pole"),
     17: ("Mangione", "filing seeks 25-year cap"),
-    19: ("SpiceJet", "suspends flights 5–10 Dec"),
+    19: ("SpiceJet", "suspends flights for six days"),
     20: ("Odisha", "toxic liquor toll reported at 37"),
     22: ("Rome march", "backed by 60+ groups"),
     23: ("France", "halves Russian tourist visas"),
@@ -410,13 +411,9 @@ def timeline_panel(timeline):
 
 
 def footer_panel(data):
-    excluded = " · ".join(f'{item["text"]} ({item["true_date"]})' for item in data["excluded"])
-    copy = f"Happened or first reported Sat 5 Dec worldwide. Excluded · {excluded}"
     return "".join([
         '<g id="footer">', line(LEFT, FOOTER_TOP, RIGHT, FOOTER_TOP, ACCENT, 1),
-        text(LEFT, 1004.9, "DATE CHECK", size=14, box=105, bold=True, fill=MUTED,
-             element_id="date-check-heading"),
-        text(LEFT + 108, 1004.9, copy, size=14, box=RIGHT - LEFT - 108, fill=MUTED, element_id="date-check"),
+        text(LEFT, 1004.9, data["date_check"], size=14, box=RIGHT - LEFT, fill=MUTED, element_id="date-check"),
         text(LEFT, 1021, SOURCES, size=14, box=RIGHT - LEFT, fill=MUTED, element_id="sources"),
         "</g>",
     ])
@@ -482,6 +479,7 @@ def build():
         svg.write_text(page, encoding="utf-8")
         png = stage / "entry.png"
         subprocess.run(["rsvg-convert", "-o", str(png), str(svg)], check=True)
+        png.write_bytes(indexed_png(png.read_bytes()))
         if png.stat().st_size > 1_048_576:
             raise ValueError(f"Rendered PNG exceeds 1 MiB: {png.stat().st_size} bytes.")
         for size in (300, 512):

@@ -26,7 +26,9 @@ ROOT = HERE.parent
 SVG = {"svg": "http://www.w3.org/2000/svg"}
 TIME = r"(?:[01][0-9]|2[0-3]):[0-5][0-9]"
 EARLIER = re.compile(r"\bFriday\b|\b4 Dec\b", re.IGNORECASE)
-ISSUE_DATE = re.compile(r"\b0?5\s+Dec(?:ember)?\b|\bDec(?:ember)?\s+0?5\b|\b2026-12-05\b", re.IGNORECASE)
+ISSUE_DATE = re.compile(r"\b(?:0?5\s+Dec(?:ember)?|Dec(?:ember)?\s+0?5)(?:,?\s+2026)?\b|\b2026-12-05\b",
+                        re.IGNORECASE)
+OFF_DATE_WORDING = re.compile(r"\bFri(?:day)?\b|\bsince\s+\d{1,2}\s+Dec(?:ember)?\b", re.IGNORECASE)
 LEAD_IDS = (1, 2, 3)
 CARD_IDS = (4, 5, 11, 7, 10, 8, 9, 15)
 TIMELINE = (
@@ -41,11 +43,15 @@ TIMELINE = (
 )
 DECK = "Russian barrage hits Ukraine · Gambians vote by marble · Nidal Hasan executed · Bitcoin slides, then rebounds"
 FIGURE = re.compile(r"(?<![\w,.])~?[−€$]?\d+(?:[,.–:/]\d+)*(?:[a-zA-Z%+]+)?(?!\w)")
-CALENDAR_DATE = re.compile(r"\b(?:\d+–)?\d+ Dec(?:ember)?(?: \d{4})?\b", re.IGNORECASE)
+MONTH = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|"
+         r"Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
+DAY = r"\d{1,2}(?:\s*[-–—]\s*\d{1,2})?"
+CALENDAR_DATE = re.compile(fr"\b(?:{DAY}\s+{MONTH}|{MONTH}\s+{DAY})(?:,?\s+\d{{4}})?\b"
+                           r"|\b\d{4}-\d{2}-\d{2}\b", re.IGNORECASE)
 OUTPUTS = (ROOT / "entry.png", *(HERE / "out" / name for name in ("page.svg", "preview300.png", "preview512.png")))
 
 sys.path.insert(0, str(ROOT))
-from main import MAX_BYTES, dimensions
+from main import dimensions
 
 
 class Bounds(NamedTuple):
@@ -380,13 +386,9 @@ def validate_issue_copy(page, data):
             display_number = (LEAD_IDS + CARD_IDS).index(story_id) + 1
             assert marker is not None and visible_text(marker) == str(display_number)
     assert page.find(".//*[@id='outcomes']") is None
-    assert visible_text(by_id(page, "date-check-heading")) == "DATE CHECK"
-    date_check = visible_text(by_id(page, "date-check"))
-    assert date_check.startswith(data["date_check"])
-    for item in data["excluded"]:
-        assert f'{item["text"]} ({item["true_date"]})' in date_check
+    assert visible_text(by_id(page, "date-check")) == data["date_check"]
     assert visible_text(by_id(page, "sources")) == SOURCES
-    for element_id in ("date-check-heading", "date-check", "sources"):
+    for element_id in ("date-check", "sources"):
         label = by_id(page, element_id)
         assert float(label.get("font-size")) >= 14 and label.get("fill") == MUTED
     assert page.find(".//*[@id='map-clip']") is None and page.find(".//*[@id='status-legend']") is None
@@ -410,6 +412,9 @@ def validate():
     for label in page.findall(".//svg:text", SVG):
         copy = visible_text(label)
         assert not PREVIEW.search(copy), f"Preview wording in rendered text: {copy!r}"
+        assert not OFF_DATE_WORDING.search(copy) and all(ISSUE_DATE.fullmatch(date) for date in CALENDAR_DATE.findall(copy)), (
+            f"Off-date wording in rendered text: {copy!r}"
+        )
         assert len(label) and not (label.text or "").strip(), f"Unmeasured SVG text in {copy!r}"
         for part in label.iter():
             if part is label or "font-size" in part.attrib:
@@ -437,7 +442,8 @@ def validate():
     validate_text_spacing(list(text_boxes(page)))
     for path, size in ((entry, PAGE), (OUTPUTS[2], 300), (OUTPUTS[3], 512)):
         assert path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n") and dimensions(path) == (size, size), f"Invalid {path}"
-    assert len(second[0]) <= MAX_BYTES, "Entry exceeds 1 MiB"
+    assert second[0][24:26] == bytes((8, 3)), "Entry is not an 8-bit indexed PNG"
+    assert len(second[0]) <= 250_000, "Entry exceeds 250 KB"
     with TemporaryDirectory() as directory:
         subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})

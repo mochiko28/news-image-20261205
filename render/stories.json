@@ -74,7 +74,7 @@
       "field": "Justice",
       "headline": "Fort Hood gunman Nidal Hasan executed",
       "fact": "US military’s first since 1961, by firing squad at 19:17 UTC. Supreme Court denied final stay.",
-      "badge": "FIRST SINCE 1961",
+      "badge": "FIRING SQUAD",
       "status": "CONFIRMED",
       "source": "US Army via FOX 7",
       "scene": "gate",
@@ -89,7 +89,7 @@
       "place": "China",
       "region": "Asia",
       "field": "Transport",
-      "headline": "Fujian tunnel fire kills 26",
+      "headline": "Fujian tunnel fire: 26 deaths confirmed",
       "fact": "Truck fire in Jikeng tunnel, Fuding, started Fri 4 Dec. Xinhua confirmed 26 dead Saturday. Driver held.",
       "badge": "DRIVER DETAINED",
       "status": "OFFICIAL",
@@ -129,7 +129,7 @@
       "field": "",
       "headline": "Bitcoin hits $41,400, rebounds to ~$44,600",
       "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. CoinDesk reported the rebound near $44,600 at 17:56 UTC and a weekly move of ~−25%.",
-      "badge": "LOWEST SINCE EARLY 2024",
+      "badge": "WEEKLY MOVE ~−25%",
       "status": "CONFIRMED",
       "source": "Reuters · CoinDesk",
       "scene": "bitcoin",
@@ -295,7 +295,7 @@
       "place": "India",
       "region": "Asia",
       "field": "Aviation",
-      "headline": "SpiceJet suspends flights 5–10 Dec",
+      "headline": "SpiceJet suspends flights for six days",
       "status": "CONFIRMED",
       "source": "Gulf News · WION",
       "utc": null,
@@ -664,5 +664,5 @@
       "true_date": "4 Dec"
     }
   ],
-  "date_check": "Happened or first reported Sat 5 Dec worldwide."
+  "date_check": "All items happened or were first reported Sat 5 Dec 2026 (UTC)."
 }
