@@ -162,9 +162,10 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert 38 <= len(ids) <= 40, "Incorrect story count"
-    assert not {17, 18, 21, 27, 28, 29, 30, 35, 45, 49, 50} & set(ids), "An excluded brief remains in the issue"
-    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 25, 26} <= brief_ids
+    assert len(ids) == 40, "Incorrect story count"
+    assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
+    assert not {17, 18, 21, 28, 29, 30, 35, 45, 49, 50, 58} & set(ids), "An excluded brief remains in the issue"
+    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 25, 26, 27}
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"

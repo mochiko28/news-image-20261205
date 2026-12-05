@@ -347,7 +347,7 @@
     },
     {
       "id": 26,
-      "tier": "brief",
+      "tier": "number",
       "date": "2026-12-05",
       "place": "China",
       "region": "Asia",
@@ -358,6 +358,21 @@
       "lat": 39.9,
       "lon": 116.41,
       "utc": "11:00–13:00"
+    },
+    {
+      "id": 27,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Australia",
+      "region": "Oceania",
+      "field": "Sport",
+      "headline": "Sydney Sixers win WBBL final by one wicket",
+      "fact": "The Sixers beat Perth Scorchers with one ball left for their third WBBL title.",
+      "status": "CONFIRMED",
+      "source": "ABC Australia · ESPNcricinfo",
+      "lat": -33.83,
+      "lon": 151.21,
+      "utc": "06:00–09:00"
     },
     {
       "id": 31,
@@ -591,20 +606,6 @@
       "source": "Citizen Digital · Rio Times",
       "utc": null,
       "utc_note": "Warning delivered in Nandi County on 5 Dec"
-    },
-    {
-      "id": 58,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Australia",
-      "region": "Oceania",
-      "field": "Weather",
-      "headline": "Australian heatwave builds",
-      "fact": "The Bureau of Meteorology forecast outback temperatures up to 47°C.",
-      "status": "OFFICIAL",
-      "source": "ABC Australia · Bureau of Meteorology",
-      "utc": null,
-      "utc_note": "Forecast reported on 5 Dec in Australia"
     },
     {
       "id": 59,

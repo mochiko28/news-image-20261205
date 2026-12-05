@@ -122,12 +122,11 @@ BRIEF_COPY = {
     19: ("SpiceJet", "halts regular flights"),
     32: ("Kadena", "drill defies Okinawa"),
     34: ("AAP", "wins ~45 Punjab wards"),
-    58: ("Australia", "heatwave builds"),
     43: ("East Pacific", "M6.1 quake"),
     13: ("Machado", "convoy pelted"),
     59: ("Bolivia", "strike talks fail"),
     14: ("Hadjar", "first F1 pole"),
-    26: ("Marchand", "400m IM WR"),
+    27: ("Sixers", "win WBBL final"),
     25: ("Chelsea", "3–0 Liverpool"),
     37: ("AI labs", "flag crypto flaws"),
 }
