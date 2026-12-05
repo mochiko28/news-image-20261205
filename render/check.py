@@ -31,10 +31,10 @@ LEAD_IDS = (1, 2, 3)
 CARD_IDS = (4, 5, 11, 7, 10, 8, 9, 15)
 TIMELINE = (
     "03:00 Zaporizhzhia repair truce",
-    "04:16 Waltz named press sec.",
     "07:08 Fujian toll confirmed",
     "08:00 Gambia polls open",
     "13:05 Bitcoin hits a low",
+    "14:59 Sanaa depot warning",
     "16:38 Qatar details US LNG plan",
     "17:00 Gambia polls close",
     "19:17 Hasan executed",

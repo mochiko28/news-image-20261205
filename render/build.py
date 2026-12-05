@@ -112,7 +112,7 @@ BRIEF_COPY = {
     52: ("Vannes police", "use water cannon"),
     53: ("German Greens", "re-elect co-leaders"),
 }
-TIMELINE_STORIES = (None, None, 5, 2, 7, None, 2, 4)
+TIMELINE_STORIES = (None, 5, 2, 7, None, None, 2, 4)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
 SOURCES = "Sources include Reuters, AP, AFP, Al Jazeera, Xinhua, Ukrinform, SPA, Philstar, CoinDesk, RFI and El Universo"
 
