@@ -386,11 +386,12 @@ def validate_issue_copy(page, data):
             display_number = (LEAD_IDS + CARD_IDS).index(story_id) + 1
             assert marker is not None and visible_text(marker) == str(display_number)
     assert page.find(".//*[@id='outcomes']") is None
-    assert visible_text(by_id(page, "date-check")) == data["date_check"]
-    assert visible_text(by_id(page, "sources")) == SOURCES
-    for element_id in ("date-check", "sources"):
-        label = by_id(page, element_id)
-        assert float(label.get("font-size")) >= 14 and label.get("fill") == MUTED
+    date_check = by_id(page, "date-check")
+    assert visible_text(date_check) == data["date_check"]
+    assert float(date_check.get("font-size")) >= 14 and date_check.get("fill") == NEWS_INK
+    sources = by_id(page, "sources")
+    assert visible_text(sources) == SOURCES
+    assert float(sources.get("font-size")) >= 14 and sources.get("fill") == MUTED
     assert page.find(".//*[@id='map-clip']") is None and page.find(".//*[@id='status-legend']") is None
 
 

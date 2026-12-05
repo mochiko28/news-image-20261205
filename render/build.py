@@ -60,7 +60,7 @@ CARD_COPY = {
     4: ("Fort Hood gunman\nNidal Hasan executed", "FIRING SQUAD"),
     5: ("Fujian tunnel fire:\n26 deaths confirmed", "DRIVER DETAINED"),
     11: ("Guayaquil floods after\n12+ hours of rain", "DAM 83.9 OF 85 M"),
-    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "WEEKLY MOVE ~−25%"),
+    7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "DOWN ~25% THIS WEEK"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "7 ATTACKERS KILLED"),
     8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
     9: ("Indian tanker Desh\nViraat hit off Fujairah", "33 CREW SAFE"),
@@ -413,7 +413,7 @@ def timeline_panel(timeline):
 def footer_panel(data):
     return "".join([
         '<g id="footer">', line(LEFT, FOOTER_TOP, RIGHT, FOOTER_TOP, ACCENT, 1),
-        text(LEFT, 1004.9, data["date_check"], size=14, box=RIGHT - LEFT, fill=MUTED, element_id="date-check"),
+        text(LEFT, 1005.15, data["date_check"], size=15, box=RIGHT - LEFT, fill=NEWS_INK, element_id="date-check"),
         text(LEFT, 1021, SOURCES, size=14, box=RIGHT - LEFT, fill=MUTED, element_id="sources"),
         "</g>",
     ])
