@@ -17,7 +17,8 @@ from xml.etree import ElementTree
 from build import (
     BOTTOM_HEIGHT, BOTTOM_TOP, BRIEF_LEFT, DATE_CHECK_HEIGHT, DATE_CHECK_TOP, DEFAULT_LAND, FOOTER_BASELINE,
     KICKER, LEFT, LEGEND, MAP_WIDTH, MAX_BYTES, MIN_TYPE, NUMBER_HEIGHT, NUMBERS, NUMBERS_TOP, PAGE,
-    PIN_RADIUS, PREVIEW, RIGHT, SMALL_TYPE, STATUSES, brief_layout, card_layout, pin_position, text_metrics,
+    PIN_RADIUS, PREVIEW, RIGHT, SMALL_TYPE, STATUSES, TIMELINE_HEIGHT, TIMELINE_TOP, brief_layout, card_layout,
+    pin_position, text_metrics,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -34,7 +35,7 @@ CALENDAR_DATE = re.compile(fr"\b(?:{DAY}\s+{MONTH}|{MONTH}\s+{DAY})(?:,?\s+\d{{4
 EXCLUDED = ("Tunisia shipwreck", "Woolworths data breach", "Havana leaflets", "Fujian tunnel fire", "US F-16 crash")
 EXCLUDED_WORDING = re.compile(r"Tunisia shipwreck|Woolworths|Havana leaflets|Fujian|\bF-16\b", re.IGNORECASE)
 LEAD_IDS = (1, 4, 10)
-CARD_IDS = (2, 3, 12, 8, 13, 72, 14, 11, 7, 15)
+CARD_IDS = (2, 3, 12, 8, 13, 72, 14, 11, 9, 15)
 CONTINENTS = {"Africa", "Asia", "Europe", "North America", "Oceania", "South America"}
 OUTPUTS = (ROOT / "entry.png", *(HERE / "out" / name for name in ("page.svg", "preview300.png", "preview512.png")))
 
@@ -133,7 +134,7 @@ def validate_data(data):
     assert 4 <= len(data["deck"]) <= 5
     assert len({story["id"] for story in stories}) == len(stories)
     assert tuple(story["id"] for story in cards) == LEAD_IDS + CARD_IDS
-    assert 16 <= len(briefs) <= 18
+    assert 22 <= len(briefs) <= 24
     assert [story["tier"] for story in stories] == ["lead"] * 3 + ["card"] * 10 + ["brief"] * len(briefs)
     assert {story["continent"] for story in stories if story["continent"]} == CONTINENTS
     assert [item["text"] for item in data["excluded"]] == list(EXCLUDED)
@@ -147,10 +148,22 @@ def validate_data(data):
             assert story["region"] == "Global" and "lat" not in story and "lon" not in story
         else:
             assert -90 <= story["lat"] <= 90 and -180 <= story["lon"] <= 180
-        assert len(story["headline"].splitlines()) == len(story["deck"].splitlines()) == 2
+        assert len(story["headline"].splitlines()) == 2
+        assert len(story["deck"].splitlines()) == (3 if story["scene"] == "tanker" else 2)
         assert all(story[field].strip() for field in ("scene", "tag", "deck", "headline"))
     for story in cards[:3]:
         assert story["why_it_matters"].strip() and " · " in story["source"]
+
+    timeline = data["timeline"]
+    assert 6 <= len(timeline) <= 7
+    starts = []
+    for event in timeline:
+        assert re.fullmatch(r"~?(?:[01]\d|2[0-3]):[0-5]\d(?:–(?:[01]\d|2[0-3]):[0-5]\d)?", event["utc"])
+        assert event["label"].strip() and event["note"].endswith(".md")
+        start, _, end = event["utc"].lstrip("~").partition("–")
+        assert not end or end > start
+        starts.append(start)
+    assert starts == sorted(set(starts))
 
     indexed = {story["id"]: story for story in stories}
     for story_id, value, _, _ in NUMBERS:
@@ -171,7 +184,7 @@ def validate_type_and_dates(page):
         if group.get("id", "").startswith("map-pin-"):
             small.add(group.find("svg:text", SVG))
     small.update(label for label in page.findall(".//svg:text", SVG)
-                 if label.get("id", "").startswith("brief-source-"))
+                 if label.get("id", "").startswith(("brief-source-", "source-")))
     for label in page.findall(".//svg:text", SVG):
         copy = visible_text(label)
         assert not PREVIEW.search(copy), f"Preview wording in rendered text: {copy!r}"
@@ -224,7 +237,8 @@ def validate_cards(page, stories):
 
         headline = match_text(panel, f"headline-{number}", story["headline"])
         deck = match_text(panel, f"deck-{number}", story["deck"])
-        assert len(headline) == len(deck) == 2 and headline.get("font-family") == "FreeSerif"
+        assert len(headline) == 2 and headline.get("font-family") == "FreeSerif"
+        assert len(deck) == len(story["deck"].splitlines())
         match_text(panel, f"region-{number}", f'{story["place"]} · {story["field"]}'.upper())
         source = match_text(panel, f"source-{number}", f'5 Dec · {story.get("footer_source", story["source"])}')
         status = match_text(panel, f"status-{number}", story["status"])
@@ -272,9 +286,12 @@ def validate_map_and_briefs(page, cards, briefs):
         assert item.get("data-story") == str(story["id"])
         match_text(item, f"brief-region-{number}", f'{number} {story["label"]}')
         match_text(item, f"brief-fact-{number}", story["brief"])
-        match_text(item, f"brief-source-{number}", story["brief_source"])
+        if source := story.get("brief_source"):
+            match_text(item, f"brief-source-{number}", source)
         assert_text_inside(item, Bounds(x - 1, y - 11, x + width + 1, y + 5))
         assert all(len(label) == 1 for label in item.findall("svg:text", SVG))
+        assert all(float(by_id(item, f"brief-{part}-{number}").get("font-size")) >= 13
+                   for part in ("region", "fact"))
     return map_bounds, brief_bounds
 
 
@@ -286,10 +303,14 @@ def validate_issue_layout(page, data):
     title = match_text(masthead, "masthead-date", data["date"])
     assert 46 <= float(title.get("font-size")) <= 52 and title.get("font-family") == "FreeSerif"
     match_text(masthead, "masthead-deck", " · ".join(data["deck"]))
+    assert_text_inside(masthead, Bounds(LEFT, 12, RIGHT, 103))
     badge = by_id(masthead, "masthead-badge")
     match_text(badge, "masthead-counts", f"{len(stories)} STORIES · {len(CONTINENTS)} CONTINENTS")
     assert visible_text(badge).endswith("ALL FROM 5 DEC 2026")
-    assert_text_inside(badge, Bounds.from_rect(badge.find("svg:rect", SVG)))
+    badge_bounds = Bounds.from_rect(badge.find("svg:rect", SVG))
+    assert_text_inside(badge, badge_bounds)
+    deck = by_id(masthead, "masthead-deck")
+    assert all(not box.overlaps(badge_bounds) for label, _, box, _ in text_boxes(masthead) if label is deck)
 
     numbers = by_id(page, "saturday-numbers")
     number_bounds = Bounds(LEFT, NUMBERS_TOP, RIGHT, NUMBERS_TOP + NUMBER_HEIGHT)
@@ -303,6 +324,20 @@ def validate_issue_layout(page, data):
         assert visible_text(label) == " ".join(caption.split()) and len(label) == 2
         assert_text_inside(tile, Bounds.from_size(LEFT + index * cell, NUMBERS_TOP, cell, NUMBER_HEIGHT))
 
+    timeline = by_id(page, "utc-timeline")
+    timeline_bounds = Bounds.from_size(LEFT, TIMELINE_TOP, RIGHT - LEFT, TIMELINE_HEIGHT)
+    assert Bounds.from_rect(timeline.find("svg:rect", SVG)) == timeline_bounds
+    assert_text_inside(timeline, timeline_bounds)
+    match_text(timeline, "timeline-heading", "THE DAY IN UTC")
+    events = timeline.findall("svg:g", SVG)
+    assert len(events) == len(data["timeline"])
+    for group, event in zip(events, data["timeline"], strict=True):
+        cx, cy, radius = circle(group.find("svg:circle", SVG))
+        assert timeline_bounds.contains(Bounds(cx - radius, cy - radius, cx + radius, cy + radius))
+        labels = group.findall("svg:text", SVG)
+        assert [visible_text(label) for label in labels] == [event["utc"], event["label"]]
+        assert all(12.5 <= float(label.get("font-size")) <= 13 for label in labels)
+
     card_bounds = validate_cards(page, stories[:13])
     map_bounds, brief_bounds = validate_map_and_briefs(page, stories[:13], stories[13:])
     date_check = by_id(page, "date-check")
@@ -314,7 +349,8 @@ def validate_issue_layout(page, data):
     legend = match_text(page, "status-legend", LEGEND)
     assert float(legend.find("svg:tspan", SVG).get("y")) == FOOTER_BASELINE
 
-    bounds = [Bounds(LEFT, 12, RIGHT, 103), number_bounds, *card_bounds, map_bounds, brief_bounds, date_bounds,
+    bounds = [Bounds(LEFT, 12, RIGHT, 103), number_bounds, timeline_bounds,
+              *card_bounds, map_bounds, brief_bounds, date_bounds,
               Bounds(LEFT, DATE_CHECK_TOP + DATE_CHECK_HEIGHT, RIGHT, PAGE - 10)]
     assert all(not a.overlaps(b) for a, b in combinations(bounds, 2)), "Page sections overlap"
 

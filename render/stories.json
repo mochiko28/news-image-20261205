@@ -1,11 +1,48 @@
 {
   "date": "Saturday 5 December 2026",
   "deck": [
-    "Ukraine under fire",
-    "Hasan executed",
+    "Russian strikes kill 12 in Ukraine",
+    "US executes Fort Hood gunman",
     "Reko Diq siege ends",
     "Gambia votes",
-    "Bitcoin swings"
+    "Tankers hit off UAE"
+  ],
+  "timeline": [
+    {
+      "utc": "03:00",
+      "label": "Plant repair truce",
+      "note": "late_sweep_1.md"
+    },
+    {
+      "utc": "04:56",
+      "label": "Fujairah tanker hit",
+      "note": "americas_mideast.md"
+    },
+    {
+      "utc": "08:00",
+      "label": "Gambia polls open",
+      "note": "europe_africa.md"
+    },
+    {
+      "utc": "12:30",
+      "label": "Chelsea v Liverpool",
+      "note": "late_sweep_1.md"
+    },
+    {
+      "utc": "~14:00–15:00",
+      "label": "Hadjar takes pole",
+      "note": "asia_fields.md"
+    },
+    {
+      "utc": "19:17",
+      "label": "Hasan executed",
+      "note": "sweep_3.md"
+    },
+    {
+      "utc": "21:00",
+      "label": "NROL-132 liftoff",
+      "note": "sweep_5.md"
+    }
   ],
   "stories": [
     {
@@ -15,7 +52,7 @@
       "place": "Ukraine",
       "region": "Europe",
       "field": "War",
-      "headline": "Russian barrage hits\nKaniv dam",
+      "headline": "Russian strikes kill at least 12;\nKaniv dam hit",
       "fact": "Ukrainian officials reported 12 killed across Ukraine in overnight and Saturday strikes, with damage in 13 regions. Ukraine downed 25/25 cruise missiles. Russia also launched 123 drones and ballistic missiles.",
       "status": "CONFIRMED",
       "source": "Reuters · Ukrinform",
@@ -26,7 +63,7 @@
       "continent": "Europe",
       "tag": "AT LEAST 12 KILLED",
       "deck": "Russian missiles and drones hit Ukraine. Officials\nreported damage in 13 regions.",
-      "why_it_matters": "Kaniv’s dam road shut."
+      "why_it_matters": "123 drones, 25 cruise missiles"
     },
     {
       "id": 4,
@@ -235,22 +272,23 @@
       "footer_source": "EFE"
     },
     {
-      "id": 7,
+      "id": 9,
       "tier": "card",
       "date": "2026-12-05",
-      "place": "Global",
-      "region": "Global",
-      "field": "Markets",
-      "headline": "Bitcoin slides,\nthen rebounds",
-      "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. CoinDesk reported the rebound near $44,600 at 17:56 UTC and a weekly move of ~−25%.",
-      "status": "CONFIRMED",
-      "source": "Reuters · CoinDesk",
-      "scene": "bitcoin",
-      "utc": "13:05",
-      "continent": null,
-      "tag": "WEEKLY DROP ~25%",
-      "deck": "It hit about $41,400, then\nclimbed back to about $44,600.",
-      "footer_source": "CoinDesk"
+      "place": "UAE",
+      "region": "Middle East",
+      "field": "Shipping",
+      "headline": "Tankers struck off\nFujairah; Indian crew safe",
+      "fact": "UKMTO logged 3 incidents. A projectile hit the Indian-flagged Desh Viraat at anchor 18 nm east of Fujairah. The fire was put out and all 33 crew were safe.",
+      "status": "OFFICIAL",
+      "source": "UKMTO · Bloomberg",
+      "lat": 25.12,
+      "lon": 56.72,
+      "utc": "04:56",
+      "continent": "Asia",
+      "scene": "tanker",
+      "tag": "3 TANKERS HIT",
+      "deck": "UKMTO logs 3 incidents on Saturday;\nIndian-flagged Desh Viraat hit 18 nm\neast of Fujairah, all 33 crew safe."
     },
     {
       "id": 15,
@@ -295,23 +333,20 @@
       "brief_source": "Reuters"
     },
     {
-      "id": 9,
+      "id": 7,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "UAE",
-      "region": "Middle East",
-      "field": "Shipping",
-      "headline": "Indian tanker Desh Viraat hit off Fujairah",
-      "fact": "A projectile hit the tanker at anchor 18 nm off Fujairah. The fire was put out and all 33 crew were safe. UKMTO logged 3 incidents.",
+      "place": "Global",
+      "region": "Global",
+      "field": "Markets",
+      "headline": "Bitcoin slides, then rebounds",
+      "fact": "$41,400 at 13:05 UTC (Reuters), lowest since early 2024. CoinDesk reported the rebound near $44,600 at 17:56 UTC and a weekly move of ~−25%.",
       "status": "CONFIRMED",
-      "source": "Bloomberg · Arab News",
-      "lat": 25.12,
-      "lon": 56.72,
-      "utc": "04:56",
-      "continent": "Asia",
-      "label": "UAE",
-      "brief": "Indian tanker hit, all crew safe",
-      "brief_source": "Bloomberg"
+      "source": "Reuters · CoinDesk",
+      "utc": "13:05",
+      "continent": null,
+      "label": "GLOBAL",
+      "brief": "Bitcoin slides to ~$41,400, rebounds"
     },
     {
       "id": 19,
@@ -600,6 +635,110 @@
       "label": "GERMANY",
       "brief": "Greens re-elect leaders",
       "brief_source": "Handelsblatt"
+    },
+    {
+      "id": 73,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Australia",
+      "region": "Oceania",
+      "field": "Cricket",
+      "headline": "Sydney Sixers win third WBBL title",
+      "fact": "The Sydney Sixers beat the Perth Scorchers by one wicket at North Sydney Oval.",
+      "status": "CONFIRMED",
+      "source": "ABC Australia · ESPNcricinfo",
+      "utc": null,
+      "utc_note": "Final played on 5 Dec in Sydney",
+      "continent": "Oceania",
+      "label": "AUSTRALIA",
+      "brief": "Sixers win WBBL title",
+      "brief_source": "ABC"
+    },
+    {
+      "id": 74,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Zaporizhzhia",
+      "region": "Europe",
+      "field": "Energy",
+      "headline": "Zaporizhzhia nuclear plant repair truce begins",
+      "fact": "An IAEA-brokered local ceasefire began to allow repairs to the plant’s 330 kV power line.",
+      "status": "OFFICIAL",
+      "source": "IAEA · LB.ua · Militarnyi",
+      "utc": "03:00",
+      "continent": "Europe",
+      "label": "UKRAINE",
+      "brief": "Nuclear plant repair truce",
+      "brief_source": "IAEA"
+    },
+    {
+      "id": 75,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Italy",
+      "region": "Europe",
+      "field": "Football",
+      "headline": "Monza beat Como 2–0 in Serie A",
+      "status": "CONFIRMED",
+      "source": "AP via Arab News",
+      "utc": null,
+      "utc_note": "Full time on 5 Dec after 14:00 UTC kickoff",
+      "continent": "Europe",
+      "label": "ITALY",
+      "brief": "Monza beat Como 2–0",
+      "brief_source": "AP"
+    },
+    {
+      "id": 76,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "East Pacific Rise",
+      "region": "Global",
+      "field": "Geophysics",
+      "headline": "M6.1 quake strikes the East Pacific Rise",
+      "fact": "The earthquake was 10 km deep and about 3,300 km west-northwest of Puerto Natales, Chile.",
+      "status": "OFFICIAL",
+      "source": "USGS via The Watchers · VolcanoDiscovery",
+      "utc": "05:49",
+      "continent": null,
+      "label": "PACIFIC",
+      "brief": "M6.1 quake on ocean ridge",
+      "brief_source": "USGS"
+    },
+    {
+      "id": 77,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "UK",
+      "region": "Europe",
+      "field": "Technology",
+      "headline": "Protesters march in London for AI regulation",
+      "status": "CONFIRMED",
+      "source": "The Guardian · PA",
+      "utc": null,
+      "utc_note": "March took place on 5 Dec in London",
+      "continent": "Europe",
+      "label": "UK",
+      "brief": "London march calls for AI rules",
+      "brief_source": "PA"
+    },
+    {
+      "id": 78,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Kenya",
+      "region": "Africa",
+      "field": "Politics",
+      "headline": "Murkomen warns opposition over election tender protests",
+      "fact": "Kenya’s interior minister spoke in Aldai, Nandi County, about protests over the vote-tech tender.",
+      "status": "CONFIRMED",
+      "source": "Citizen Digital · Rio Times",
+      "utc": null,
+      "utc_note": "Remarks made on 5 Dec",
+      "continent": "Africa",
+      "label": "KENYA",
+      "brief": "Minister warns on poll protests",
+      "brief_source": "Citizen"
     }
   ],
   "excluded": [

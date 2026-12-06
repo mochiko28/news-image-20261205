@@ -356,7 +356,7 @@ def podium():
       <path d="M24 53q28-31 59-16t54 8M22 47q27-23 56-17t59 8M61 53h68m-45 3h34"
             fill="none" stroke="#b0bbec" stroke-opacity=".55" stroke-width="1.4"/>
       <path d="M21 29h109v21H21Z" fill="#802847" stroke="#b96a81"/>
-      <text font-size="16.5" font-weight="bold" fill="#fff2de"><tspan x="24" y="45">DOHA FORUM</tspan></text>
+      <text font-size="17" font-weight="bold" fill="#fff2de"><tspan x="24" y="45">DOHA FORUM</tspan></text>
       <path d="M157 54q4-15 15-17h13q13 4 15 17Z" fill="#6b344f" stroke="#211f3c" stroke-width="1.5"/>
       <path d="m174 35 4 6 6-5 3 7-8 9-9-10Z" fill="#edd5c5"/>
       <ellipse cx="180" cy="29" rx="8" ry="10" fill="#e5b8a0"/>
@@ -494,7 +494,7 @@ def road():
       <path d="M172 49l-9 7m45-7-17 7" stroke="#614c3c" stroke-width="2.4"/>
       <path d="M179 41v23m49-23v23" stroke="#594333" stroke-width="3"/>
       <path d="M166 31h67l9 10-9 10h-67Z" fill="#365a58" stroke="#eee0b0" stroke-width="1.5"/>
-      <text font-size="15.8" font-weight="bold" fill="#fff4d6"><tspan x="168" y="46">BURUNDI</tspan></text>
+      <text font-size="16.5" font-weight="bold" fill="#fff4d6"><tspan x="166" y="46">BURUNDI</tspan></text>
       {people}
     """
     return Scene(("#82a89b", "#efd5a0"), background, subject)
