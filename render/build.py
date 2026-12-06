@@ -104,7 +104,7 @@ NUMBERS = (
     (1, "12", "Killed across Ukraine"),
     (12, "4,000+", "In flooded Gaza camps"),
     (26, "3:52.23", "Marchand 400m IM WR"),
-    (69, "5 hurt", "Drone hits Zaporizhzhia Xmas tree"),
+    (69, "5 hurt", "UAV hit Zaporizhzhia tree"),
     (70, "7–10M tons", "Qatar’s US LNG plan"),
 )
 BRIEF_COPY = {
@@ -357,9 +357,8 @@ def story_panel(story, x, y, w, h):
              bold=True, serif=True, fill=WHITE if lead else NAVY, element_id=f"headline-{story_id}"),
     ]
     if lead:
-        fact_y, fact_step = (bottom + 74, 17.25) if story_id == 1 else (bottom + 79, 18.5)
         parts.extend([
-            text(x + 10, fact_y, fact, size=17, box=box, lines=2, step=fact_step,
+            text(x + 10, bottom + 79, fact, size=17, box=box, lines=2, step=18.5,
                  fill=WHITE, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 5, story["source"], size=14, box=box - status_w - 8,
                  fill="#d8dedf", element_id=f"source-{story_id}"),
