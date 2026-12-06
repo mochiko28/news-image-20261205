@@ -81,7 +81,7 @@ LEAD_COPY = {
 CARD_COPY = {
     4: ("Fort Hood gunman\nNidal Hasan executed", "FIRING SQUAD"),
     5: ("Fujian tunnel fire:\n26 deaths confirmed", "DRIVER DETAINED"),
-    11: ("Guayaquil floods after\n12+ hours of rain", "DAM 83.9 OF 85 M"),
+    11: ("Guayaquil floods after\n12+ hours of rain", "DAM NEAR FULL"),
     7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "DOWN ~25% THIS WEEK"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "ALL 7 ATTACKERS KILLED"),
     8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
@@ -104,7 +104,7 @@ NUMBERS = (
     (1, "12", "Killed across Ukraine"),
     (12, "4,000+", "In flooded Gaza camps"),
     (26, "3:52.23", "Marchand 400m IM WR"),
-    (69, "5 hurt", "Xmas tree drone strike"),
+    (69, "5 hurt", "Zaporizhzhia tree strike"),
     (33, "71 votes", "NZ recount lead"),
 )
 BRIEF_COPY = {

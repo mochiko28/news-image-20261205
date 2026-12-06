@@ -17,7 +17,7 @@
       "headline": "Russian barrage hits Kaniv dam",
       "headline_break": 3,
       "fact": "Ukrainian officials reported 12 killed across Ukraine in overnight and Saturday strikes, with damage in 13 regions. Ukraine downed 25/25 cruise missiles. Russia also launched 123 drones and ballistic missiles.",
-      "why_it_matters": "Kaniv dam road shut. No breach. Kyiv hit.\n25 cruise missiles downed.",
+      "why_it_matters": "At least 12 killed.\nDam road shut, no breach.",
       "status": "CONFIRMED",
       "source": "Reuters · Ukrinform",
       "lat": 49.77,
@@ -201,7 +201,7 @@
       "utc_note": "Daytime 5 Dec",
       "fact": "Daule-Peripa dam at 83.9 of 85 m. Daule River towns on maximum watch.",
       "scene": "guayaquil",
-      "badge": "DAM 83.9 OF 85 M",
+      "badge": "DAM NEAR FULL",
       "lat": -2.17,
       "lon": -79.92
     },
