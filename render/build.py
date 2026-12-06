@@ -76,7 +76,7 @@ STATUSES = {
 LEAD_COPY = {
     1: ("Russian barrage hits\nKaniv dam", "13 REGIONS DAMAGED"),
     2: ("Gambians vote\nby marble", "1,773 POLLING STATIONS"),
-    3: ("Houthi missile hits\nFarasan port pier", "Riyadh missile downed"),
+    3: ("Houthi missile hits\nFarasan port pier", "Farasan pier hit · Riyadh intercept"),
 }
 CARD_COPY = {
     4: ("Fort Hood gunman\nNidal Hasan executed", "FIRING SQUAD"),
@@ -315,7 +315,8 @@ def story_panel(story, x, y, w, h):
     if lead:
         headline, badge = LEAD_COPY[story_id]
         fact = story["why_it_matters"]
-        badge_size, badge_h = 18, 25
+        badge_size = 17 if story_id == 3 else 18
+        badge_h = 25
         headline_size, headline_step = 30, 31
     else:
         headline, badge = CARD_COPY[story_id]

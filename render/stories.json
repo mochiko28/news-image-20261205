@@ -54,7 +54,7 @@
       "field": "Yemen",
       "headline": "Houthi missile hits Farasan port pier",
       "fact": "The Saudi-led coalition said a Houthi missile hit Farasan’s port pier, causing limited damage and no injuries. It intercepted a missile and a drone aimed at Riyadh and said it destroyed a Houthi launcher in Sanaa.",
-      "why_it_matters": "Coalition says it destroyed a launcher\nin Sanaa. No one hurt at pier.",
+      "why_it_matters": "Farasan pier hit. Riyadh missile downed.\nMinor pier damage, no injuries.",
       "status": "OFFICIAL",
       "source": "Arab News · SPA",
       "lat": 16.7,
@@ -63,7 +63,7 @@
       "scene": "intercept",
       "headline_break": 3,
       "utc_note": "Arab News report time",
-      "badge": "Riyadh missile downed"
+      "badge": "Farasan pier hit · Riyadh intercept"
     },
     {
       "id": 4,
