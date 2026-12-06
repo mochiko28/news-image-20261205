@@ -25,8 +25,8 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 20
-BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16.5, 18, 17
+BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 19, 17
+BRIEF_SIZE, BRIEF_SUBJECT_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16.5, 17.5, 19, 17
 BRIEF_COLUMNS = (
     ("europe", 244),
     ("middle-east-africa", 232),
@@ -86,7 +86,7 @@ CARD_COPY = {
     11: ("Guayaquil floods after\n12+ hours of rain", "DAM NEAR FULL"),
     7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "DOWN ~25% THIS WEEK"),
     10: ("Reko Diq siege ends:\n8 hostages killed", "ALL 7 ATTACKERS KILLED"),
-    8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
+    8: ("MI6 chief warns of\n'catastrophic' AI risk", "AI RISK WARNING"),
     9: ("Indian tanker Desh\nViraat hit off Fujairah", "33 CREW SAFE"),
     15: ("Families flee\nUvira fighting", "30,000+ INTO BURUNDI"),
 }
@@ -96,7 +96,7 @@ CARD_FACTS = {
     11: "Daule River towns on alert",
     7: "Rebound reported at 17:56 UTC",
     10: "1 soldier also killed",
-    8: "Calls for testing of AI models",
+    8: "MI6 chief: 600,000+ Russian troops killed",
     9: "Fire put out aboard tanker",
     15: "Burundi FM: crossed in 72 hours",
 }
@@ -368,9 +368,10 @@ def story_panel(story, x, y, w, h):
         ])
     else:
         fact_y = baseline + (len(lines) - 1) * headline_step + 17.9
+        fact_inset, fact_size = (5, 13) if story_id == 8 else (10, 15)
         parts.extend([
-            text(x + 10, fact_y, fact, size=14 if story_id == 8 else 15,
-                 box=box, fill=NAVY, element_id=f"fact-{story_id}"),
+            text(x + fact_inset, fact_y, fact, size=fact_size,
+                 box=w - 2 * fact_inset, fill=NAVY, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 4, story["source"], size=13, box=box - status_w - 4,
                  fill=MUTED, element_id=f"source-{story_id}"),
         ])
@@ -390,7 +391,7 @@ def brief_layout(stories):
         groups[brief_group(stories[number])].append(number)
 
     band_top = BRIEF_TOP + BRIEF_HEADER + 1
-    baseline = band_top + BRIEF_BAND + 14.5
+    baseline = band_top + BRIEF_BAND + 15.25
     x = LEFT
     for group, column_width in BRIEF_COLUMNS:
         items = [(number, x, column_width, baseline + row * BRIEF_STEP)
@@ -408,7 +409,7 @@ def brief_layout(stories):
 def brief_panel(stories):
     parts = [
         '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, BRIEF_HEADER, NAVY),
-        text(LEFT + 8, BRIEF_TOP + 17, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
+        text(LEFT + 8, BRIEF_TOP + 15.5, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
         rect(LEFT, SPORT_TOP, RIGHT - LEFT, SPORT_HEIGHT, "#e9e0d0"),
         line(LEFT, SPORT_TOP, RIGHT, SPORT_TOP, RULE, 1.5),
         line(LEFT, SPORT_TOP + SPORT_HEIGHT, RIGHT, SPORT_TOP + SPORT_HEIGHT, RULE, 1.5),
@@ -420,6 +421,7 @@ def brief_panel(stories):
         title, (fill, ink) = BRIEF_BANNERS[group]
         sport = group == "sport-tech-science"
         size = SPORT_SIZE if sport else BRIEF_SIZE
+        subject_size = SPORT_SIZE if sport else BRIEF_SUBJECT_SIZE
         band_height, band_size = (SPORT_BAND, SPORT_BAND_SIZE) if sport else (BRIEF_BAND, BRIEF_BAND_SIZE)
         parts.extend([
             f'<g id="brief-group-{group}">',
@@ -428,14 +430,14 @@ def brief_panel(stories):
         ])
         for number, x, item_width, y in items:
             lead, rest = BRIEF_COPY[number]
-            lead_width = width(lead + "\u00a0", size, True)
+            lead_width = width(lead + "\u00a0", subject_size, True)
             spare_width = item_width - lead_width - width(rest, size)
             assert spare_width >= 4, f"Brief {number} is too wide"
             start = x + (spare_width / 2 if sport else 2)
             rest_x = start + lead_width
             parts.append(
                 f'<g id="brief-{number}"><text id="headline-{number}" font-size="{size}" fill="{NEWS_INK}">'
-                f'<tspan x="{start}" y="{y}" font-weight="bold">{escape(lead)}</tspan>'
+                f'<tspan x="{start}" y="{y}" font-size="{subject_size}" font-weight="bold">{escape(lead)}</tspan>'
                 f'<tspan x="{rest_x:.3f}" y="{y}">{escape(rest)}</tspan></text></g>'
             )
         parts.append("</g>")

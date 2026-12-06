@@ -14,7 +14,7 @@ from typing import NamedTuple
 from xml.etree import ElementTree
 
 from build import (
-    BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_TOP,
+    BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_SUBJECT_SIZE, BRIEF_TOP,
     CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
     ACCENT, FOOTER_TOP, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
@@ -277,7 +277,7 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     fact_copy = story["why_it_matters"] if lead else CARD_FACTS[number]
     assert visible_text(fact) == " ".join(fact_copy.split()) and len(fact) == len(fact_copy.splitlines())
     fact_size = float(fact.get("font-size"))
-    assert fact_size >= (16 if lead else 14 if number == 8 else 15)
+    assert fact_size >= (16 if lead else MIN_TYPE if number == 8 else 15)
     assert float(fact[0].get("y")) > float(headline[-1].get("y")), f"Story {number} fact must sit below its headline"
     if not lead:
         assert fact.get("fill") == NAVY
@@ -354,6 +354,7 @@ def validate_briefs(page, stories):
             assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
             assert all(float(span.get("y")) == baseline for span in headline)
             assert float(headline.get("font-size")) == (SPORT_SIZE if sport else BRIEF_SIZE)
+            assert float(headline[0].get("font-size")) == (SPORT_SIZE if sport else BRIEF_SUBJECT_SIZE)
             assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
             lead, rest = BRIEF_COPY[number]
             assert tuple(map(visible_text, headline)) == (lead, rest), f"Wrong brief copy for {number}"
