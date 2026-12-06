@@ -32,6 +32,28 @@ ISSUE_PALETTE = tuple(iter_unpack("3B", bytes.fromhex(
     "6f625a4f3e3a9f6a4d8f745beddfb04142438e8b719f4139f1ba73438d7decc88d8ea6b58f8f8ac09b9995485f879e88"
 )))
 
+# Each entry is the color that v8t's palette compaction emitted for the
+# corresponding ISSUE_PALETTE entry. Reuse it so changes in one panel do
+# not recolor pixels elsewhere on the page.
+ISSUE_OUTPUT_PALETTE = tuple(iter_unpack("3B", bytes.fromhex(
+    "faf5e8fff9ec18232d14181feee3d129343e14181f172e45d8e8cfe8ba8c2e2e4545455c8ca3a3ba8c736b9aac9b3630"
+    "2e455cd1a373455c733d6e85455c73d1a38c73737310283ed7e8ef738c73d18c5c73455ca3a3a3e8a373ffd495d18c8c"
+    "45735c5c455c2e5c7369466fbdc8bc2e2e5c233e4a738ca3455c8c452e5c8c5c5ca37373e9e0d0ba735c5c5c5c6e817e"
+    "d18c73455c5c5c737345738ca3baa3ffd18ca35c8cb4b49ea3baba4545738c5c73883f4773a3a3a8bcc1734545a8d6db"
+    "719d8354667d748189555c5f696c6d5d7282cdc3a4375285b39c7678bebd8c8c877f82805d4a43b98a5ace7f58ecbb60"
+    "c4956dbc787057616e738c73355f5dfaf5e8f7bc87c0bdb5debb862a4372725877dad6cd14181f5c5c5cf9d9a15b8a9a"
+    "57616ec3a680adb2b3393b3ed7b4a8e6c19a737373a9a59cdccea8286562ae7452d1a373a37c5b28656283664f9c595f"
+    "8d7b6a8d7b6a4578727f82809b9f90a25f70e09f44c78f845f778d393b3ed0b586c4956d29343ee9976c92728da3a3a3"
+    "fdf2d6cc665e9b9f905c5c5c6b9aacd78f3d6d7481949a9bcdc3a46d6fa5adb2b34d4f50f7ca71725877a3a3a3764827"
+    "3f4a52838c92233445a8d6dbc0bdb5d7e8ef435e69b4b49efaf5e87d88bc598d7ca18d70a34c41e3a4879b9f90a6662f"
+    "bbcfb520272ee8794456659af9d9a11a315e83688a27485d405b43dad6cd90b69dbcdfde94b7b9845041949a9ba9a59c"
+    "b4a288eb655e756e5e9b8198b37a832d4b36c0bdb5555c5f905e47ac5a49ffd18c00172e825e6b1c4f52e58a5e2a2c30"
+    "354b65725064735847b39c768395a0357b71b28e89dad6cd6359517d88bcd8e8cfcb8239dad6cd3f4a52a3baa33d3334"
+    "1b243c181845d6d0bb73584745455c6aa4965b725dd7b4a87eaab27eaab24d4f503f4a52cb9e5fe6ab55f6e5b2a6662f"
+    "6c849645738c262e37812a48e6d8c5e3cfb69cc6bfb3605a90b69dadc2a429343e405b437ec9a7d0d4d3c0bdb5bbcdd2"
+    "6f625a4f3e3a9f6a4d8f745bf6e5b2393b3e8e8b719b3630f1ba73438d7decc88d8ea6b58c8c87c09b9995485f879e88"
+)))
+
 
 def paeth(left, above, corner):
     pa, pb, pc = abs(above - corner), abs(left - corner), abs(left + above - 2 * corner)
@@ -275,9 +297,15 @@ def encode_indexed(width, height, palette, indices):
             + chunk(b"IDAT", compressed) + chunk(b"IEND", b""))
 
 
-def indexed_png(png, palette=None, *, compact=False):
+def indexed_png(png, palette=None, *, compact=False, output_palette=None):
     width, height, channels, pixels = read_truecolor(png)
     palette, indices = quantize(pixels, channels, palette)
-    if compact and channels == 3:
+    if output_palette is not None:
+        if len(output_palette) != len(palette):
+            raise ValueError("Output palette must have one color for each quantized color")
+        palette = list(dict.fromkeys(output_palette))
+        positions = {color: i for i, color in enumerate(palette)}
+        indices = indices.translate(bytes(positions[color] for color in output_palette).ljust(256, b"\0"))
+    elif compact and channels == 3:
         palette, indices = compact_palette(width, palette, indices)
     return encode_indexed(width, height, palette, indices)

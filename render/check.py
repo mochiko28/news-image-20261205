@@ -16,10 +16,10 @@ from xml.etree import ElementTree
 from build import (
     BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_TOP,
     CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
-    HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
+    ACCENT, FOOTER_TOP, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
     MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, SPORT_HEIGHT, SPORT_SIZE,
-    SPORT_TOP, STATUSES,
+    SPORT_BAND, SPORT_BAND_SIZE, SPORT_TOP, STATUSES, WHITE,
     TIMELINE_STORIES, TIMELINE_TOP, brief_group, brief_layout, lint_copy, story_kicker, text_metrics,
 )
 
@@ -35,11 +35,8 @@ LEAD_IDS = (1, 2, 3)
 CARD_IDS = (4, 5, 11, 7, 10, 8, 9, 15)
 TIMELINE = (
     "03:00 Zaporizhzhia repair truce",
-    "07:08 Fujian toll confirmed",
     "08:00 Gambia polls open",
     "13:05 Bitcoin hits a low",
-    "14:59 Sanaa depot warning",
-    "17:00 Gambia polls close",
     "19:17 Hasan executed",
     "21:00 Falcon 9 from Vandenberg",
 )
@@ -339,13 +336,14 @@ def validate_briefs(page, stories):
             briefs.findall("svg:g", SVG), brief_layout(stories), strict=True):
         assert group.get("id") == f"brief-group-{region}" and items, "Invalid brief group"
         title, (fill, ink) = BRIEF_BANNERS[region]
+        sport = region == "sport-tech-science"
+        band_height, band_size = (SPORT_BAND, SPORT_BAND_SIZE) if sport else (BRIEF_BAND, BRIEF_BAND_SIZE)
         tag = group[0]
         assert tag.get("id") == f"brief-region-{region}", f"Missing brief banner for {region}"
-        bounds, label = validate_chip(tag, title, BRIEF_BAND_SIZE, brief_bounds)
-        assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + BRIEF_BAND)
+        bounds, label = validate_chip(tag, title, band_size, brief_bounds)
+        assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + band_height)
         assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
         bands.append(bounds)
-        sport = region == "sport-tech-science"
         top, bottom = ((SPORT_TOP, SPORT_TOP + SPORT_HEIGHT) if sport else (brief_bounds.top, SPORT_TOP - 3))
         inset = 2 if sport else 0
         for brief, (number, x, item_width, baseline) in zip(group[1:], items, strict=True):
@@ -402,18 +400,39 @@ def validate_issue_copy(page, data):
         assert 13 <= float(description.get("font-size")) <= 14 and len(numeral) == 1 and 1 <= len(description) <= 2
         assert all(bounds.contains(box) for _, _, box in text_boxes(tile)), f"Number tile {index + 1} overflows"
     timeline = by_id(page, "timeline")
-    assert visible_text(timeline.find("svg:text", SVG)) == "THE DAY IN UTC"
-    for index, (copy, story_id) in enumerate(zip(TIMELINE, TIMELINE_STORIES, strict=True), 1):
-        node = by_id(timeline, f"timeline-{index}")
-        labels = node.findall("svg:text", SVG)
-        assert " ".join(map(visible_text, labels)) == copy, f"Wrong timeline event {index}"
-        assert all(float(label.get("font-size")) >= 15 for label in labels) and labels[-1].get("fill") == NEWS_INK
+    timeline_bounds = Bounds(LEFT, RIGHT, TIMELINE_TOP, FOOTER_TOP)
+    assert rect_bounds(timeline.find("svg:rect", SVG)) == timeline_bounds
+    title = timeline.find("svg:text", SVG)
+    assert visible_text(title) == "THE DAY IN UTC"
+    previous_right = max(box.right for label, _, box in text_boxes(timeline) if label is title)
+    chip_tops, baselines = set(), set()
+    for index, (node, copy, story_id) in enumerate(zip(
+            timeline.findall("svg:g", SVG), TIMELINE, TIMELINE_STORIES, strict=True), 1):
+        assert node.get("id") == f"timeline-{index}", "Wrong timeline order"
+        time, caption = copy.split(" ", 1)
+        chip = by_id(node, f"timeline-time-{index}")
+        chip_bounds, time_label = validate_chip(chip, time, 14, timeline_bounds)
+        assert chip[0].get("fill") == ACCENT and time_label.get("fill") == WHITE
+        chip_tops.add(chip_bounds.top)
+        label, = node.findall("svg:text", SVG)
+        assert visible_text(label) == caption and len(label) == 1, f"Wrong timeline event {index}"
+        assert float(label.get("font-size")) >= 16 and label.get("font-weight") == "bold"
+        assert label.get("fill") == NEWS_INK
+        baselines.add(float(label[0].get("y")))
+        boxes = [box for _, _, box in text_boxes(node)]
+        assert all(timeline_bounds.contains(box) for box in boxes)
+        boxes.append(chip_bounds)
         marker = node.find('svg:g[@class="timeline-number"]', SVG)
         if story_id is None:
             assert marker is None
         else:
             display_number = (LEAD_IDS + CARD_IDS).index(story_id) + 1
-            assert marker is not None and visible_text(marker) == str(display_number)
+            assert marker is not None
+            marker_bounds, _ = validate_chip(marker, str(display_number), MIN_TYPE, timeline_bounds)
+            boxes.append(marker_bounds)
+        assert min(box.left for box in boxes) >= previous_right + 2, "Timeline events overlap"
+        previous_right = max(box.right for box in boxes)
+    assert len(chip_tops) == len(baselines) == 1, "Timeline events must share one row"
     assert page.find(".//*[@id='outcomes']") is None
     date_check = by_id(page, "date-check")
     assert visible_text(date_check) == data["date_check"]
@@ -473,7 +492,7 @@ def validate():
     for path, size in ((entry, PAGE), (OUTPUTS[2], 300), (OUTPUTS[3], 512)):
         assert path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n") and dimensions(path) == (size, size), f"Invalid {path}"
     assert second[0][24:26] == bytes((8, 3)), "Entry is not an 8-bit indexed PNG"
-    assert len(second[0]) <= 250_000, "Entry exceeds 250 KB"
+    assert len(second[0]) <= 200_000, "Entry exceeds 200 KB"
     with TemporaryDirectory() as directory:
         subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})

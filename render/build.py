@@ -13,7 +13,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
-from indexed_png import ISSUE_PALETTE, indexed_png
+from indexed_png import ISSUE_OUTPUT_PALETTE, ISSUE_PALETTE, indexed_png
 from scenes import illustration
 
 HERE = Path(__file__).resolve().parent
@@ -25,17 +25,19 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 18
-BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16, 17.625, 15
+BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 20
+BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16.5, 18, 17
 BRIEF_COLUMNS = (
     ("europe", 244),
     ("middle-east-africa", 232),
     ("asia-pacific", 240),
     ("americas", 260),
 )
-TIMELINE_TOP, FOOTER_TOP = 959, 993
+TIMELINE_TOP, FOOTER_TOP = 961, 993
+TIMELINE_SIZE, TIMELINE_TIME_SIZE = 17, 14
 SPORT_HEIGHT, SPORT_SIZE = 21, 16.5
-SPORT_TOP = TIMELINE_TOP - SPORT_HEIGHT - 4
+SPORT_TOP = TIMELINE_TOP - SPORT_HEIGHT - 2
+SPORT_BAND, SPORT_BAND_SIZE = 18, 15
 SPORT_CHIP_WIDTH = 60
 SPORT_CELLS = 5
 SPORT_CELL_WIDTH = (RIGHT - LEFT - SPORT_CHIP_WIDTH) / SPORT_CELLS
@@ -140,7 +142,7 @@ BRIEF_COPY = {
     14: ("Hadjar", "first F1 pole"),
     68: ("USWNT", "beat Mexico 3-1"),
 }
-TIMELINE_STORIES = (None, 5, 2, 7, None, 2, 4, None)
+TIMELINE_STORIES = (None, 2, 7, 4, None)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
 SOURCES = "Sources include Reuters, AP, AFP, Al Jazeera, Xinhua, Ukrinform, SPA, Philstar, CoinDesk, RFI and El Universo"
 
@@ -388,7 +390,7 @@ def brief_layout(stories):
         groups[brief_group(stories[number])].append(number)
 
     band_top = BRIEF_TOP + BRIEF_HEADER + 1
-    baseline = band_top + BRIEF_BAND + 14
+    baseline = band_top + BRIEF_BAND + 14.5
     x = LEFT
     for group, column_width in BRIEF_COLUMNS:
         items = [(number, x, column_width, baseline + row * BRIEF_STEP)
@@ -400,7 +402,7 @@ def brief_layout(stories):
     x = LEFT + SPORT_CHIP_WIDTH
     items = [(number, x + cell * SPORT_CELL_WIDTH, SPORT_CELL_WIDTH, SPORT_TOP + 16)
              for cell, number in zip(range(SPORT_CELLS), groups[sport], strict=True)]
-    yield sport, (LEFT, SPORT_TOP + (SPORT_HEIGHT - BRIEF_BAND) / 2, SPORT_CHIP_WIDTH), items
+    yield sport, (LEFT, SPORT_TOP + (SPORT_HEIGHT - SPORT_BAND) / 2, SPORT_CHIP_WIDTH), items
 
 
 def brief_panel(stories):
@@ -418,9 +420,10 @@ def brief_panel(stories):
         title, (fill, ink) = BRIEF_BANNERS[group]
         sport = group == "sport-tech-science"
         size = SPORT_SIZE if sport else BRIEF_SIZE
+        band_height, band_size = (SPORT_BAND, SPORT_BAND_SIZE) if sport else (BRIEF_BAND, BRIEF_BAND_SIZE)
         parts.extend([
             f'<g id="brief-group-{group}">',
-            chip(title, band_x, band_top, band_width, BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
+            chip(title, band_x, band_top, band_width, band_height, band_size, fill, ink,
                  element_id=f"brief-region-{group}"),
         ])
         for number, x, item_width, y in items:
@@ -441,21 +444,29 @@ def brief_panel(stories):
 
 
 def timeline_panel(timeline):
+    x = LEFT + 90
+    y = FOOTER_TOP - 5
+    chip_top = TIMELINE_TOP + .25
+    chip_width, chip_height = 42, 13
+    label_widths = [math.ceil(width(item["label"], TIMELINE_SIZE, True)) for item in timeline]
+    gap = (RIGHT - 8 - x - sum(label_widths)) / (len(label_widths) - 1)
     parts = ['<g id="timeline">', rect(LEFT, TIMELINE_TOP, RIGHT - LEFT, FOOTER_TOP - TIMELINE_TOP, "#eee3d1"),
-             text(LEFT + 8, TIMELINE_TOP + 13, "THE DAY\nIN UTC", size=15, box=82, lines=2, bold=True, fill=ACCENT)]
-    for index, (item, story_id) in enumerate(zip(timeline, TIMELINE_STORIES, strict=True)):
-        row, col = divmod(index, 4)
-        x = LEFT + 95 + 225 * col
-        y = TIMELINE_TOP + 12.2 + row * 17.4
-        parts.append(f'<g id="timeline-{index + 1}">')
-        if story_id is not None:
-            parts.append(marker(STORY_NUMBERS[story_id], x + 9, y - 5, 8.5, 15, NAVY, WHITE))
-        offset = 21 if story_id is not None else 0
+             text(LEFT + 8, y - 15.5, "THE DAY\nIN UTC", size=15, box=72, lines=2,
+                  step=15.5, bold=True, fill=ACCENT)]
+    for index, (item, story_id, label_width) in enumerate(zip(timeline, TIMELINE_STORIES, label_widths, strict=True), 1):
         parts.extend([
-            text(x + offset, y, item["utc"], size=15, box=41, bold=True, fill=ACCENT),
-            text(x + offset + 44, y, item["label"], size=15, box=176 - offset, fill=NEWS_INK),
+            f'<g id="timeline-{index}">',
+            chip(item["utc"], x, chip_top, chip_width, chip_height, TIMELINE_TIME_SIZE, ACCENT, WHITE,
+                 element_id=f"timeline-time-{index}"),
+        ])
+        if story_id is not None:
+            parts.append(marker(STORY_NUMBERS[story_id], x + chip_width + 10.5, chip_top + chip_height / 2,
+                                6.5, 13, NAVY, WHITE))
+        parts.extend([
+            text(x, y, item["label"], size=TIMELINE_SIZE, box=label_width, bold=True, fill=NEWS_INK),
             "</g>",
         ])
+        x += label_width + gap
     parts.append("</g>")
     return "".join(parts)
 
@@ -529,7 +540,7 @@ def build():
         svg.write_text(page, encoding="utf-8")
         png = stage / "entry.png"
         subprocess.run(["rsvg-convert", "-o", str(png), str(svg)], check=True)
-        png.write_bytes(indexed_png(png.read_bytes(), ISSUE_PALETTE, compact=True))
+        png.write_bytes(indexed_png(png.read_bytes(), ISSUE_PALETTE, output_palette=ISSUE_OUTPUT_PALETTE))
         if png.stat().st_size > 1_048_576:
             raise ValueError(f"Rendered PNG exceeds 1 MiB: {png.stat().st_size} bytes.")
         for size in (300, 512):
