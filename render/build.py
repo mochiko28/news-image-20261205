@@ -26,14 +26,17 @@ NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
 BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 18
-BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 19, 20.75, 15
+BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 17, 18.75, 15
 BRIEF_COLUMNS = (
-    (262, ("europe",)),
-    (248, ("middle-east-africa",)),
-    (256, ("asia-pacific",)),
-    (210, ("americas", "sport-tech-science")),
+    ("europe", 244),
+    ("middle-east-africa", 232),
+    ("asia-pacific", 240),
+    ("americas", 260),
 )
 TIMELINE_TOP, FOOTER_TOP = 959, 993
+SPORT_TOP = TIMELINE_TOP - BRIEF_BAND - 1
+SPORT_BAND_WIDTH = 60
+SPORT_BRIEF_WIDTHS = (172, 185, 189, 156, 198)
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
 MIN_TYPE = 13
@@ -59,7 +62,7 @@ BRIEF_BANNERS = {
     "middle-east-africa": ("MIDDLE EAST & AFRICA", LEAD_KICKER),
     "asia-pacific": ("ASIA-PACIFIC", CARD_KICKER),
     "americas": ("AMERICAS", CARD_KICKER),
-    "sport-tech-science": ("SPORT · TECH · SCIENCE", CARD_KICKER),
+    "sport-tech-science": ("SPORT", CARD_KICKER),
 }
 STATUSES = {
     "CONFIRMED": ("#d8e8cf", "#294732"),
@@ -126,10 +129,14 @@ BRIEF_COPY = {
     64: ("UNESCO", "adds 60 entries"),
     13: ("Machado", "convoy pelted"),
     60: ("NROL-132", "spy launch"),
+    65: ("Carney", "wins Charlemagne Prize"),
+    66: ("Mangione letter:", '"not a hero"'),
+    67: ("Oklahoma", "tornado warnings"),
     61: ("Barcelona", "4–1 Celta"),
     62: ("Napoli", "0–1 Lecce upset"),
     63: ("Brentford", "1–1 Man City"),
     14: ("Hadjar", "first F1 pole"),
+    68: ("USWNT", "beat Mexico 3-1"),
 }
 TIMELINE_STORIES = (None, 5, 2, 7, None, 2, 4, None)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
@@ -367,48 +374,52 @@ def brief_group(story):
     return REGION_GROUPS[story["region"]]
 
 
-def brief_columns(stories):
+def brief_layout(stories):
     groups = {group: [] for group in BRIEF_BANNERS}
     for number in BRIEF_COPY:
         groups[brief_group(stories[number])].append(number)
+
+    band_top = BRIEF_TOP + BRIEF_HEADER + 1
+    baseline = band_top + BRIEF_BAND + 15
     x = LEFT
-    for column_width, column_groups in BRIEF_COLUMNS:
-        band_top = BRIEF_TOP + BRIEF_HEADER + 1
-        layout = []
-        for group in column_groups:
-            baseline = band_top + BRIEF_BAND + 17
-            items = [(number, baseline + row * BRIEF_STEP) for row, number in enumerate(groups[group])]
-            layout.append((group, band_top, items))
-            band_top = items[-1][1] + 7
-        yield x, column_width, layout
+    for group, column_width in BRIEF_COLUMNS:
+        items = [(number, x, column_width, baseline + row * BRIEF_STEP)
+                 for row, number in enumerate(groups[group])]
+        yield group, (x, band_top, column_width), items
         x += column_width + GUTTER
+
+    sport = "sport-tech-science"
+    x = LEFT + SPORT_BAND_WIDTH + GUTTER
+    items = []
+    for number, item_width in zip(groups[sport], SPORT_BRIEF_WIDTHS, strict=True):
+        items.append((number, x, item_width, SPORT_TOP + 14))
+        x += item_width + GUTTER
+    yield sport, (LEFT, SPORT_TOP, SPORT_BAND_WIDTH), items
 
 
 def brief_panel(stories):
     parts = [
         '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, BRIEF_HEADER, NAVY),
         text(LEFT + 8, BRIEF_TOP + 17, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
+        line(LEFT, SPORT_TOP, RIGHT, SPORT_TOP, RULE, 1),
     ]
-    for column, (x, column_width, groups) in enumerate(brief_columns(stories)):
-        parts.append(f'<g id="brief-column-{column + 1}">')
-        for group, band_top, items in groups:
-            title, (fill, ink) = BRIEF_BANNERS[group]
-            parts.extend([
-                f'<g id="brief-group-{group}">',
-                chip(title, x, band_top, column_width, BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
-                     element_id=f"brief-region-{group}"),
-            ])
-            for number, y in items:
-                lead, rest = BRIEF_COPY[number]
-                start = x + 2
-                rest_x = start + width(lead + "\u00a0", BRIEF_SIZE, True)
-                assert rest_x + width(rest, BRIEF_SIZE) <= x + column_width - 2, f"Brief {number} is too wide"
-                parts.append(
-                    f'<g id="brief-{number}"><text id="headline-{number}" font-size="{BRIEF_SIZE}" fill="{NEWS_INK}">'
-                    f'<tspan x="{start}" y="{y}" font-weight="bold">{escape(lead)}</tspan>'
-                    f'<tspan x="{rest_x:.3f}" y="{y}">{escape(rest)}</tspan></text></g>'
-                )
-            parts.append("</g>")
+    for group, (band_x, band_top, band_width), items in brief_layout(stories):
+        title, (fill, ink) = BRIEF_BANNERS[group]
+        parts.extend([
+            f'<g id="brief-group-{group}">',
+            chip(title, band_x, band_top, band_width, BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
+                 element_id=f"brief-region-{group}"),
+        ])
+        for number, x, item_width, y in items:
+            lead, rest = BRIEF_COPY[number]
+            start = x + 2
+            rest_x = start + width(lead + "\u00a0", BRIEF_SIZE, True)
+            assert rest_x + width(rest, BRIEF_SIZE) <= x + item_width - 2, f"Brief {number} is too wide"
+            parts.append(
+                f'<g id="brief-{number}"><text id="headline-{number}" font-size="{BRIEF_SIZE}" fill="{NEWS_INK}">'
+                f'<tspan x="{start}" y="{y}" font-weight="bold">{escape(lead)}</tspan>'
+                f'<tspan x="{rest_x:.3f}" y="{y}">{escape(rest)}</tspan></text></g>'
+            )
         parts.append("</g>")
     parts.append("</g>")
     return "".join(parts)

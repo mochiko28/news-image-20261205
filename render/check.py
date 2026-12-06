@@ -14,12 +14,12 @@ from typing import NamedTuple
 from xml.etree import ElementTree
 
 from build import (
-    BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COLUMNS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_TOP,
+    BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_TOP,
     CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
     HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, STATUSES, TIMELINE_STORIES,
-    TIMELINE_TOP, brief_columns, brief_group, lint_copy, story_kicker, text_metrics,
+    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, SPORT_TOP, STATUSES,
+    TIMELINE_STORIES, TIMELINE_TOP, brief_group, brief_layout, lint_copy, story_kicker, text_metrics,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -162,13 +162,13 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert len(ids) == 41, "Incorrect story count"
+    assert len(ids) == 45, "Incorrect story count"
     assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
     assert not {17, 18, 21, 28, 29, 30, 35, 45, 49, 50, 58} & set(ids), "An excluded brief remains in the issue"
-    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63}
+    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63, 68}
     sports_briefs = [story for story in stories if story["id"] in brief_ids
                      and brief_group(story) == "sport-tech-science"]
-    assert len(sports_briefs) == 4 and all(story["status"] == "CONFIRMED" for story in sports_briefs)
+    assert len(sports_briefs) == 5 and all(story["status"] == "CONFIRMED" for story in sports_briefs)
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"
@@ -198,6 +198,9 @@ def validate_data(data):
         date = excluded.get("true_date", "").strip()
         assert date and not ISSUE_DATE.search(date), f'Incorrect excluded date for {excluded["text"]}'
     indexed = {story["id"]: story for story in stories}
+    for number in (65, 66, 67, 68):
+        copy = " ".join(BRIEF_COPY[number])
+        assert len(copy) <= 30 and copy == indexed[number]["headline"], f"Incorrect new brief {number}"
     for number, value, _ in NUMBERS:
         story = indexed[number]
         copy = " ".join(story.get(field, "") for field in ("headline", "fact", "badge"))
@@ -325,48 +328,49 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
 def validate_briefs(page, stories):
     briefs = by_id(page, "briefs")
     assert "ALSO ON SATURDAY 5 DECEMBER" in visible_text(briefs)
-    columns = briefs.findall("svg:g", SVG)
-    layout = brief_columns(stories)
-    assert len(columns) == len(BRIEF_COLUMNS), "Invalid brief columns"
+    brief_bounds = Bounds(LEFT, RIGHT, BRIEF_TOP + BRIEF_HEADER, TIMELINE_TOP)
     rendered = []
-    banners = []
-    for column, (x, column_width, groups) in zip(columns, layout, strict=True):
-        column_box = Bounds(x, x + column_width, BRIEF_TOP + BRIEF_HEADER, TIMELINE_TOP)
-        assert column_box.right <= RIGHT, "Brief column extends past the page margin"
-        bands = []
-        item_boxes = []
-        for group, (region, band_top, items) in zip(column, groups, strict=True):
-            assert group.get("id") == f"brief-group-{region}" and items, "Invalid brief group"
-            banners.append(region)
-            title, (fill, ink) = BRIEF_BANNERS[region]
-            tag = group[0]
-            assert tag.get("id") == f"brief-region-{region}", f"Missing brief banner for {region}"
-            bounds, label = validate_chip(tag, title, BRIEF_BAND_SIZE, column_box)
-            assert bounds == Bounds(x, x + column_width, band_top, band_top + BRIEF_BAND)
-            assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
-            bands.append(bounds)
-            for brief, (number, baseline) in zip(group[1:], items, strict=True):
-                assert brief.get("id") == f"brief-{number}", "Brief reading order changed"
-                assert brief_group(stories[number]) == region, f"Brief {number} in wrong group"
-                rendered.append(number)
-                headline = by_id(brief, f"headline-{number}")
-                assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
-                assert all(float(span.get("y")) == baseline for span in headline)
-                assert float(headline.get("font-size")) == BRIEF_SIZE
-                assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
-                lead, rest = BRIEF_COPY[number]
-                assert tuple(map(visible_text, headline)) == (lead, rest), f"Wrong brief copy for {number}"
-                if stories[number]["status"] == "LIVE":
-                    assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
-                if number == 20:
-                    assert stories[number]["status"] == "REPORTED" and "37 reported" in rest
-                for _, copy, box in text_boxes(brief):
-                    assert column_box.contains(box), f"Brief {number} outside column: {copy!r}"
-                    item_boxes.append((copy, box))
-        assert all(a.vertical_gap(b) >= 2 for a, b in combinations(bands, 2)), "Brief banners overlap"
+    bands = []
+    item_boxes = []
+    for group, (region, (band_x, band_top, band_width), items) in zip(
+            briefs.findall("svg:g", SVG), brief_layout(stories), strict=True):
+        assert group.get("id") == f"brief-group-{region}" and items, "Invalid brief group"
+        title, (fill, ink) = BRIEF_BANNERS[region]
+        tag = group[0]
+        assert tag.get("id") == f"brief-region-{region}", f"Missing brief banner for {region}"
+        bounds, label = validate_chip(tag, title, BRIEF_BAND_SIZE, brief_bounds)
+        assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + BRIEF_BAND)
+        assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
+        bands.append(bounds)
+        top, bottom = ((SPORT_TOP, TIMELINE_TOP) if region == "sport-tech-science"
+                       else (brief_bounds.top, SPORT_TOP - 2))
+        for brief, (number, x, item_width, baseline) in zip(group[1:], items, strict=True):
+            assert brief.get("id") == f"brief-{number}", "Brief reading order changed"
+            assert brief_group(stories[number]) == region, f"Brief {number} in wrong group"
+            rendered.append(number)
+            headline = by_id(brief, f"headline-{number}")
+            assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
+            assert all(float(span.get("y")) == baseline for span in headline)
+            assert float(headline.get("font-size")) == BRIEF_SIZE
+            assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
+            lead, rest = BRIEF_COPY[number]
+            assert tuple(map(visible_text, headline)) == (lead, rest), f"Wrong brief copy for {number}"
+            if stories[number]["status"] == "LIVE":
+                assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
+            if number == 20:
+                assert stories[number]["status"] == "REPORTED" and "37 reported" in rest
+            item_bounds = Bounds(x, x + item_width, top, bottom)
+            assert brief_bounds.contains(item_bounds), f"Brief {number} extends past the brief panel"
+            for _, copy, box in text_boxes(brief):
+                assert item_bounds.contains(box), f"Brief {number} outside its space: {copy!r}"
+                item_boxes.append((copy, box))
+    assert not any(a.overlaps(b) for a, b in combinations(bands, 2)), "Brief banners overlap"
+    for band in bands:
         for copy, box in item_boxes:
-            assert all(box.vertical_gap(band) >= 2 for band in bands), f"Brief intersects a banner: {copy!r}"
-    assert len(banners) == len(BRIEF_BANNERS) and set(banners) == BRIEF_BANNERS.keys(), "Incorrect brief banners"
+            assert box.horizontal_gap(band) >= 2 or box.vertical_gap(band) >= 2, (
+                f"Brief intersects a banner: {copy!r}"
+            )
+    assert len(bands) == len(BRIEF_BANNERS), "Incorrect brief banners"
     assert len(rendered) == len(BRIEF_COPY) and set(rendered) == BRIEF_COPY.keys(), "Incorrect brief coverage"
 
 

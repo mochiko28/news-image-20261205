@@ -632,6 +632,62 @@
       "source": "Xinhua · Qazinform",
       "utc": null,
       "utc_note": "Session closed on 5 Dec in Xiamen"
+    },
+    {
+      "id": 65,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Canada",
+      "region": "Americas",
+      "field": "Award",
+      "headline": "Carney wins Charlemagne Prize",
+      "fact": "Mark Carney is the prize’s first Canadian laureate.",
+      "status": "CONFIRMED",
+      "source": "Karlspreis · CBC · AFP",
+      "utc": null,
+      "utc_note": "Prize board announced the award on 5 Dec in Aachen"
+    },
+    {
+      "id": 66,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "New York",
+      "region": "Americas",
+      "field": "Justice",
+      "headline": "Mangione letter: \"not a hero\"",
+      "fact": "The letter was filed with a sentencing memo in the Southern District of New York.",
+      "status": "CONFIRMED",
+      "source": "NPR · AP · Al Jazeera",
+      "utc": null,
+      "utc_note": "Letter and memo filed on 5 Dec"
+    },
+    {
+      "id": 67,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Oklahoma",
+      "region": "Americas",
+      "field": "Weather",
+      "headline": "Oklahoma tornado warnings",
+      "fact": "A tornado touched down near Wayne, Oklahoma.",
+      "status": "CONFIRMED",
+      "source": "News9 · NWS Norman",
+      "utc": "22:31",
+      "utc_note": "Confirmed touchdown near Wayne"
+    },
+    {
+      "id": 68,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Houston",
+      "region": "Americas",
+      "field": "Sport",
+      "headline": "USWNT beat Mexico 3-1",
+      "fact": "The United States won the Concacaf W Championship third-place match.",
+      "status": "CONFIRMED",
+      "source": "ESPN · AP",
+      "utc": null,
+      "utc_note": "Full time on 5 Dec after 20:00 UTC kickoff"
     }
   ],
   "timeline": [
