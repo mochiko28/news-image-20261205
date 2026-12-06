@@ -104,8 +104,8 @@ NUMBERS = (
     (1, "12", "Killed across Ukraine"),
     (12, "4,000+", "In flooded Gaza camps"),
     (26, "3:52.23", "Marchand 400m IM WR"),
-    (69, "5 hurt", "Drones hit Xmas tree crowd"),
-    (33, "71 votes", "NZ Wairarapa recount lead"),
+    (69, "5 hurt", "Xmas tree drone strike"),
+    (33, "71 votes", "NZ recount lead"),
 )
 BRIEF_COPY = {
     31: ("Power cuts", "in most of Ukraine"),
