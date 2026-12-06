@@ -163,7 +163,7 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert len(ids) == 45, "Incorrect story count"
+    assert len(ids) == 46, "Incorrect story count"
     assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
     assert not {17, 18, 21, 28, 29, 30, 35, 45, 49, 50, 58} & set(ids), "An excluded brief remains in the issue"
     assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63, 68}
@@ -395,8 +395,9 @@ def validate_issue_copy(page, data):
         assert bounds.right <= RIGHT and bounds.bottom <= LEAD_TOP
         numeral, description = tile.findall("svg:text", SVG)
         assert visible_text(numeral) == value and visible_text(description) == caption
-        assert 24 <= float(numeral.get("font-size")) <= 26 and numeral.get("font-weight") == "bold"
-        assert 13 <= float(description.get("font-size")) <= 14 and len(numeral) == len(description) == 1
+        min_numeral_size = 20 if len(description) == 2 else 24
+        assert min_numeral_size <= float(numeral.get("font-size")) <= 26 and numeral.get("font-weight") == "bold"
+        assert 13 <= float(description.get("font-size")) <= 14 and len(numeral) == 1 and 1 <= len(description) <= 2
         assert all(bounds.contains(box) for _, _, box in text_boxes(tile)), f"Number tile {index + 1} overflows"
     timeline = by_id(page, "timeline")
     assert visible_text(timeline.find("svg:text", SVG)) == "THE DAY IN UTC"

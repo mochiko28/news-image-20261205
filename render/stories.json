@@ -17,7 +17,7 @@
       "headline": "Russian barrage hits Kaniv dam",
       "headline_break": 3,
       "fact": "Ukrainian officials reported 12 killed across Ukraine in overnight and Saturday strikes, with damage in 13 regions. Ukraine downed 25/25 cruise missiles. Russia also launched 123 drones and ballistic missiles.",
-      "why_it_matters": "Kaniv dam road shut. No breach.\nAt least 12 dead in strikes.",
+      "why_it_matters": "Kaniv dam road shut. No breach.\n25 cruise missiles downed, Kyiv hit.",
       "status": "CONFIRMED",
       "source": "Reuters · Ukrinform",
       "lat": 49.77,
@@ -373,19 +373,6 @@
       "utc_note": "Approximate time"
     },
     {
-      "id": 33,
-      "tier": "number",
-      "date": "2026-12-05",
-      "place": "New Zealand",
-      "region": "Oceania",
-      "field": "Politics",
-      "headline": "Recount: NZ Labour holds Wairarapa by 71 votes",
-      "status": "REPORTED",
-      "source": "RNZ",
-      "utc": "07:27",
-      "utc_note": "Approximate RNZ report time"
-    },
-    {
       "id": 34,
       "tier": "brief",
       "date": "2026-12-05",
@@ -688,6 +675,34 @@
       "source": "ESPN · AP",
       "utc": null,
       "utc_note": "Full time on 5 Dec after 20:00 UTC kickoff"
+    },
+    {
+      "id": 69,
+      "tier": "number",
+      "date": "2026-12-05",
+      "place": "Zaporizhzhia",
+      "region": "Europe",
+      "field": "War",
+      "headline": "5 hurt in Zaporizhzhia Christmas tree strike",
+      "fact": "Two drones hit Artists’ Square, injuring five people, including two children.",
+      "status": "CONFIRMED",
+      "source": "Kyiv Independent · Ukrainska Pravda",
+      "utc": "10:00",
+      "utc_note": "Approximate strike time"
+    },
+    {
+      "id": 70,
+      "tier": "number",
+      "date": "2026-12-05",
+      "place": "Qatar",
+      "region": "Middle East",
+      "field": "Energy",
+      "headline": "Qatar outlines plan to buy 7–10M tons of US LNG",
+      "fact": "Energy Minister Saad Sherida Al Kaabi said Qatar plans to buy 7–10M tons more US LNG.",
+      "status": "OFFICIAL",
+      "source": "CBS",
+      "utc": "16:38",
+      "utc_note": "CBS report time"
     }
   ],
   "timeline": [

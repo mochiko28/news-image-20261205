@@ -100,12 +100,12 @@ CARD_FACTS = {
 }
 KICKER_OVERRIDES = {7: "GLOBAL · MARKETS", 15: "DR CONGO · REFUGEES"}
 NUMBERS = (
-    (1, "25/25", "Cruise missiles downed"),
-    (9, "3", "UKMTO incidents off UAE"),
+    (1, "123", "Russian drones in barrage"),
+    (1, "12", "Killed across Ukraine"),
     (12, "4,000+", "In flooded Gaza camps"),
     (26, "3:52.23", "Marchand 400m IM WR"),
-    (33, "71 votes", "Wairarapa recount lead"),
-    (2, "1,146,474", "Registered in Gambia"),
+    (69, "5 hurt", "Drone hits Zaporizhzhia Xmas tree"),
+    (70, "7–10M tons", "Qatar’s US LNG plan"),
 )
 BRIEF_COPY = {
     31: ("Power cuts", "in most of Ukraine"),
@@ -288,13 +288,18 @@ def numbers_panel():
     ]
     for index, (_, value, caption) in enumerate(NUMBERS):
         x = LEFT + index * (NUMBER_WIDTH + NUMBER_GAP)
-        caption_width = NUMBER_WIDTH - 12
+        caption_width = NUMBER_WIDTH - 10
         caption_size = 14 if width(caption, 14) <= caption_width else MIN_TYPE
+        if width(caption, caption_size) <= caption_width:
+            value_size, value_baseline, caption_baseline, caption_lines = 26, 22, 40, 1
+        else:
+            value_size, value_baseline, caption_baseline, caption_lines = 20, 16, 28.5, 2
         parts.extend([
             f'<g id="number-tile-{index + 1}">', rect(x, NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, "#eee3d1"),
             rect(x, NUMBERS_TOP, 2, NUMBER_HEIGHT, ACCENT),
-            text(x + 8, NUMBERS_TOP + 22, value, size=26, box=NUMBER_WIDTH - 16, bold=True),
-            text(x + 8, NUMBERS_TOP + 40, caption, size=caption_size, box=caption_width),
+            text(x + 8, NUMBERS_TOP + value_baseline, value, size=value_size, box=NUMBER_WIDTH - 16, bold=True),
+            text(x + 8, NUMBERS_TOP + caption_baseline, caption, size=caption_size, box=caption_width,
+                 lines=caption_lines, step=14.75),
             '</g>',
         ])
     parts.append('</g>')
@@ -352,8 +357,9 @@ def story_panel(story, x, y, w, h):
              bold=True, serif=True, fill=WHITE if lead else NAVY, element_id=f"headline-{story_id}"),
     ]
     if lead:
+        fact_y, fact_step = (bottom + 74, 17.25) if story_id == 1 else (bottom + 79, 18.5)
         parts.extend([
-            text(x + 10, bottom + 79, fact, size=17, box=box, lines=2, step=18.5,
+            text(x + 10, fact_y, fact, size=17, box=box, lines=2, step=fact_step,
                  fill=WHITE, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 5, story["source"], size=14, box=box - status_w - 8,
                  fill="#d8dedf", element_id=f"source-{story_id}"),
