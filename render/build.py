@@ -25,7 +25,7 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 18
+BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 18, 15
 BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16, 17.625, 15
 BRIEF_COLUMNS = (
     ("europe", 244),
@@ -33,8 +33,8 @@ BRIEF_COLUMNS = (
     ("asia-pacific", 240),
     ("americas", 260),
 )
-TIMELINE_TOP, FOOTER_TOP = 959, 993
-SPORT_HEIGHT, SPORT_SIZE = 21, 16.5
+TIMELINE_TOP, DATE_CHECK_TOP, FOOTER_TOP = 918, 952, 1008
+SPORT_HEIGHT, SPORT_BAND, SPORT_SIZE = 21, 18, 16.5
 SPORT_TOP = TIMELINE_TOP - SPORT_HEIGHT - 4
 SPORT_CHIP_WIDTH = 60
 SPORT_CELLS = 5
@@ -51,6 +51,7 @@ MUTED = "#374151"
 RULE = "#d8cbb7"
 ACCENT = "#9b352f"
 GOLD = "#ffd495"
+DATE_CHECK_FILL, DATE_CHECK_INK = "#d8e8cf", "#294732"
 PREVIEW = re.compile(r"\b(?:today|set\s+(?:for|to)|expected|scheduled|slated|to\s+hold)\b|\bwill(?=\s)",
                      re.IGNORECASE)
 LEAD_KICKER = ("#29343e", GOLD)
@@ -112,21 +113,15 @@ BRIEF_COPY = {
     36: ("Belgium", "calls budget talks"),
     54: ("Lavrov", "rules out Kyiv in NATO"),
     23: ("France", "halves RU tourist visas"),
-    22: ("Rome", "health workers march"),
     53: ("German Greens", "re-elect duo"),
-    52: ("Vannes", "water cannon used"),
     41: ("Hezbollah:", "protests to go on"),
     44: ("IRGC", "claims US boat seizure"),
     55: ("Nigeria", "Plateau attack toll up"),
     71: ("Iran:", "F-16 friendly fire claim"),
-    51: ("UN chief", "meets Iran’s FM"),
-    57: ("Kenya", "warns on poll protests"),
     40: ("KwaZulu-Natal", "crash kills 6"),
     6: ("China", "water-cannons PH ship"),
     20: ("Odisha", "liquor toll: 37 reported"),
     19: ("SpiceJet", "halts regular flights"),
-    32: ("Kadena", "drill defies Okinawa"),
-    34: ("AAP", "wins ~45 Punjab wards"),
     43: ("East Pacific", "M6.1 quake"),
     64: ("UNESCO", "adds 60 entries"),
     13: ("Machado", "convoy pelted"),
@@ -357,7 +352,15 @@ def story_panel(story, x, y, w, h):
              bold=True, serif=True, fill=WHITE if lead else NAVY, element_id=f"headline-{story_id}"),
     ]
     if lead:
+        stamp = "SAT 5 DEC"
+        if story.get("stamp_utc"):
+            stamp += f' · {story["stamp_utc"]} UTC'
+        stamp_size = 15
+        stamp_w = math.ceil(width(stamp, stamp_size, True)) + 12
+        stamp_y = badge_y + badge_h + 3 if story_id == 1 else y + 6
         parts.extend([
+            chip(stamp, x + w - stamp_w - 6, stamp_y, stamp_w, 22, stamp_size, NAVY, WHITE,
+                 element_id=f"lead-date-{story_id}"),
             text(x + 10, bottom + 79, fact, size=17, box=box, lines=2, step=18.5,
                  fill=WHITE, element_id=f"fact-{story_id}"),
             text(x + 10, y + h - 5, story["source"], size=14, box=box - status_w - 8,
@@ -399,13 +402,13 @@ def brief_layout(stories):
     x = LEFT + SPORT_CHIP_WIDTH
     items = [(number, x + cell * SPORT_CELL_WIDTH, SPORT_CELL_WIDTH, SPORT_TOP + 16)
              for cell, number in zip(range(SPORT_CELLS), groups[sport], strict=True)]
-    yield sport, (LEFT, SPORT_TOP + (SPORT_HEIGHT - BRIEF_BAND) / 2, SPORT_CHIP_WIDTH), items
+    yield sport, (LEFT, SPORT_TOP + (SPORT_HEIGHT - SPORT_BAND) / 2, SPORT_CHIP_WIDTH), items
 
 
 def brief_panel(stories):
     parts = [
         '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, BRIEF_HEADER, NAVY),
-        text(LEFT + 8, BRIEF_TOP + 17, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
+        text(LEFT + 8, BRIEF_TOP + 14, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
         rect(LEFT, SPORT_TOP, RIGHT - LEFT, SPORT_HEIGHT, "#e9e0d0"),
         line(LEFT, SPORT_TOP, RIGHT, SPORT_TOP, RULE, 1.5),
         line(LEFT, SPORT_TOP + SPORT_HEIGHT, RIGHT, SPORT_TOP + SPORT_HEIGHT, RULE, 1.5),
@@ -419,7 +422,7 @@ def brief_panel(stories):
         size = SPORT_SIZE if sport else BRIEF_SIZE
         parts.extend([
             f'<g id="brief-group-{group}">',
-            chip(title, band_x, band_top, band_width, BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
+            chip(title, band_x, band_top, band_width, SPORT_BAND if sport else BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
                  element_id=f"brief-region-{group}"),
         ])
         for number, x, item_width, y in items:
@@ -440,7 +443,7 @@ def brief_panel(stories):
 
 
 def timeline_panel(timeline):
-    parts = ['<g id="timeline">', rect(LEFT, TIMELINE_TOP, RIGHT - LEFT, FOOTER_TOP - TIMELINE_TOP, "#eee3d1"),
+    parts = ['<g id="timeline">', rect(LEFT, TIMELINE_TOP, RIGHT - LEFT, DATE_CHECK_TOP - TIMELINE_TOP, "#eee3d1"),
              text(LEFT + 8, TIMELINE_TOP + 13, "THE DAY\nIN UTC", size=15, box=82, lines=2, bold=True, fill=ACCENT)]
     for index, (item, story_id) in enumerate(zip(timeline, TIMELINE_STORIES, strict=True)):
         row, col = divmod(index, 4)
@@ -459,10 +462,24 @@ def timeline_panel(timeline):
     return "".join(parts)
 
 
-def footer_panel(data):
+def date_check_panel(data):
+    summary = f'DATE CHECK ✓ All {len(data["stories"])} stories happened or were first reported Sat 5 Dec 2026 (UTC)'
+    exclusions = " · ".join(f'{item["text"]} ({item["true_date"]})' for item in data["excluded"])
     return "".join([
-        '<g id="footer">', line(LEFT, FOOTER_TOP, RIGHT, FOOTER_TOP, ACCENT, 1),
-        text(LEFT, 1005.15, data["date_check"], size=15, box=RIGHT - LEFT, fill=NEWS_INK, element_id="date-check"),
+        '<g id="date-check">', rect(0, DATE_CHECK_TOP, PAGE, FOOTER_TOP - DATE_CHECK_TOP, DATE_CHECK_FILL),
+        line(0, DATE_CHECK_TOP, PAGE, DATE_CHECK_TOP, DATE_CHECK_INK, 1),
+        line(0, FOOTER_TOP, PAGE, FOOTER_TOP, DATE_CHECK_INK, 1),
+        text(LEFT + 12, DATE_CHECK_TOP + 25, summary, size=24, box=RIGHT - LEFT - 24,
+             bold=True, fill=DATE_CHECK_INK, element_id="date-check-summary"),
+        text(LEFT + 12, DATE_CHECK_TOP + 47, "Left out, not 5 Dec: " + exclusions, size=19,
+             box=RIGHT - LEFT - 24, fill=DATE_CHECK_INK, element_id="date-check-exclusions"),
+        "</g>",
+    ])
+
+
+def footer_panel():
+    return "".join([
+        '<g id="footer">',
         text(LEFT, 1021, SOURCES, size=14, box=RIGHT - LEFT, fill=MUTED, element_id="sources"),
         "</g>",
     ])
@@ -505,7 +522,7 @@ def render(data):
         row, col = divmod(i, 4)
         parts.append(story_panel(stories[number], LEFT + (CARD_WIDTH + GUTTER) * col,
                                  CARD_TOP + (CARD_HEIGHT + CARD_ROW_GAP) * row, CARD_WIDTH, CARD_HEIGHT))
-    parts.extend([brief_panel(stories), timeline_panel(data["timeline"]), footer_panel(data), "</svg>"])
+    parts.extend([brief_panel(stories), timeline_panel(data["timeline"]), date_check_panel(data), footer_panel(), "</svg>"])
     return "\n".join(parts) + "\n"
 
 

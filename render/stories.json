@@ -42,6 +42,7 @@
       "lat": 13.45,
       "lon": -16.58,
       "utc": "08:00–17:00",
+      "stamp_utc": "08:00",
       "scene": "marbles",
       "badge": "1,773 POLLING STATIONS"
     },
@@ -60,6 +61,7 @@
       "lat": 16.7,
       "lon": 42.12,
       "utc": "04:39",
+      "stamp_utc": "11:30",
       "scene": "intercept",
       "headline_break": 3,
       "utc_note": "Arab News report time",
@@ -303,20 +305,6 @@
       "utc_note": "Daytime 5 Dec IST"
     },
     {
-      "id": 22,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Italy",
-      "region": "Europe",
-      "field": "Health",
-      "headline": "60+ groups back Rome health march",
-      "status": "CONFIRMED",
-      "source": "Reuters · Sky",
-      "lat": 41.89,
-      "lon": 12.5,
-      "utc": "14:00"
-    },
-    {
       "id": 23,
       "tier": "brief",
       "date": "2026-12-05",
@@ -360,19 +348,6 @@
       "utc_note": "Power cuts in effect 5 Dec"
     },
     {
-      "id": 32,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Japan",
-      "region": "Asia",
-      "field": "Security",
-      "headline": "US holds Kadena parachute drill despite Okinawa objection",
-      "status": "CONFIRMED",
-      "source": "Kyodo",
-      "utc": "02:25",
-      "utc_note": "Approximate time"
-    },
-    {
       "id": 33,
       "tier": "number",
       "date": "2026-12-05",
@@ -384,19 +359,6 @@
       "source": "RNZ",
       "utc": "07:27",
       "utc_note": "Approximate RNZ report time"
-    },
-    {
-      "id": 34,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "India",
-      "region": "Asia",
-      "field": "Politics",
-      "headline": "AAP wins ~45 of 52 Punjab civic wards",
-      "status": "CONFIRMED",
-      "source": "Business Standard",
-      "utc": "10:12",
-      "utc_note": "Approximate report time"
     },
     {
       "id": 36,
@@ -467,33 +429,6 @@
       "utc": "14:13"
     },
     {
-      "id": 51,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Qatar",
-      "region": "Middle East",
-      "field": "Diplomacy",
-      "headline": "UN chief meets Iran’s foreign minister",
-      "fact": "UN Secretary-General António Guterres met Iranian Foreign Minister Abbas Araghchi at the Doha Forum and called for a negotiated settlement.",
-      "status": "CONFIRMED",
-      "source": "Anadolu · AP",
-      "utc": "16:15",
-      "utc_note": "Approximate meeting time per CBS"
-    },
-    {
-      "id": 52,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "France",
-      "region": "Europe",
-      "field": "Protest",
-      "headline": "Vannes police use water cannon at banquet protest",
-      "status": "CONFIRMED",
-      "source": "franceinfo · France 3",
-      "utc": "10:00–16:00",
-      "utc_note": "Approximate protest window"
-    },
-    {
       "id": 53,
       "tier": "brief",
       "date": "2026-12-05",
@@ -535,20 +470,6 @@
       "source": "ThisDay · Vanguard · BusinessDay",
       "utc": null,
       "utc_note": "Updated toll reported on 5 Dec"
-    },
-    {
-      "id": 57,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Kenya",
-      "region": "Africa",
-      "field": "Politics",
-      "headline": "Kenya warns opposition over election protests",
-      "fact": "Interior minister Kipchumba Murkomen warned against protests over the election-technology tender.",
-      "status": "CONFIRMED",
-      "source": "Citizen Digital · Rio Times",
-      "utc": null,
-      "utc_note": "Warning delivered in Nandi County on 5 Dec"
     },
     {
       "id": 60,
@@ -741,17 +662,16 @@
   ],
   "excluded": [
     {
-      "text": "F-16 crash near Hormuz",
+      "text": "Tunisia shipwreck",
+      "true_date": "Fri 4 Dec"
+    },
+    {
+      "text": "Woolworths data breach",
       "true_date": "Fri 4 Dec"
     },
     {
       "text": "Havana leaflets",
-      "true_date": "4 Dec"
-    },
-    {
-      "text": "Nvidia call",
-      "true_date": "4 Dec"
+      "true_date": "Fri 4 Dec"
     }
-  ],
-  "date_check": "All items happened or were first reported Sat 5 Dec 2026 (UTC)."
+  ]
 }

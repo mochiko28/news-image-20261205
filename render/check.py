@@ -16,10 +16,10 @@ from xml.etree import ElementTree
 from build import (
     BRIEF_BAND, BRIEF_BAND_SIZE, BRIEF_BANNERS, BRIEF_COPY, BRIEF_HEADER, BRIEF_SIZE, BRIEF_TOP,
     CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
-    HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
+    DATE_CHECK_FILL, DATE_CHECK_INK, DATE_CHECK_TOP, FOOTER_TOP, HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, SPORT_HEIGHT, SPORT_SIZE,
-    SPORT_TOP, STATUSES,
+    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, SPORT_BAND, SPORT_HEIGHT,
+    SPORT_SIZE, SPORT_TOP, STATUSES, WHITE,
     TIMELINE_STORIES, TIMELINE_TOP, brief_group, brief_layout, lint_copy, story_kicker, text_metrics,
 )
 
@@ -102,7 +102,7 @@ def figures(node):
 
 def validate_figures(page):
     # Dates, story index markers and the issue's computed totals are navigation copy.
-    navigation = {by_id(page, "masthead-counts")}
+    navigation = {by_id(page, "masthead-counts"), by_id(page, "date-check-summary")}
     for node in page.findall(".//svg:g", SVG):
         if node.get("id", "").startswith("card-number-") or node.get("class") == "timeline-number":
             navigation.update(node.findall("svg:text", SVG))
@@ -165,9 +165,11 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert len(ids) == 46, "Incorrect story count"
+    assert len(ids) == 40, "Incorrect story count"
     assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
-    assert not {17, 18, 21, 28, 29, 30, 35, 45, 49, 50, 58} & set(ids), "An excluded brief remains in the issue"
+    assert not {17, 18, 21, 22, 28, 29, 30, 32, 34, 35, 45, 49, 50, 51, 52, 57, 58} & set(ids), (
+        "An excluded brief remains in the issue"
+    )
     assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63, 68}
     sports_briefs = [story for story in stories if story["id"] in brief_ids
                      and brief_group(story) == "sport-tech-science"]
@@ -190,6 +192,8 @@ def validate_data(data):
         if utc and "–" in utc:
             start, end = utc.split("–")
             assert start < end, f"Reversed UTC time range for {number}"
+        if "stamp_utc" in story:
+            assert number in LEAD_IDS and re.fullmatch(TIME, story["stamp_utc"]), f"Invalid lead stamp for {number}"
         copy = " ".join(filter(None, (story["headline"], story.get("fact"))))
         context = story.get("date_context")
         if EARLIER.search(copy):
@@ -197,6 +201,7 @@ def validate_data(data):
         if context:
             assert context in copy, f"Date context absent from story {number}"
 
+    assert 2 <= len(data["excluded"]) <= 3
     for excluded in data["excluded"]:
         date = excluded.get("true_date", "").strip()
         assert date and not ISSUE_DATE.search(date), f'Incorrect excluded date for {excluded["text"]}'
@@ -300,6 +305,15 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
         validate_chip(by_id(panel, f"status-{number}"), story["status"], 14 if lead else MIN_TYPE,
                       text_area),
     ]
+    if lead:
+        stamp = "SAT 5 DEC"
+        if story.get("stamp_utc"):
+            stamp += f' · {story["stamp_utc"]} UTC'
+        stamp_node = by_id(panel, f"lead-date-{number}")
+        stamp_bounds, stamp_label = validate_chip(stamp_node, stamp, 15, scene_box)
+        assert stamp_node[0].get("fill") == NAVY and stamp_label.get("fill") == WHITE
+        assert not stamp_bounds.overlaps(band)
+        obstacles.append((stamp_bounds, stamp_label))
     for (a, _), (b, _) in combinations(obstacles, 2):
         assert not a.overlaps(b), f"Story {number} chips overlap"
     badge_box, status_box = obstacles[1][0], obstacles[2][0]
@@ -314,7 +328,7 @@ def validate_story_panel(panel, story, display_number, expected_panel, lead):
     on_scene = set(scene.findall(".//svg:text", SVG))
     on_scene.add(obstacles[1][1])
     if lead:
-        on_scene.update((obstacles[0][1], kicker_label))
+        on_scene.update((obstacles[0][1], kicker_label, stamp_label))
     boxes = list(text_boxes(panel))
     for label, text, box in boxes:
         assert panel_box.contains(box), f"Story {number} text {text!r} outside its card"
@@ -342,10 +356,10 @@ def validate_briefs(page, stories):
         tag = group[0]
         assert tag.get("id") == f"brief-region-{region}", f"Missing brief banner for {region}"
         bounds, label = validate_chip(tag, title, BRIEF_BAND_SIZE, brief_bounds)
-        assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + BRIEF_BAND)
+        sport = region == "sport-tech-science"
+        assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + (SPORT_BAND if sport else BRIEF_BAND))
         assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
         bands.append(bounds)
-        sport = region == "sport-tech-science"
         top, bottom = ((SPORT_TOP, SPORT_TOP + SPORT_HEIGHT) if sport else (brief_bounds.top, SPORT_TOP - 3))
         inset = 2 if sport else 0
         for brief, (number, x, item_width, baseline) in zip(group[1:], items, strict=True):
@@ -416,8 +430,21 @@ def validate_issue_copy(page, data):
             assert marker is not None and visible_text(marker) == str(display_number)
     assert page.find(".//*[@id='outcomes']") is None
     date_check = by_id(page, "date-check")
-    assert visible_text(date_check) == data["date_check"]
-    assert float(date_check.get("font-size")) >= 14 and date_check.get("fill") == NEWS_INK
+    band = date_check.find("svg:rect", SVG)
+    bounds = rect_bounds(band)
+    assert bounds == Bounds(0, PAGE, DATE_CHECK_TOP, FOOTER_TOP) and 56 <= bounds.bottom - bounds.top <= 64
+    assert band.get("fill") == DATE_CHECK_FILL
+    summary = by_id(date_check, "date-check-summary")
+    assert visible_text(summary) == (
+        f'DATE CHECK ✓ All {len(data["stories"])} stories happened or were first reported Sat 5 Dec 2026 (UTC)'
+    )
+    assert len(summary) == 1 and 24 <= float(summary.get("font-size")) <= 26 and summary.get("font-weight") == "bold"
+    exclusions = by_id(date_check, "date-check-exclusions")
+    assert visible_text(exclusions) == "Left out, not 5 Dec: " + " · ".join(
+        f'{item["text"]} ({item["true_date"]})' for item in data["excluded"]
+    )
+    assert len(exclusions) == 1 and 18 <= float(exclusions.get("font-size")) <= 20
+    assert all(label.get("fill") == DATE_CHECK_INK and bounds.contains(box) for label, _, box in text_boxes(date_check))
     sources = by_id(page, "sources")
     assert visible_text(sources) == SOURCES
     assert float(sources.get("font-size")) >= 14 and sources.get("fill") == MUTED
@@ -438,13 +465,15 @@ def validate():
     assert original is None or original == second[0], "Existing entry.png did not match the rebuild"
 
     page = ElementTree.fromstring(second[1])
+    date_exclusions = by_id(by_id(page, "date-check"), "date-check-exclusions")
     sizes = Counter()
     for label in page.findall(".//svg:text", SVG):
         copy = visible_text(label)
         assert not PREVIEW.search(copy), f"Preview wording in rendered text: {copy!r}"
-        assert not OFF_DATE_WORDING.search(copy) and all(ISSUE_DATE.fullmatch(date) for date in CALENDAR_DATE.findall(copy)), (
-            f"Off-date wording in rendered text: {copy!r}"
-        )
+        if label is not date_exclusions:
+            assert not OFF_DATE_WORDING.search(copy) and all(
+                ISSUE_DATE.fullmatch(date) for date in CALENDAR_DATE.findall(copy)
+            ), f"Off-date wording in rendered text: {copy!r}"
         assert len(label) and not (label.text or "").strip(), f"Unmeasured SVG text in {copy!r}"
         for part in label.iter():
             if part is label or "font-size" in part.attrib:
@@ -473,7 +502,7 @@ def validate():
     for path, size in ((entry, PAGE), (OUTPUTS[2], 300), (OUTPUTS[3], 512)):
         assert path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n") and dimensions(path) == (size, size), f"Invalid {path}"
     assert second[0][24:26] == bytes((8, 3)), "Entry is not an 8-bit indexed PNG"
-    assert len(second[0]) <= 250_000, "Entry exceeds 250 KB"
+    assert len(second[0]) <= 200_000, "Entry exceeds 200,000 bytes"
     with TemporaryDirectory() as directory:
         subprocess.run([sys.executable, str(ROOT / "main.py")], check=True,
                        env={**os.environ, "MAKEFUN_OUTPUT_DIR": directory})
@@ -484,7 +513,7 @@ def validate():
           f"({len(LEAD_IDS)} leads, {len(CARD_IDS)} cards, {len(BRIEF_COPY)} briefs, {len(numbers_only)} numbers-only).")
     print(f"Overlap checks passed. Minimum illustrated headline clearance {min(clearances):.2f}px.")
     print("Figure checks passed.")
-    print(f"Preview lint found 0 hits. Type histogram (SVG text elements) {histogram}.")
+    print(f"Preview and off-date lint found 0 hits outside the date-check exclusions. Type histogram {histogram}.")
     print(f"Both builds and the main.py copy matched. Entry {len(second[0])} bytes at 1024×1024.")
 
 
