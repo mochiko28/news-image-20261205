@@ -36,7 +36,7 @@
       "headline": "Gambians vote by marble",
       "headline_break": 2,
       "fact": "Polls closed ~17:00 UTC. Count under way; official results due Sunday. 1,146,474 registered voters, 1,773 polling stations, 7 candidates.",
-      "why_it_matters": "Barrow seeks a third term.\nOfficial results due Sunday.",
+      "why_it_matters": "Count under way;\nofficial results due Sunday.",
       "status": "CONFIRMED",
       "source": "AFP · Al Jazeera",
       "lat": 13.45,
@@ -177,8 +177,8 @@
       "region": "Asia",
       "field": "Security",
       "headline": "Reko Diq siege ends: 8 hostages killed",
-      "fact": "8 hostages killed: 3 foreign workers (1 Australian and 2 South Africans) and 5 Pakistanis. 1 soldier and 7 attackers also killed. Barrick suspended operations. BLF claimed the attack.",
-      "badge": "7 ATTACKERS KILLED",
+      "fact": "8 hostages and 1 soldier were killed. All 7 attackers were killed. Barrick suspended operations. BLF claimed the attack.",
+      "badge": "ALL 7 ATTACKERS KILLED",
       "status": "CONFIRMED",
       "source": "Reuters · Arab News",
       "lat": 29.14,
@@ -332,20 +332,6 @@
       "lon": 28.19
     },
     {
-      "id": 25,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "UK",
-      "region": "Europe",
-      "field": "Sport",
-      "headline": "Chelsea 3–0 Liverpool",
-      "status": "CONFIRMED",
-      "source": "Sky · ESPN",
-      "lat": 51.48,
-      "lon": -0.19,
-      "utc": "12:30"
-    },
-    {
       "id": 26,
       "tier": "number",
       "date": "2026-12-05",
@@ -358,21 +344,6 @@
       "lat": 39.9,
       "lon": 116.41,
       "utc": "11:00–13:00"
-    },
-    {
-      "id": 27,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Australia",
-      "region": "Oceania",
-      "field": "Sport",
-      "headline": "Sydney Sixers win WBBL final by one wicket",
-      "fact": "The Sixers beat Perth Scorchers with one ball left for their third WBBL title.",
-      "status": "CONFIRMED",
-      "source": "ABC Australia · ESPNcricinfo",
-      "lat": -33.83,
-      "lon": 151.21,
-      "utc": "06:00–09:00"
     },
     {
       "id": 31,
@@ -439,20 +410,6 @@
       "source": "Reuters",
       "utc": null,
       "utc_note": "Announced 5 Dec"
-    },
-    {
-      "id": 37,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "",
-      "region": "Global",
-      "field": "Tech",
-      "headline": "Anthropic and OpenAI say AI-found cryptography flaws pose no immediate threat",
-      "fact": "The companies said the flaws do not affect NIST post-quantum standards.",
-      "status": "CONFIRMED",
-      "source": "Axios · BI",
-      "utc": null,
-      "utc_note": "Joint statement issued 5 Dec"
     },
     {
       "id": 40,
@@ -608,18 +565,59 @@
       "utc_note": "Warning delivered in Nandi County on 5 Dec"
     },
     {
-      "id": 59,
+      "id": 60,
       "tier": "brief",
       "date": "2026-12-05",
-      "place": "Bolivia",
+      "place": "Vandenberg",
       "region": "Americas",
-      "field": "Labor",
-      "headline": "Bolivian drivers’ strike talks fail",
-      "fact": "On day six of the transport strike over diesel prices, four blockades were reported.",
+      "field": "Space",
+      "headline": "NROL-132 spy satellite launched",
+      "fact": "A Falcon 9 launched from Vandenberg at 21:00 UTC. Its booster landed on the droneship OCISLY.",
       "status": "CONFIRMED",
-      "source": "La Razón · Abya Yala TV · Urgente.bo",
+      "source": "Nextspaceflight · nglobenews",
+      "utc": "21:00"
+    },
+    {
+      "id": 61,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Spain",
+      "region": "Europe",
+      "field": "Sport",
+      "headline": "Barcelona 4–1 Celta",
+      "fact": "Raphinha scored twice and reached 100 Barcelona goals.",
+      "status": "CONFIRMED",
+      "source": "ESPN · Tribuna",
       "utc": null,
-      "utc_note": "Strike and failed talks reported on 5 Dec"
+      "utc_note": "Full time on 5 Dec after 20:00 UTC kickoff"
+    },
+    {
+      "id": 62,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "Italy",
+      "region": "Europe",
+      "field": "Sport",
+      "headline": "Napoli 0–1 Lecce",
+      "fact": "Geubbels scored in the 10th minute as Lecce upset Napoli.",
+      "status": "CONFIRMED",
+      "source": "Sky Sport Italia · Sportmediaset · DAZN",
+      "utc": null,
+      "utc_note": "Full time on 5 Dec"
+    },
+    {
+      "id": 63,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "UK",
+      "region": "Europe",
+      "field": "Sport",
+      "headline": "Brentford 1–1 Man City",
+      "fact": "Igor Thiago equalised in the 88th minute.",
+      "status": "CONFIRMED",
+      "source": "Sky Sports · ESPN · AFP",
+      "utc": null,
+      "utc_note": "Full time on 5 Dec after 20:00 UTC kickoff"
     }
   ],
   "timeline": [
@@ -644,16 +642,16 @@
       "label": "Sanaa depot warning"
     },
     {
-      "utc": "16:38",
-      "label": "Qatar details US LNG plan"
-    },
-    {
       "utc": "17:00",
       "label": "Gambia polls close"
     },
     {
       "utc": "19:17",
       "label": "Hasan executed"
+    },
+    {
+      "utc": "21:00",
+      "label": "Falcon 9 from Vandenberg"
     }
   ],
   "excluded": [

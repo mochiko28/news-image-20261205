@@ -38,9 +38,9 @@ TIMELINE = (
     "08:00 Gambia polls open",
     "13:05 Bitcoin hits a low",
     "14:59 Sanaa depot warning",
-    "16:38 Qatar details US LNG plan",
     "17:00 Gambia polls close",
     "19:17 Hasan executed",
+    "21:00 Falcon 9 from Vandenberg",
 )
 DECK = "Russian barrage hits Ukraine · Gambians vote by marble · Nidal Hasan executed · Bitcoin slides, then rebounds"
 FIGURE = re.compile(r"(?<![\w,.])~?[−€$]?\d+(?:[,.–:/]\d+)*(?:[a-zA-Z%+]+)?(?!\w)")
@@ -165,7 +165,10 @@ def validate_data(data):
     assert len(ids) == 40, "Incorrect story count"
     assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
     assert not {17, 18, 21, 28, 29, 30, 35, 45, 49, 50, 58} & set(ids), "An excluded brief remains in the issue"
-    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 25, 26, 27}
+    assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63}
+    sports_briefs = [story for story in stories if story["id"] in brief_ids
+                     and brief_group(story) == "sport-tech-science"]
+    assert len(sports_briefs) == 4 and all(story["status"] == "CONFIRMED" for story in sports_briefs)
     assert CARD_FACTS.keys() == CARD_COPY.keys() and all(CARD_FACTS.values())
     assert tuple(f'{event["utc"]} {event["label"]}' for event in data["timeline"]) == TIMELINE, "Wrong timeline data"
     assert " · ".join(data["deck"]) == DECK and "outcomes" not in data, "Wrong masthead or outcomes data"

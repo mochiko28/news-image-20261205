@@ -78,7 +78,7 @@ CARD_COPY = {
     5: ("Fujian tunnel fire:\n26 deaths confirmed", "DRIVER DETAINED"),
     11: ("Guayaquil floods after\n12+ hours of rain", "DAM 83.9 OF 85 M"),
     7: ("Bitcoin hits $41,400,\nrebounds to ~$44,600", "DOWN ~25% THIS WEEK"),
-    10: ("Reko Diq siege ends:\n8 hostages killed", "7 ATTACKERS KILLED"),
+    10: ("Reko Diq siege ends:\n8 hostages killed", "ALL 7 ATTACKERS KILLED"),
     8: ("MI6 chief warns of\n'catastrophic' AI risk", "600,000+ RUSSIAN DEAD"),
     9: ("Indian tanker Desh\nViraat hit off Fujairah", "33 CREW SAFE"),
     15: ("Families flee\nUvira fighting", "30,000+ INTO BURUNDI"),
@@ -88,7 +88,7 @@ CARD_FACTS = {
     5: "Xinhua confirms Jikeng toll",
     11: "Daule River towns on alert",
     7: "Rebound reported at 17:56 UTC",
-    10: "Barrick suspends operations",
+    10: "1 soldier also killed",
     8: "Calls for testing of AI models",
     9: "Fire put out aboard tanker",
     15: "Burundi FM: crossed in 72 hours",
@@ -124,13 +124,13 @@ BRIEF_COPY = {
     34: ("AAP", "wins ~45 Punjab wards"),
     43: ("East Pacific", "M6.1 quake"),
     13: ("Machado", "convoy pelted"),
-    59: ("Bolivia", "strike talks fail"),
+    60: ("NROL-132", "spy launch"),
+    61: ("Barcelona", "4–1 Celta"),
+    62: ("Napoli", "0–1 Lecce upset"),
+    63: ("Brentford", "1–1 Man City"),
     14: ("Hadjar", "first F1 pole"),
-    27: ("Sixers", "win WBBL final"),
-    25: ("Chelsea", "3–0 Liverpool"),
-    37: ("AI labs", "flag crypto flaws"),
 }
-TIMELINE_STORIES = (None, 5, 2, 7, None, None, 2, 4)
+TIMELINE_STORIES = (None, 5, 2, 7, None, 2, 4, None)
 STORY_NUMBERS = {story_id: number for number, story_id in enumerate((*LEAD_COPY, *CARD_COPY), 1)}
 SOURCES = "Sources include Reuters, AP, AFP, Al Jazeera, Xinhua, Ukrinform, SPA, Philstar, CoinDesk, RFI and El Universo"
 
