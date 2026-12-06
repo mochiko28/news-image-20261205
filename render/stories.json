@@ -373,6 +373,19 @@
       "utc_note": "Approximate time"
     },
     {
+      "id": 33,
+      "tier": "number",
+      "date": "2026-12-05",
+      "place": "New Zealand",
+      "region": "Oceania",
+      "field": "Politics",
+      "headline": "Recount: NZ Labour holds Wairarapa by 71 votes",
+      "status": "REPORTED",
+      "source": "RNZ",
+      "utc": "07:27",
+      "utc_note": "Approximate RNZ report time"
+    },
+    {
       "id": 34,
       "tier": "brief",
       "date": "2026-12-05",
@@ -522,20 +535,6 @@
       "source": "ThisDay · Vanguard · BusinessDay",
       "utc": null,
       "utc_note": "Updated toll reported on 5 Dec"
-    },
-    {
-      "id": 56,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Israel",
-      "region": "Middle East",
-      "field": "Politics",
-      "headline": "Eisenkot holds coalition talks",
-      "fact": "Prime minister-designate Gadi Eisenkot held talks in Herzliya.",
-      "status": "REPORTED",
-      "source": "Channel 12 via The Times of Israel",
-      "utc": "16:02",
-      "utc_note": "Report time"
     },
     {
       "id": 57,
@@ -691,18 +690,19 @@
       "utc_note": "Approximate strike time"
     },
     {
-      "id": 70,
-      "tier": "number",
+      "id": 71,
+      "tier": "brief",
       "date": "2026-12-05",
-      "place": "Qatar",
+      "place": "Iran",
       "region": "Middle East",
-      "field": "Energy",
-      "headline": "Qatar outlines plan to buy 7–10M tons of US LNG",
-      "fact": "Energy Minister Saad Sherida Al Kaabi said Qatar plans to buy 7–10M tons more US LNG.",
-      "status": "OFFICIAL",
-      "source": "CBS",
-      "utc": "16:38",
-      "utc_note": "CBS report time"
+      "field": "Gulf",
+      "headline": "Iran claims a US F-16 was hit by another US F-16",
+      "fact": "Iran’s joint command said on state TV that another US jet fired the missile that hit the F-16 lost on 4 Dec.",
+      "date_context": "4 Dec",
+      "status": "CLAIM",
+      "source": "CBS · Al Jazeera",
+      "utc": "13:00",
+      "utc_note": "CBS report time for Iran’s claim"
     }
   ],
   "timeline": [

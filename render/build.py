@@ -104,8 +104,8 @@ NUMBERS = (
     (1, "12", "Killed across Ukraine"),
     (12, "4,000+", "In flooded Gaza camps"),
     (26, "3:52.23", "Marchand 400m IM WR"),
-    (69, "5 hurt", "UAV hit Zaporizhzhia tree"),
-    (70, "7–10M tons", "Qatar’s US LNG plan"),
+    (69, "5 hurt", "Drones hit Xmas tree crowd"),
+    (33, "71 votes", "NZ Wairarapa recount lead"),
 )
 BRIEF_COPY = {
     31: ("Power cuts", "in most of Ukraine"),
@@ -118,7 +118,7 @@ BRIEF_COPY = {
     41: ("Hezbollah:", "protests to go on"),
     44: ("IRGC", "claims US boat seizure"),
     55: ("Nigeria", "Plateau attack toll up"),
-    56: ("Eisenkot", "in coalition talks"),
+    71: ("Iran:", "F-16 friendly fire claim"),
     51: ("UN chief", "meets Iran’s FM"),
     57: ("Kenya", "warns on poll protests"),
     40: ("KwaZulu-Natal", "crash kills 6"),
