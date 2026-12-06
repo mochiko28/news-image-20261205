@@ -18,7 +18,8 @@ from build import (
     CARD_COPY, CARD_FACTS, CARD_HEIGHT, CARD_ROW_GAP, CARD_SCENE, CARD_TOP, CARD_WIDTH, GUTTER,
     HEADLINE_CLEARANCE, KICKER_HEIGHT, LEAD_COPY, LEAD_HEIGHT,
     LEAD_SCENE, LEAD_TOP, LEAD_WIDTH, LEFT, MIN_TYPE, NUMBER_GAP, NUMBER_HEIGHT, NUMBER_WIDTH, NUMBERS,
-    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, SPORT_TOP, STATUSES,
+    MUTED, NAVY, NEWS_INK, NUMBERS_TOP, PAGE, PREVIEW, REGION_GROUPS, RIGHT, SOURCES, SPORT_HEIGHT, SPORT_SIZE,
+    SPORT_TOP, STATUSES,
     TIMELINE_STORIES, TIMELINE_TOP, brief_group, brief_layout, lint_copy, story_kicker, text_metrics,
 )
 
@@ -342,8 +343,9 @@ def validate_briefs(page, stories):
         assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + BRIEF_BAND)
         assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
         bands.append(bounds)
-        top, bottom = ((SPORT_TOP, TIMELINE_TOP) if region == "sport-tech-science"
-                       else (brief_bounds.top, SPORT_TOP - 2))
+        sport = region == "sport-tech-science"
+        top, bottom = ((SPORT_TOP, SPORT_TOP + SPORT_HEIGHT) if sport else (brief_bounds.top, SPORT_TOP - 3))
+        inset = 2 if sport else 0
         for brief, (number, x, item_width, baseline) in zip(group[1:], items, strict=True):
             assert brief.get("id") == f"brief-{number}", "Brief reading order changed"
             assert brief_group(stories[number]) == region, f"Brief {number} in wrong group"
@@ -351,7 +353,7 @@ def validate_briefs(page, stories):
             headline = by_id(brief, f"headline-{number}")
             assert len(headline) == 2 and headline[0].get("font-weight") == "bold"
             assert all(float(span.get("y")) == baseline for span in headline)
-            assert float(headline.get("font-size")) == BRIEF_SIZE
+            assert float(headline.get("font-size")) == (SPORT_SIZE if sport else BRIEF_SIZE)
             assert headline.get("fill") == NEWS_INK, f"Wrong brief text color for {number}"
             lead, rest = BRIEF_COPY[number]
             assert tuple(map(visible_text, headline)) == (lead, rest), f"Wrong brief copy for {number}"
@@ -359,7 +361,7 @@ def validate_briefs(page, stories):
                 assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
             if number == 20:
                 assert stories[number]["status"] == "REPORTED" and "37 reported" in rest
-            item_bounds = Bounds(x, x + item_width, top, bottom)
+            item_bounds = Bounds(x + inset, x + item_width - inset, top, bottom)
             assert brief_bounds.contains(item_bounds), f"Brief {number} extends past the brief panel"
             for _, copy, box in text_boxes(brief):
                 assert item_bounds.contains(box), f"Brief {number} outside its space: {copy!r}"

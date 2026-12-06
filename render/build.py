@@ -26,7 +26,7 @@ NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
 BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 23, 18
-BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 17, 18.75, 15
+BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16, 17.625, 15
 BRIEF_COLUMNS = (
     ("europe", 244),
     ("middle-east-africa", 232),
@@ -34,9 +34,11 @@ BRIEF_COLUMNS = (
     ("americas", 260),
 )
 TIMELINE_TOP, FOOTER_TOP = 959, 993
-SPORT_TOP = TIMELINE_TOP - BRIEF_BAND - 1
-SPORT_BAND_WIDTH = 60
-SPORT_BRIEF_WIDTHS = (172, 185, 189, 156, 198)
+SPORT_HEIGHT, SPORT_SIZE = 21, 16.5
+SPORT_TOP = TIMELINE_TOP - SPORT_HEIGHT - 4
+SPORT_CHIP_WIDTH = 60
+SPORT_CELLS = 5
+SPORT_CELL_WIDTH = (RIGHT - LEFT - SPORT_CHIP_WIDTH) / SPORT_CELLS
 HEADLINE_CLEARANCE, KICKER_HEIGHT = 4, 18
 CAP_HEIGHT = .75
 MIN_TYPE = 13
@@ -62,7 +64,7 @@ BRIEF_BANNERS = {
     "middle-east-africa": ("MIDDLE EAST & AFRICA", LEAD_KICKER),
     "asia-pacific": ("ASIA-PACIFIC", CARD_KICKER),
     "americas": ("AMERICAS", CARD_KICKER),
-    "sport-tech-science": ("SPORT", CARD_KICKER),
+    "sport-tech-science": ("SPORT", LEAD_KICKER),
 }
 STATUSES = {
     "CONFIRMED": ("#d8e8cf", "#294732"),
@@ -380,7 +382,7 @@ def brief_layout(stories):
         groups[brief_group(stories[number])].append(number)
 
     band_top = BRIEF_TOP + BRIEF_HEADER + 1
-    baseline = band_top + BRIEF_BAND + 15
+    baseline = band_top + BRIEF_BAND + 14
     x = LEFT
     for group, column_width in BRIEF_COLUMNS:
         items = [(number, x, column_width, baseline + row * BRIEF_STEP)
@@ -389,22 +391,27 @@ def brief_layout(stories):
         x += column_width + GUTTER
 
     sport = "sport-tech-science"
-    x = LEFT + SPORT_BAND_WIDTH + GUTTER
-    items = []
-    for number, item_width in zip(groups[sport], SPORT_BRIEF_WIDTHS, strict=True):
-        items.append((number, x, item_width, SPORT_TOP + 14))
-        x += item_width + GUTTER
-    yield sport, (LEFT, SPORT_TOP, SPORT_BAND_WIDTH), items
+    x = LEFT + SPORT_CHIP_WIDTH
+    items = [(number, x + cell * SPORT_CELL_WIDTH, SPORT_CELL_WIDTH, SPORT_TOP + 16)
+             for cell, number in zip(range(SPORT_CELLS), groups[sport], strict=True)]
+    yield sport, (LEFT, SPORT_TOP + (SPORT_HEIGHT - BRIEF_BAND) / 2, SPORT_CHIP_WIDTH), items
 
 
 def brief_panel(stories):
     parts = [
         '<g id="briefs">', rect(LEFT, BRIEF_TOP, RIGHT - LEFT, BRIEF_HEADER, NAVY),
         text(LEFT + 8, BRIEF_TOP + 17, "ALSO ON SATURDAY 5 DECEMBER", size=17, box=450, bold=True, fill=WHITE),
-        line(LEFT, SPORT_TOP, RIGHT, SPORT_TOP, RULE, 1),
+        rect(LEFT, SPORT_TOP, RIGHT - LEFT, SPORT_HEIGHT, "#e9e0d0"),
+        line(LEFT, SPORT_TOP, RIGHT, SPORT_TOP, RULE, 1.5),
+        line(LEFT, SPORT_TOP + SPORT_HEIGHT, RIGHT, SPORT_TOP + SPORT_HEIGHT, RULE, 1.5),
     ]
+    for cell in range(1, SPORT_CELLS):
+        x = LEFT + SPORT_CHIP_WIDTH + cell * SPORT_CELL_WIDTH
+        parts.append(line(x, SPORT_TOP + 2, x, SPORT_TOP + SPORT_HEIGHT - 2, "#b4a288"))
     for group, (band_x, band_top, band_width), items in brief_layout(stories):
         title, (fill, ink) = BRIEF_BANNERS[group]
+        sport = group == "sport-tech-science"
+        size = SPORT_SIZE if sport else BRIEF_SIZE
         parts.extend([
             f'<g id="brief-group-{group}">',
             chip(title, band_x, band_top, band_width, BRIEF_BAND, BRIEF_BAND_SIZE, fill, ink,
@@ -412,11 +419,13 @@ def brief_panel(stories):
         ])
         for number, x, item_width, y in items:
             lead, rest = BRIEF_COPY[number]
-            start = x + 2
-            rest_x = start + width(lead + "\u00a0", BRIEF_SIZE, True)
-            assert rest_x + width(rest, BRIEF_SIZE) <= x + item_width - 2, f"Brief {number} is too wide"
+            lead_width = width(lead + "\u00a0", size, True)
+            spare_width = item_width - lead_width - width(rest, size)
+            assert spare_width >= 4, f"Brief {number} is too wide"
+            start = x + (spare_width / 2 if sport else 2)
+            rest_x = start + lead_width
             parts.append(
-                f'<g id="brief-{number}"><text id="headline-{number}" font-size="{BRIEF_SIZE}" fill="{NEWS_INK}">'
+                f'<g id="brief-{number}"><text id="headline-{number}" font-size="{size}" fill="{NEWS_INK}">'
                 f'<tspan x="{start}" y="{y}" font-weight="bold">{escape(lead)}</tspan>'
                 f'<tspan x="{rest_x:.3f}" y="{y}">{escape(rest)}</tspan></text></g>'
             )
