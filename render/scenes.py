@@ -1,4 +1,4 @@
-"""Draw the eleven editorial scenes at their final display sizes."""
+"""Draw editorial scenes and frame them for the front page."""
 
 from typing import NamedTuple
 
@@ -356,7 +356,7 @@ def podium():
       <path d="M24 53q28-31 59-16t54 8M22 47q27-23 56-17t59 8M61 53h68m-45 3h34"
             fill="none" stroke="#b0bbec" stroke-opacity=".55" stroke-width="1.4"/>
       <path d="M21 29h109v21H21Z" fill="#802847" stroke="#b96a81"/>
-      <text font-size="15" font-weight="bold" fill="#fff2de"><tspan x="24" y="45">DOHA FORUM</tspan></text>
+      <text font-size="16.5" font-weight="bold" fill="#fff2de"><tspan x="24" y="45">DOHA FORUM</tspan></text>
       <path d="M157 54q4-15 15-17h13q13 4 15 17Z" fill="#6b344f" stroke="#211f3c" stroke-width="1.5"/>
       <path d="m174 35 4 6 6-5 3 7-8 9-9-10Z" fill="#edd5c5"/>
       <ellipse cx="180" cy="29" rx="8" ry="10" fill="#e5b8a0"/>
@@ -494,30 +494,93 @@ def road():
       <path d="M172 49l-9 7m45-7-17 7" stroke="#614c3c" stroke-width="2.4"/>
       <path d="M179 41v23m49-23v23" stroke="#594333" stroke-width="3"/>
       <path d="M166 31h67l9 10-9 10h-67Z" fill="#365a58" stroke="#eee0b0" stroke-width="1.5"/>
-      <text font-size="15" font-weight="bold" fill="#fff4d6"><tspan x="172" y="46">BURUNDI</tspan></text>
+      <text font-size="15.8" font-weight="bold" fill="#fff4d6"><tspan x="168" y="46">BURUNDI</tspan></text>
       {people}
     """
     return Scene(("#82a89b", "#efd5a0"), background, subject)
 
 
+def convoy():
+    trees = "".join(ellipse(x, 36, 10, 15, "#456955") for x in (10, 31, 55, 85, 110, 190, 219, 239))
+    background = f"""
+      <path d="M0 35 35 20l31 10 42-16 35 16 62-11 39 13v29H0Z" fill="#708d6b"/>
+      {trees}
+      <path d="M0 52H244V82H0Z" fill="#63706b"/>
+      <path d="M0 66H244" stroke="#ddd3a8" stroke-dasharray="13 11" stroke-width="1.8"/>
+    """
+    car = """
+      <path d="M1 20 9 11l15-7h37l13 10 18 4 2 14H0Z" fill="#304756" stroke="#202c39"/>
+      <path d="m18 13 9-6h31l9 8H15Z" fill="#8aabae"/>
+      <path d="M45 7v8M2 23h6m78 0h6" stroke="#e7d4a3" stroke-width="2"/>
+      <circle cx="21" cy="32" r="6" fill="#202931"/><circle cx="73" cy="32" r="6" fill="#202931"/>
+      <circle cx="21" cy="32" r="2.8" fill="#9bafb1"/><circle cx="73" cy="32" r="2.8" fill="#9bafb1"/>
+    """
+    return Scene(("#5b7d82", "#bed0a2"), background,
+                 place(149, 33, .72, car) + place(41, 37, 1.18, car))
+
+
+def pitch():
+    stripes = "".join(rect(x, 0, 24.4, 74, "#538260") for x in (0, 48.8, 97.6, 146.4, 195.2))
+    background = rect(0, 0, 244, 74, "#4a7857") + stripes
+    markings = """
+      <g fill="none" stroke="#e3e6c8" stroke-width="1.8">
+        <path d="M9 7H235V67H9ZM122 7V67M9 23H42V51H9M235 23H202V51H235"/>
+        <circle cx="122" cy="37" r="16"/>
+      </g>
+      <circle cx="122" cy="37" r="2" fill="#e3e6c8"/>
+    """
+    players = "".join(ellipse(x, y, 3.5, 3.5, color)
+                      for x, y, color in ((76, 21, "#76bcf1"), (109, 42, "#76bcf1"), (156, 57, "#76bcf1"),
+                                          (57, 53, "#f2a58d"), (137, 25, "#f2a58d"), (180, 39, "#f2a58d")))
+    ball = ellipse(111, 49, 2.2, 2.2, "#fff9ec")
+    return Scene(("#4a7857", "#4a7857"), background, markings + players + ball)
+
+
+def race():
+    background = """
+      <path d="M0 0H244V74H0Z" fill="#384958"/>
+      <path d="M0 19H244M0 61H244" stroke="#f7dec0" stroke-width="2"/>
+      <path d="M0 25H244M0 55H244" stroke="#ab655f" stroke-width="3" stroke-dasharray="9 7"/>
+      <path d="M84 29H114V45H84M143 36H173V52H143M189 29H219V45H189" fill="none" stroke="#92a2a3"/>
+    """
+    car = """
+      <path d="M0 8 11 6l6-4h13l7 3 22 2v5l-22 2-7 3H17l-6-4L0 12Z" fill="#253748" stroke="#18232d"/>
+      <path d="M5 8h18l6-4 10 3 16 2-16 1-10 4-6-3H5Z" fill="#cd6658"/>
+      <path d="M38 8h18v3H38Z" fill="#f3ca74"/>
+      <path d="M8 2h8v5H8Zm0 10h8v5H8ZM44 2h7v5h-7Zm0 10h7v5h-7Z" fill="#16252e"/>
+    """
+    return Scene(("#384958", "#384958"), background,
+                 place(68, 28, 1.13, car) + place(142, 40, .68, car))
+
+
 SCENES = {
     draw.__name__: draw() for draw in
-    (dam, marbles, intercept, gate, tunnel, water_cannon, tanker, bitcoin, mine, podium, guayaquil, tents, road)
+    (dam, marbles, intercept, gate, tunnel, water_cannon, tanker, bitcoin, mine, podium,
+     guayaquil, tents, road, convoy, pitch, race)
+}
+
+# Keep the original artwork coordinates and frame each subject for the shallower rows.
+FRAMES = {
+    "dam": (0, 8, 328, 117), "gate": (0, 6, 244, 65), "mine": (0, 4, 244, 64),
+    "marbles": (0, 6, 328, 118), "intercept": (0, 0, 328, 112),
+    "guayaquil": (0, 1, 244, 73), "road": (0, 2, 244, 70),
 }
 
 
-def illustration(name, x, y, w, h, seed):
+def illustration(name, x, y, width, height, seed):
     sky, background, subject = SCENES[name]
+    frame_x, frame_y, w, h = FRAMES.get(name, (0, 0, 244, 73))
     prefix = f"scene-{name}"
     levels = "0 .09 .18 .27 .36 .45 .55 .64 .73 .82 .91 1"
-    return f'''<svg id="{prefix}" x="{x}" y="{y}" width="{w}" height="{h}" overflow="hidden">
+    return f'''<svg id="{prefix}" x="{x}" y="{y}" width="{width}" height="{height}" overflow="hidden"
+     viewBox="{frame_x} {frame_y} {w} {h}" preserveAspectRatio="none">
   <defs>
-    <clipPath id="{prefix}-clip"><rect x="0" y="0" width="{w}" height="{h}"/></clipPath>
+    <clipPath id="{prefix}-clip"><rect x="{frame_x}" y="{frame_y}" width="{w}" height="{h}"/></clipPath>
     {gradient("sky", *sky).replace("@", prefix + "-")}
     <radialGradient id="{prefix}-amber">
       <stop stop-color="#ffcf86" stop-opacity=".9"/><stop offset="1" stop-color="#f5a777" stop-opacity="0"/>
     </radialGradient>
-    <filter id="{prefix}-paint" filterUnits="userSpaceOnUse" x="-5" y="-5" width="{w + 10}" height="{h + 10}"
+    <filter id="{prefix}-paint" filterUnits="userSpaceOnUse" x="{frame_x - 5}" y="{frame_y - 5}" width="{w + 10}" height="{h + 10}"
             color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".034" numOctaves="3" seed="{seed}" result="noise"/>
       <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" result="warp"/>
@@ -534,7 +597,7 @@ def illustration(name, x, y, w, h, seed):
   </defs>
   <g clip-path="url(#{prefix}-clip)">
     <g filter="url(#{prefix}-paint)">
-      <rect x="-5" y="-5" width="{w + 10}" height="{h + 10}" fill="url(#{prefix}-sky)"/>
+      <rect x="{frame_x - 5}" y="{frame_y - 5}" width="{w + 10}" height="{h + 10}" fill="url(#{prefix}-sky)"/>
       {background.replace("@", prefix + "-")}
     </g>
     <g class="scene-subjects">{subject.replace("@", prefix + "-")}</g>
