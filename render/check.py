@@ -115,6 +115,7 @@ def validate_figures(page):
         assert not headline & badge, f"Story {number} badge repeats a headline figure"
         if number == 1:
             fact.discard("12")  # The Ukraine death toll also appears in Saturday in Numbers.
+            badge.discard("123")  # The Ukraine drone count also appears in Saturday in Numbers.
         card_figures.update(headline | badge | fact)
     tile_figures = {value for index in range(1, len(NUMBERS) + 1)
                     for value in figures(by_id(page, f"number-tile-{index}").find("svg:text", SVG))}

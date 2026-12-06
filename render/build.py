@@ -76,7 +76,7 @@ STATUSES = {
 }
 
 LEAD_COPY = {
-    1: ("Russian barrage hits\nKaniv dam", "13 REGIONS DAMAGED"),
+    1: ("Russian barrage hits\nKaniv dam", "123 DRONES + 25 MISSILES"),
     2: ("Gambians vote\nby marble", "1,773 POLLING STATIONS"),
     3: ("Houthi missile hits\nFarasan port pier", "Farasan pier hit · Riyadh intercept"),
 }
