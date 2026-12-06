@@ -162,7 +162,7 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert len(ids) == 40, "Incorrect story count"
+    assert len(ids) == 41, "Incorrect story count"
     assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
     assert not {17, 18, 21, 28, 29, 30, 35, 45, 49, 50, 58} & set(ids), "An excluded brief remains in the issue"
     assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63}

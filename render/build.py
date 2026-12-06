@@ -123,6 +123,7 @@ BRIEF_COPY = {
     32: ("Kadena", "drill defies Okinawa"),
     34: ("AAP", "wins ~45 Punjab wards"),
     43: ("East Pacific", "M6.1 quake"),
+    64: ("UNESCO", "adds 60 entries"),
     13: ("Machado", "convoy pelted"),
     60: ("NROL-132", "spy launch"),
     61: ("Barcelona", "4–1 Celta"),

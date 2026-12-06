@@ -618,6 +618,20 @@
       "source": "Sky Sports · ESPN · AFP",
       "utc": null,
       "utc_note": "Full time on 5 Dec after 20:00 UTC kickoff"
+    },
+    {
+      "id": 64,
+      "tier": "brief",
+      "date": "2026-12-05",
+      "place": "China",
+      "region": "Asia",
+      "field": "Culture",
+      "headline": "UNESCO adds 60 heritage entries",
+      "fact": "The Xiamen session closed with 903 entries from 161 countries on the intangible heritage lists.",
+      "status": "CONFIRMED",
+      "source": "Xinhua · Qazinform",
+      "utc": null,
+      "utc_note": "Session closed on 5 Dec in Xiamen"
     }
   ],
   "timeline": [
