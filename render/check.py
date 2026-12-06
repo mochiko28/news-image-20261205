@@ -165,9 +165,9 @@ def validate_data(data):
     brief_ids = set(BRIEF_COPY)
     tile_ids = {number for number, _, _ in NUMBERS}
     assert not illustrated_ids & brief_ids and set(ids) == illustrated_ids | brief_ids | tile_ids, "Incorrect story selection"
-    assert len(ids) == 40, "Incorrect story count"
+    assert len(ids) == 36, "Incorrect story count"
     assert not tile_ids & brief_ids, "A brief repeats a numbers tile"
-    assert not {17, 18, 21, 22, 28, 29, 30, 32, 34, 35, 45, 49, 50, 51, 52, 57, 58} & set(ids), (
+    assert not {17, 18, 21, 22, 28, 29, 30, 32, 34, 35, 40, 45, 49, 50, 51, 52, 53, 57, 58, 64, 66} & set(ids), (
         "An excluded brief remains in the issue"
     )
     assert {story["id"] for story in stories if story["field"] == "Sport"} == {14, 26, 61, 62, 63, 68}
@@ -206,9 +206,8 @@ def validate_data(data):
         date = excluded.get("true_date", "").strip()
         assert date and not ISSUE_DATE.search(date), f'Incorrect excluded date for {excluded["text"]}'
     indexed = {story["id"]: story for story in stories}
-    for number in (65, 66, 67, 68):
-        copy = " ".join(BRIEF_COPY[number])
-        assert len(copy) <= 30 and copy == indexed[number]["headline"], f"Incorrect new brief {number}"
+    for number, utc in ((13, "14:58"), (43, "05:49"), (60, "21:00"), (67, "22:31")):
+        assert number in brief_ids and indexed[number]["utc"] == utc, f"Missing timed brief {number}"
     for number, value, _ in NUMBERS:
         story = indexed[number]
         copy = " ".join(story.get(field, "") for field in ("headline", "fact", "badge"))
@@ -357,6 +356,8 @@ def validate_briefs(page, stories):
         assert tag.get("id") == f"brief-region-{region}", f"Missing brief banner for {region}"
         bounds, label = validate_chip(tag, title, BRIEF_BAND_SIZE, brief_bounds)
         sport = region == "sport-tech-science"
+        if not sport:
+            assert len(items) == 4 and 21 <= BRIEF_SIZE <= 22, f"Incorrect brief count or size for {region}"
         assert bounds == Bounds(band_x, band_x + band_width, band_top, band_top + (SPORT_BAND if sport else BRIEF_BAND))
         assert tag[0].get("fill") == fill and label.get("fill") == ink and fill != ink
         bands.append(bounds)
@@ -376,7 +377,7 @@ def validate_briefs(page, stories):
             if stories[number]["status"] == "LIVE":
                 assert re.fullmatch(r"· LIVE \d+′", rest), f"Missing live score context for {number}"
             if number == 20:
-                assert stories[number]["status"] == "REPORTED" and "37 reported" in rest
+                assert stories[number]["status"] == "REPORTED" and "put at 37" in rest
             item_bounds = Bounds(x + inset, x + item_width - inset, top, bottom)
             assert brief_bounds.contains(item_bounds), f"Brief {number} extends past the brief panel"
             for _, copy, box in text_boxes(brief):

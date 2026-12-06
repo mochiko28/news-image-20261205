@@ -25,13 +25,14 @@ GUTTER = 8
 NUMBERS_TOP, NUMBER_WIDTH, NUMBER_HEIGHT, NUMBER_GAP = 107, 160, 44, 8
 LEAD_TOP, LEAD_WIDTH, LEAD_HEIGHT, LEAD_SCENE = 157, 328, 246, 127
 CARD_TOP, CARD_WIDTH, CARD_HEIGHT, CARD_SCENE, CARD_ROW_GAP = 406, 244, 178, 79, 5
-BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 768, 18, 15
-BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 16, 17.625, 15
+BRIEF_TOP, BRIEF_HEADER, BRIEF_BAND = 769, 18, 15
+BRIEF_SIZE, BRIEF_STEP, BRIEF_BAND_SIZE = 21, 22.5, 15
+BRIEF_GUTTER = 5
 BRIEF_COLUMNS = (
-    ("europe", 244),
-    ("middle-east-africa", 232),
-    ("asia-pacific", 240),
-    ("americas", 260),
+    ("europe", 243),
+    ("middle-east-africa", 246),
+    ("asia-pacific", 249),
+    ("americas", 247),
 )
 TIMELINE_TOP, DATE_CHECK_TOP, FOOTER_TOP = 918, 952, 1008
 SPORT_HEIGHT, SPORT_BAND, SPORT_SIZE = 21, 18, 16.5
@@ -109,26 +110,22 @@ NUMBERS = (
     (33, "71 votes", "NZ recount lead"),
 )
 BRIEF_COPY = {
-    31: ("Power cuts", "in most of Ukraine"),
-    36: ("Belgium", "calls budget talks"),
-    54: ("Lavrov", "rules out Kyiv in NATO"),
-    23: ("France", "halves RU tourist visas"),
-    53: ("German Greens", "re-elect duo"),
-    41: ("Hezbollah:", "protests to go on"),
-    44: ("IRGC", "claims US boat seizure"),
-    55: ("Nigeria", "Plateau attack toll up"),
-    71: ("Iran:", "F-16 friendly fire claim"),
-    40: ("KwaZulu-Natal", "crash kills 6"),
-    6: ("China", "water-cannons PH ship"),
-    20: ("Odisha", "liquor toll: 37 reported"),
-    19: ("SpiceJet", "halts regular flights"),
-    43: ("East Pacific", "M6.1 quake"),
-    64: ("UNESCO", "adds 60 entries"),
+    31: ("Ukraine", "wide power cuts"),
+    36: ("Belgium", "calls fiscal talks"),
+    54: ("Lavrov:", "no Kyiv in NATO"),
+    23: ("France:", "RU visit visas cut"),
+    41: ("Hezbollah:", "protests go on"),
+    44: ("IRGC:", "US boat grab claim"),
+    55: ("Nigeria", "attack toll rises"),
+    71: ("Iran:", "US hit its own F-16"),
+    6: ("China", "hoses PH ship"),
+    20: ("Odisha", "liquor toll put at 37"),
+    19: ("SpiceJet", "6-day flight halt"),
+    43: ("East Pacific", "M6.1 tremor"),
     13: ("Machado", "convoy pelted"),
-    60: ("NROL-132", "spy launch"),
-    65: ("Carney", "wins Charlemagne Prize"),
-    66: ("Mangione letter:", '"not a hero"'),
-    67: ("Oklahoma", "tornado warnings"),
+    60: ("US spy satellite", "lifts off"),
+    65: ("Carney:", "Charlemagne win"),
+    67: ("Oklahoma", "tornado alert"),
     61: ("Barcelona", "4–1 Celta"),
     62: ("Napoli", "0–1 Lecce upset"),
     63: ("Brentford", "1–1 Man City"),
@@ -390,13 +387,13 @@ def brief_layout(stories):
         groups[brief_group(stories[number])].append(number)
 
     band_top = BRIEF_TOP + BRIEF_HEADER + 1
-    baseline = band_top + BRIEF_BAND + 14
+    baseline = band_top + BRIEF_BAND + 18
     x = LEFT
     for group, column_width in BRIEF_COLUMNS:
         items = [(number, x, column_width, baseline + row * BRIEF_STEP)
                  for row, number in enumerate(groups[group])]
         yield group, (x, band_top, column_width), items
-        x += column_width + GUTTER
+        x += column_width + BRIEF_GUTTER
 
     sport = "sport-tech-science"
     x = LEFT + SPORT_CHIP_WIDTH

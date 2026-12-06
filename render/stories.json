@@ -374,19 +374,6 @@
       "utc_note": "Announced 5 Dec"
     },
     {
-      "id": 40,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "South Africa",
-      "region": "Africa",
-      "field": "Transport",
-      "headline": "6 killed in KwaZulu-Natal head-on crash",
-      "status": "CONFIRMED",
-      "source": "SNL24",
-      "utc": "05:00–08:00",
-      "utc_note": "Approximate Saturday morning window"
-    },
-    {
       "id": 41,
       "tier": "brief",
       "date": "2026-12-05",
@@ -427,20 +414,6 @@
       "lat": 26.52,
       "lon": 57.1,
       "utc": "14:13"
-    },
-    {
-      "id": 53,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "Germany",
-      "region": "Europe",
-      "field": "Politics",
-      "headline": "German Greens re-elect co-leaders",
-      "fact": "Brantner and Banaszak were re-elected at the party congress in Berlin.",
-      "status": "CONFIRMED",
-      "source": "Handelsblatt · Der Standard",
-      "utc": null,
-      "utc_note": "Congress vote on 5 Dec"
     },
     {
       "id": 54,
@@ -527,20 +500,6 @@
       "utc_note": "Full time on 5 Dec after 20:00 UTC kickoff"
     },
     {
-      "id": 64,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "China",
-      "region": "Asia",
-      "field": "Culture",
-      "headline": "UNESCO adds 60 heritage entries",
-      "fact": "The Xiamen session closed with 903 entries from 161 countries on the intangible heritage lists.",
-      "status": "CONFIRMED",
-      "source": "Xinhua · Qazinform",
-      "utc": null,
-      "utc_note": "Session closed on 5 Dec in Xiamen"
-    },
-    {
       "id": 65,
       "tier": "brief",
       "date": "2026-12-05",
@@ -553,20 +512,6 @@
       "source": "Karlspreis · CBC · AFP",
       "utc": null,
       "utc_note": "Prize board announced the award on 5 Dec in Aachen"
-    },
-    {
-      "id": 66,
-      "tier": "brief",
-      "date": "2026-12-05",
-      "place": "New York",
-      "region": "Americas",
-      "field": "Justice",
-      "headline": "Mangione letter: \"not a hero\"",
-      "fact": "The letter was filed with a sentencing memo in the Southern District of New York.",
-      "status": "CONFIRMED",
-      "source": "NPR · AP · Al Jazeera",
-      "utc": null,
-      "utc_note": "Letter and memo filed on 5 Dec"
     },
     {
       "id": 67,
