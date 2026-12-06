@@ -3,7 +3,8 @@
 import zlib
 from collections import Counter
 from heapq import heappop, heappush
-from math import isqrt
+from itertools import combinations
+from math import isqrt, sqrt
 from struct import iter_unpack, pack, unpack_from
 
 
@@ -183,6 +184,79 @@ def quantize(pixels, channels, palette=None):
     return palette, bytes(map(indices.__getitem__, colors))
 
 
+def compact_palette(width, palette, indices):
+    """Coalesce close shades, giving preference to boundaries between them."""
+    counts = Counter(indices)
+    neighbors = Counter()
+    flat = Counter()
+    rows = [indices[offset:offset + width] for offset in range(0, len(indices), width)]
+    for row in rows:
+        neighbors.update(zip(row, row[1:]))
+    for above, row in zip(rows, rows[1:]):
+        neighbors.update(zip(above, row))
+    for above, row, below in zip(rows, rows[1:], rows[2:]):
+        flat.update(color for color, left, right, up, down in
+                    zip(row[1:-1], row, row[2:], above[1:-1], below[1:-1])
+                    if color == left == right == up == down)
+
+    # Keep the established fills exact. Allow progressively more latitude for
+    # small flat details and for edge shades, while bounding the change in tint.
+    locked = {i for i in counts if flat[i] > 200}
+    limits = {i: 8 if flat[i] > 4 else 14 for i in counts}
+    groups = {i: ([i], palette[i], counts[i] + 3 * flat[i]) for i in sorted(counts)}
+    pending = []
+
+    def queue(first, second):
+        if first in locked and second in locked:
+            return
+        left, a, left_weight = groups[first]
+        right, b, right_weight = groups[second]
+        weight = left_weight + right_weight
+        if first in locked:
+            color = a
+        elif second in locked:
+            color = b
+        else:
+            color = tuple((x * left_weight + y * right_weight + weight // 2) // weight for x, y in zip(a, b))
+        members = left + right
+        largest_delta = 0
+        for i in members:
+            deltas = [x - y for x, y in zip(palette[i], color)]
+            delta = max(map(abs, deltas))
+            if delta > limits[i] or max(deltas) - min(deltas) > 8:
+                return
+            largest_delta = max(largest_delta, delta)
+        boundaries = sum(neighbors[x, y] + neighbors[y, x] for x in left for y in right)
+        distance = sum((x - y) ** 2 for x, y in zip(a, b))
+        heappush(pending, (distance / (1 + sqrt(boundaries)), largest_delta, first, second, members, color, weight))
+
+    for first, second in combinations(groups, 2):
+        queue(first, second)
+    next_id = len(palette)
+    while pending:
+        _, _, first, second, members, color, weight = heappop(pending)
+        if first not in groups or second not in groups:
+            continue
+        del groups[first], groups[second]
+        if first in locked or second in locked:
+            locked.add(next_id)
+        groups[next_id] = members, color, weight
+        for other in groups:
+            if other != next_id:
+                queue(other, next_id)
+        next_id += 1
+
+    # Assign compact indices in frequency order without changing any pixels further.
+    order = sorted(groups.values(), key=lambda group: -sum(counts[i] for i in group[0]))
+    remap = bytearray(256)
+    compacted = []
+    for members, color, _ in order:
+        for i in members:
+            remap[i] = len(compacted)
+        compacted.append(color)
+    return compacted, indices.translate(remap)
+
+
 def chunk(name, payload):
     return pack(">I", len(payload)) + name + payload + pack(">I", zlib.crc32(name + payload))
 
@@ -192,15 +266,18 @@ def encode_indexed(width, height, palette, indices):
     rgb = bytes(channel for color in palette for channel in color[:3])
     alpha = bytes(color[3] for color in palette if len(color) == 4).rstrip(b"\xff")
     scanlines = b"".join(b"\0" + indices[offset:offset + width] for offset in range(0, len(indices), width))
-    # Filter 0 keeps repeated index runs intact. An 8 KiB window and smaller blocks compressed this page best.
-    encoder = zlib.compressobj(level=9, wbits=13, memLevel=6)
+    # Filter 0 keeps repeated index runs intact. An 8 KiB window and memLevel 5
+    # gave the smallest stream for the compacted palette.
+    encoder = zlib.compressobj(level=9, wbits=13, memLevel=5)
     compressed = encoder.compress(scanlines) + encoder.flush()
     return (SIGNATURE + chunk(b"IHDR", header) + chunk(b"PLTE", rgb)
             + (chunk(b"tRNS", alpha) if alpha else b"")
             + chunk(b"IDAT", compressed) + chunk(b"IEND", b""))
 
 
-def indexed_png(png, palette=None):
+def indexed_png(png, palette=None, *, compact=False):
     width, height, channels, pixels = read_truecolor(png)
     palette, indices = quantize(pixels, channels, palette)
+    if compact and channels == 3:
+        palette, indices = compact_palette(width, palette, indices)
     return encode_indexed(width, height, palette, indices)

@@ -502,7 +502,7 @@ def build():
         svg.write_text(page, encoding="utf-8")
         png = stage / "entry.png"
         subprocess.run(["rsvg-convert", "-o", str(png), str(svg)], check=True)
-        png.write_bytes(indexed_png(png.read_bytes(), ISSUE_PALETTE))
+        png.write_bytes(indexed_png(png.read_bytes(), ISSUE_PALETTE, compact=True))
         if png.stat().st_size > 1_048_576:
             raise ValueError(f"Rendered PNG exceeds 1 MiB: {png.stat().st_size} bytes.")
         for size in (300, 512):
